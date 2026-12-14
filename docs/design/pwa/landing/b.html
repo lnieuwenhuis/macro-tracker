@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Macro Tracker · Try the daily food log</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#111417;--surface:#191d21;--ink:#f3f6f7;--muted:#acb6bf;--line:#394148;--lime:#cefa58;--p:#59d9ff;--c:#ff9963;--f:#c5a3ff;--mono:Consolas,'Courier New',monospace;--side:var(--safe-side,max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)));--bottom:var(--safe-bottom,env(safe-area-inset-bottom,0px));--pad:calc(var(--side) + clamp(16px,5vw,84px))}
+body{margin:0;font:16px/1.45 Arial,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+header,main,.end{width:min(1296px,100% - var(--pad) * 2);margin:auto}
+header,nav,.brand,a,button,.readings,.head,.nutrients,.label,.end,.calc,.split,.summary{display:flex;align-items:center}
+header,.head,.readings,.nutrients,.end,.calc,.summary{justify-content:space-between}
+header{padding:calc(18px + var(--safe-top,env(safe-area-inset-top,0px))) 0 18px;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-size:clamp(22px,1.9vw,30px);letter-spacing:-.06em;font-weight:750;line-height:1;gap:.38em}
+.brand svg{width:1.55em;color:var(--lime)}
+nav{gap:clamp(22px,2.7vw,46px)}
+a,button{gap:10px;color:inherit;min-height:44px;background:transparent;border:0;text-decoration:none;cursor:pointer;font:600 15px/1.2 Arial,sans-serif;justify-content:center;padding:0;touch-action:manipulation;transition:background .16s,color .16s}
+a svg,button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;flex:none}
+.primary{padding:0 22px;min-height:48px;color:#141b08;background:var(--lime);font-weight:700;border-radius:6px}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+.console{display:grid;grid-template-columns:1.05fr 1fr;column-gap:clamp(42px,6.4vw,108px);align-items:center;padding:clamp(35px,4vw,66px) 0}
+.gauge{position:relative;max-width:640px;margin:auto;width:100%;isolation:isolate}
+.gauge:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#30383f66 1px,transparent 1px),linear-gradient(#30383f66 1px,transparent 1px);background-size:6.25% 7.7%;mask-image:radial-gradient(ellipse,#000 20%,transparent 71%)}
+#scale{width:100%;display:block;overflow:visible}
+#ticks{stroke-linecap:butt}
+#needle{transform-origin:300px 296px;transition:transform .28s cubic-bezier(.15,.7,.25,1)}
+#arc{transition:stroke-dasharray .28s cubic-bezier(.15,.7,.25,1)}
+.core{position:absolute;inset:29% 0 auto;text-align:center;display:flex;align-items:center;flex-direction:column}
+.mono,.label,.cal,.state,#reset,.value,.rule{font-family:var(--mono)}
+.label{text-transform:uppercase;letter-spacing:.1em;color:var(--muted);gap:10px;font-size:14px;line-height:1.3}
+.core .label{font-weight:bold;color:var(--lime);font-size:clamp(14px,1.23vw,19px)}
+#remaining{font-weight:750;font-size:clamp(94px,11vw,168px);line-height:1.04;letter-spacing:-.025em;margin-right:.06em;transform:skewX(-7deg);font-variant-numeric:tabular-nums}
+#remaining.long{font-size:clamp(70px,8vw,119px);line-height:1.37}
+#percent{color:var(--muted);font:clamp(14px,1.2vw,18px)/1.4 var(--mono)}
+.readings{position:absolute;inset:auto 21% 1.8%;text-align:left}
+.readings>div:last-child{text-align:right}
+.readings .label{display:block;font-size:clamp(12px,1vw,15px)}
+.readings strong{font-size:clamp(24px,2.6vw,40px);line-height:1.05;letter-spacing:-.056em}
+.nutrients{gap:clamp(16px,2vw,32px);margin-top:32px}
+.nutrient,.data{min-width:0;flex:1}
+.nutrient .label,.calc .label{color:var(--color)}
+.nutrient b{font-size:clamp(24px,2.18vw,33px);letter-spacing:-.05em}
+.nutrient small{color:var(--muted);font-size:clamp(14px,1.12vw,18px)}
+.bar{background:#32383e;mask-image:repeating-linear-gradient(90deg,#000 0 3%,transparent 3% 4.2%);height:16px;margin-top:6px}
+.bar i{display:block;background:var(--color);height:100%;transition:width .22s}
+.head{margin-bottom:20px;gap:12px}
+h1{font-size:clamp(48px,6.3vw,98px);line-height:.98;font-weight:900;letter-spacing:-.061em;text-transform:uppercase;transform:skewX(-9deg);margin:0 0 14px .04em}
+.try{color:var(--muted);font-size:clamp(16px,1.25vw,19px);max-width:45ch;text-wrap:pretty;margin-bottom:24px}
+.head .label{color:var(--lime)}
+.head .label:before{content:'';display:block;width:9px;height:9px;background:currentColor;transform:skewX(-13deg)}
+#reset{color:var(--muted);font-size:14px;font-weight:400;gap:7px}
+#reset svg{width:16px}
+.meal{display:grid;grid-template-columns:40px 1fr auto;gap:16px;text-align:left;width:100%;padding:clamp(14px,1.42vw,22px) 4px;border-top:1px solid var(--line);position:relative}
+.meal:last-child{border-bottom:1px solid var(--line)}
+.mark{border:1.5px solid #79838d;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.meal[aria-pressed=true] .mark{color:var(--lime);background:#26301d;border-color:#485c2b}
+.state{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-bottom:5px}
+.name{font-size:clamp(18px,1.57vw,24px);letter-spacing:-.032em;display:block}
+.cal{text-align:right;font-size:clamp(21px,1.8vw,28px);font-weight:500;line-height:1.1}
+.cal small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
+.strip{display:flex;gap:2px;width:104px;height:4px;margin-top:11px}
+.strip i,.split i{background:var(--color);flex:var(--value)}
+#dinner{margin-top:18px;width:100%;justify-content:space-between;padding:0 22px;min-height:58px;font-size:18px;border:1px solid transparent}
+#dinner.undo{background:transparent;color:var(--lime);border-color:#627442}
+#dinner .mono{font-size:16px;font-weight:500}
+.details{border-top:1px solid var(--line);padding:clamp(44px,6vw,92px) 0;display:grid;align-items:center;grid-template-columns:1.05fr 1fr;column-gap:clamp(42px,6.4vw,108px)}
+h2{font-size:clamp(38px,4.2vw,66px);letter-spacing:-.065em;line-height:1.02;text-wrap:balance}
+.details p{color:var(--muted);max-width:43ch;font-size:clamp(16px,1.28vw,19px);margin:20px 0;text-wrap:pretty}
+.details a{display:inline-flex;color:var(--lime);gap:14px}
+.split{gap:4px;height:24px;align-items:stretch;margin-bottom:18px}
+.calc,.summary{padding:14px 0;gap:10px;border-bottom:1px solid var(--line);font-size:18px}
+.calc .rule{font-size:15px;color:var(--muted);margin-left:auto;margin-right:6%}
+.value{font-size:17px;text-align:right;min-width:8ch}
+.summary{border-bottom:0;font-weight:700}
+.summary .value{color:var(--lime)}
+footer{background:var(--lime);color:var(--bg);padding:clamp(44px,6vw,88px) 0 calc(clamp(44px,6vw,88px) + var(--bottom))}
+.end{gap:24px;flex-wrap:wrap}
+.end .primary{background:var(--bg);color:var(--ink);min-height:54px}
+.end a:focus-visible{outline-color:var(--bg)}
+@media(hover:hover){
+ header a:hover,#reset:hover,.details a:hover{color:white}
+ .primary:hover,#dinner:hover,.end .primary:hover{color:#111417;background:white}
+ .meal:hover{background:#20252a}.meal:hover .mark{border-color:var(--lime)}
+ .end a:hover{text-decoration:underline}
+}
+@media(min-width:861px) and (max-width:1100px){
+ .console,.details{gap:4vw}.meal{gap:9px;grid-template-columns:34px 1fr auto}
+ .mark{width:31px;height:31px}.nutrients{gap:12px}.nutrient small{font-size:13px}.head{margin-bottom:8px}
+ .state{font-size:13px}.try{font-size:16px;margin-bottom:16px}.label{font-size:13px}
+}
+@media(max-width:860px){
+ header,main,.end{max-width:580px}header{padding:calc(12px + var(--safe-top,env(safe-area-inset-top,0px))) 0 12px}
+ header .full{display:none}.brand{font-size:clamp(19px,5.1vw,25px)}header nav{gap:16px}header a{font-size:14px}
+ .primary{min-height:44px;padding:0 16px}
+ .console{grid-template-columns:1fr auto;grid-template-areas:'title head' 'gauge gauge' 'cta cta' 'copy copy' 'list list';padding:22px 0 32px}
+ .food{display:contents}h1{grid-area:title;font-size:clamp(34px,10.3vw,58px);margin:0 0 0 .025em}
+ .head{grid-area:head;justify-content:end;margin:0}.head .label{font-size:12px;letter-spacing:.05em;gap:7px}
+ #reset{width:44px}#reset span{display:none}#reset svg{width:19px}
+ .instrument{grid-area:gauge;margin:16px 0 0}.gauge{width:min(100%,476px)}
+ #remaining{font-size:min(25vw,135px)}#remaining.long{font-size:min(18.5vw,97px)}
+ .readings strong{font-size:clamp(22px,6vw,32px)}.core .label{font-size:clamp(12px,3.55vw,16px)}
+ .nutrients{margin-top:22px;gap:18px}.nutrient .label{font-size:12px}.nutrient b{font-size:23px}
+ .nutrient small{font-size:13px}.bar{height:12px;margin-top:4px}
+ #dinner{grid-area:cta;min-height:52px;font-size:16px;margin-top:22px}
+ .try{grid-area:copy;margin:14px auto 20px;text-align:center;font-size:15px;text-wrap:balance}
+ #meals{grid-area:list}.meal{gap:12px;padding:16px 0;grid-template-columns:34px 1fr auto}
+ .mark{width:32px;height:32px}.state{font-size:13px}.name{font-size:18px}.strip{margin-top:8px}
+ .details{grid-template-columns:1fr;gap:26px}.details p{margin:14px 0 8px}
+ .end{display:grid;gap:24px}.end nav{justify-content:flex-start}.calc .rule{margin-right:0}
+}
+@media(max-width:520px){
+ header .primary svg,.suffix{display:none}
+ .console{column-gap:4px}.head{gap:3px;margin-right:-8px}.head .label:before{display:none}
+ .calc .label{font-size:13px;letter-spacing:.06em}.calc .rule,.value{font-size:14px}.summary{font-size:16px}
+}
+@media(max-width:365px){
+ header nav{gap:10px}header .primary{padding:0 11px}header a{font-size:13px}.brand{font-size:17px}
+ .console{padding-top:12px}.head .label{font-size:11px}.instrument{margin-top:8px}
+ h1{font-size:9.6vw}.core .label{font-size:11px}#percent{font-size:12px}
+ .readings strong{font-size:20px}.readings .label,.nutrient .label{font-size:11px}
+ .nutrients{gap:10px;margin-top:16px}.nutrient b{font-size:20px}.nutrient small{font-size:12px}
+ .bar{height:10px}#dinner{min-height:48px;margin-top:16px;padding:0 15px}#dinner .mono{font-size:14px}
+ .try{font-size:14px;margin:12px auto 16px}.name{font-size:16px}.state{font-size:12px}.meal{gap:8px}
+ .calc{gap:6px}.calc .label,.calc .rule{font-size:12px}
+}
+header,main,.gauge{container-type:inline-size}
+header a{min-width:44px;white-space:nowrap}
+@container(max-width:335px){
+ h1{font-size:10.4cqi}.head{gap:0}.head .label{font-size:11px}
+ #remaining{font-size:27cqi}#remaining.long{font-size:20cqi}
+ .core .label{font-size:clamp(10px,3.8cqi,12px)}#percent{font-size:clamp(11px,4cqi,13px)}
+ .readings strong{font-size:clamp(17px,6.6cqi,22px)}
+ .readings .label{font-size:11px}.brand{font-size:17px}
+ header nav{gap:10px}
+}
+@container(max-width:279px){
+ #dinner{font-size:14px;padding:0 10px}#dinner .mono{font-size:13px;flex-shrink:0}.head .label{max-width:7ch}h1{font-size:11cqi}.nutrients{gap:8px}.nutrient small{font-size:11px}
+ .nutrient b{font-size:18px}.calc .rule{font-size:12px}.calc{flex-wrap:wrap}
+
+}
+.end nav{flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-screen="landing">
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 35 28"><path fill="currentColor" d="M0 25 10 3h7L7 25zm10 0L20 3h7L17 25zm10 0 9-20 6 20z"/></svg>Macro Tracker</div>
+ <nav aria-label="Welcome">
+  <a class="full" href="../b.html#home">Open full demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  <a href="../b.html#login">Sign in</a>
+  <a class="primary" href="../b.html#login"><span>Start<span class="suffix"> tracking</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a>
+ </nav>
+</header>
+<main>
+ <section class="console" aria-labelledby="heading">
+  <div class="instrument">
+   <div class="gauge">
+    <svg id="scale" viewBox="0 0 600 476" aria-hidden="true">
+     <g id="ticks"></g>
+     <path id="base" stroke="#313941" stroke-width="21" fill="none"/>
+     <path id="arc" stroke="#cefa58" pathLength="100" stroke-width="21" fill="none"/>
+     <path id="inner" stroke="#4d565d" fill="none"/>
+     <g id="needle">
+      <path d="M300 10V83" stroke="#111417" stroke-width="10"/>
+      <path d="M300 5V85" stroke="white" stroke-width="4"/>
+      <circle cx="300" cy="55" r="10" stroke="#111417" stroke-width="4" fill="white"/>
+     </g>
+    </svg>
+    <div class="core"><span class="label">Kcal remaining</span><strong id="remaining">842</strong><span id="percent">62% eaten</span></div>
+    <div class="readings">
+     <div><span class="label">Eaten</span><strong id="eaten">1,358</strong></div>
+     <div><span class="label">Goal</span><strong>2,200</strong></div>
+    </div>
+   </div>
+   <div class="nutrients" id="nutrients"></div>
+  </div>
+  <div class="food">
+   <div class="head">
+    <span class="label">Sample day</span>
+    <button id="reset" aria-label="Reset sample day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 1.8 6M3 4v7h7"/></svg><span>Reset</span></button>
+   </div>
+   <h1 id="heading">Food log</h1>
+   <p class="try">Switch meals between planned and eaten to see how they change your daily macros.</p>
+   <div id="meals" role="group" aria-label="Select the meals you ate"></div>
+   <button id="dinner" class="primary"><span>Log salmon &amp; greens</span><span class="mono">+564 kcal</span></button>
+  </div>
+  <div id="announcement" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div>
+ </section>
+ <section class="details" aria-labelledby="breakdown">
+  <div>
+   <h2 id="breakdown">Where the calories come from</h2>
+   <p>Only eaten food counts. Here’s how the protein, carbs and fat in this sample log add up. In your own log, scan a barcode or pick a saved meal to add its macros.</p>
+   <a href="../b.html#home">Try the full app demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </div>
+  <div>
+   <div class="split" aria-hidden="true"></div>
+   <div id="math"></div>
+   <div class="summary">Energy eaten <span id="total" class="value"></span></div>
+  </div>
+ </section>
+</main>
+<footer><div class="end"><h2>Set your daily targets.</h2><nav aria-label="Get started"><a class="primary" href="../b.html#login">Start tracking <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a><a href="../b.html#login">Sign in</a></nav></div></footer>
+<script>
+'use strict'
+const get = id => document.getElementById(id)
+const format = n => n.toLocaleString('en-US')
+const meals = [
+  ['Breakfast','Blueberry oats',[28,53,12]],
+  ['Lunch','Chicken & grain salad',[46,65,18]],
+  ['Snack','Orange yogurt bowl',[20,33,12]],
+  ['Dinner','Salmon & greens',[42,54,20]]
+]
+const names = ['Protein','Carbs','Fat']
+const goals = [150,247,68]
+const factors = [4,4,9]
+const energy = grams => grams.reduce((sum,n,i) => sum + n * factors[i],0)
+const initial = [true,true,true,false]
+let selected = [...initial]
+function split(grams) {
+  return grams.map((n,i) => `<i style="--color:var(--${'pcf'[i]});--value:${n*factors[i]}"></i>`).join('')
+}
+function point(degrees,r) {
+  const rad = degrees * Math.PI / 180
+  return [300 + Math.sin(rad)*r,296 - Math.cos(rad)*r].map(n => n.toFixed(2)).join(' ')
+}
+function arc(r) {
+  return `M${point(-125,r)}A${r} ${r} 0 1 1 ${point(125,r)}`
+}
+get('arc').setAttribute('d',arc(241))
+get('base').setAttribute('d',arc(241))
+get('inner').setAttribute('d',arc(219))
+get('ticks').innerHTML = Array.from({length:101},(_,i) => {
+  const angle = -125 + i*2.5
+  const height = i%10 === 0 ? 31 : i%5 === 0 ? 22 : 12
+  const mark = `<path d="M${point(angle,261)}L${point(angle,261+height)}" stroke-width="${i%5 ? 2 : 3.5}"/>`
+  if (i !== 25 && i !== 50 && i !== 75) return mark
+  const [x,y] = point(angle,195).split(' ')
+  return mark + `<text x="${x}" y="${y}" fill="#b3bec6" text-anchor="middle" dominant-baseline="central" font-family="Consolas,monospace" font-size="21">${i}%</text>`
+}).join('')
+get('meals').innerHTML = meals.map(([group,name,grams]) => `
+  <button class="meal">
+   <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span>
+   <span class="data">
+    <span class="state"></span><span class="name">${name}</span>
+    <span class="strip" aria-hidden="true">${split(grams)}</span>
+   </span>
+   <span class="cal">${energy(grams)}<small>kcal</small></span>
+  </button>`).join('')
+const rows = [...document.querySelectorAll('.meal')]
+function update(message) {
+  const grams = goals.map((_,i) => meals.reduce((sum,meal,j) => sum + (selected[j] ? meal[2][i] : 0),0))
+  const eaten = energy(grams), left = 2200 - eaten
+  const percent = eaten/22
+  get('eaten').textContent = format(eaten)
+  get('remaining').textContent = format(left)
+  get('remaining').classList.toggle('long',left >= 1000)
+  get('percent').textContent = Math.round(percent) + '% eaten'
+  get('arc').setAttribute('stroke-dasharray',percent + ' 100')
+  get('needle').style.transform = 'rotate(' + (-125+percent*2.5) + 'deg)'
+  document.querySelectorAll('#ticks path').forEach((tick,i) => tick.setAttribute('stroke',i<percent ? '#cefa58' : '#69747d'))
+  get('nutrients').innerHTML = names.map((name,i) => `
+    <div class="nutrient" style="--color:var(--${'pcf'[i]})">
+     <div class="label">${name}</div>
+     <b>${grams[i]}</b> <small>/ ${goals[i]} g</small>
+     <div class="bar"><i style="width:${Math.min(100,grams[i]/goals[i]*100)}%"></i></div>
+    </div>`).join('')
+  rows.forEach((row,i) => {
+    row.setAttribute('aria-pressed',selected[i])
+    row.querySelector('path').setAttribute('d',selected[i] ? 'M4 12l5 5L20 6' : 'M12 3a9 9 0 1 0 .1 0M12 6v6l4 2')
+    row.querySelector('.state').textContent = meals[i][0] + (selected[i] ? ' · Eaten' : ' · Planned')
+  })
+  const dinner = get('dinner')
+  dinner.classList.toggle('undo',selected[3])
+  dinner.firstElementChild.textContent = selected[3] ? 'Undo dinner' : 'Log salmon & greens'
+  dinner.lastElementChild.textContent = (selected[3] ? '−' : '+') + energy(meals[3][2]) + ' kcal'
+  document.querySelector('.split').innerHTML = split(grams)
+  get('math').innerHTML = names.map((name,i) => `
+   <div class="calc" style="--color:var(--${'pcf'[i]})"><span class="label">${name}</span>
+    <span class="rule">${grams[i]} g × ${factors[i]}</span><span class="value">${grams[i]*factors[i]} kcal</span>
+   </div>`).join('')
+  get('total').textContent = format(eaten) + ' kcal'
+  if (message) get('announcement').textContent = message + '. ' + left + ' kcal remaining. Protein, carbs and fat in grams: ' + grams.join(', ')
+}
+function toggle(i) {
+  selected[i] = !selected[i]
+  update(meals[i][1] + (selected[i] ? ' eaten' : ' planned'))
+}
+rows.forEach((row,i) => row.onclick = () => toggle(i))
+get('dinner').onclick = () => toggle(3)
+get('reset').onclick = () => { selected = [...initial]; update('Sample day reset') }
+update()
+</script>
+</body>
+</html>

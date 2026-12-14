@@ -208,8 +208,18 @@ body[data-screen=meal] .folio>.hero{font-size:28px}
 @media(min-width:960px){.title-wrap{padding-top:0}.woodcut{width:112px}.file{margin-top:12px;padding:24px}.split>aside:has(.homeart){position:sticky}}
 @media(max-width:360px){.woodcut{width:64px}.file,.foldform{padding:12px}.title-wrap{gap:10px}.folio .hero{font-size:30px}.numbers b{font-size:16px}}
 
-@media(max-width:365px){.top .brand{font-size:17px;gap:6px}.top .brand svg{width:24px}.top{gap:4px}.top .avatar,.top .icon{width:42px}}
+@media(max-width:365px){.top .brand{font-size:17px;gap:6px}.top .brand svg{width:24px}.top{gap:4px}.top .avatar,.top .icon{width:44px}}
 @media(max-width:334px){.top .brand{font-size:16px}.top .brand svg{width:21px}}
+@media(max-width:659px){
+ .split:has(.homeart) aside{display:contents}
+ .split:has(.homeart) .index{display:contents}
+ .split:has(.homeart){display:flex;flex-direction:column;gap:12px}
+ .split:has(.homeart) .date{order:-4;margin:6px 0 0}
+ .split:has(.homeart) .fold{order:-3}
+ .split:has(.homeart) .index>div:nth-child(2){order:-2}
+ .homeart .art{max-width:320px;margin:auto}
+ .split:has(.homeart) .mealname{margin-top:0}
+}
 </style></head>
 <body data-screen="home"><div id="app"></div><div role="status" id="toast" class="toast" hidden></div>
 <script>
@@ -403,7 +413,7 @@ const currentRecipe=()=>dynamicRecipe||recipesList()[recipes.length]
 const recipeTotal=()=>sum(ingredients.map(([n,w,v],i)=>scale(v,(+$('#ing'+i)?.value||0)/w)))
 const recipeEditor=editing=>{
  let items=editing?ingredients:[]
- return pageShell(editing?'Edit recipe':'New recipe',editing?'Adjust ingredient weights to update each portion.':'Set a yield, then add your ingredients.',stack(panel(input('Recipe name',editing?recipeTitle:'','rname','text','placeholder="Name your recipe"'),fields(num('Portions',editing?yieldCount:2,'yield'),num('Cooked weight (g)',editing?batch:'','cooked'))),`<div id="recipePreview">${editing?story('Per portion',`${fmt(recipeNutrients[0])} <em>kcal</em>`,`${batch/yieldCount} g per portion`,F?'tofu':'',macros(recipeNutrients)):notice('Nutrition appears after the first ingredient.')}</div>`),panel(head('Ingredients'),`<div id="ingredients">${items.map(([name,w,v],i)=>`<div class="row"><span class="fill"><b>${name}</b><small id="ingcal${i}">${fmt(v[0]*2)} kcal</small></span><span style="width:92px">${num('Grams',w*2,'ing'+i)}</span></div>`).join('')}</div>`,detail('Add ingredient',stack(pick('From template',foods.slice(2).map(f=>f[0]),'ingredient'),btn('Add to recipe','@ingredient','btn wide','plus'),detail('Add custom',stack(input('Ingredient name','','customName'),num('Weight (g)',100,'customG'),editMacros([0,0,0,0],'custom'),btn('Include ingredient','@custom','outline wide')))),!editing),next(editing?'Save recipe':'Create recipe','@saveRecipe'),link('Cancel','recipes')))
+ return pageShell(editing?'Edit recipe':'New recipe',editing?'Adjust ingredient weights to update each portion.':'Set a yield, then add your ingredients.',stack(panel(input('Recipe name',editing?recipeTitle:'','rname','text','placeholder="Name your recipe"'),fields(num('Portions',editing?yieldCount:2,'yield'),num('Cooked weight (g)',editing?batch:'','cooked'))),`<div id="recipePreview">${editing?story('Per portion',`${fmt(recipeNutrients[0])} <em>kcal</em>`,`${batch/yieldCount} g per portion`,F?'tofu':'',macros(recipeNutrients)):notice('Nutrition appears after the first ingredient.')}</div>`),panel(head('Ingredients'),`<div id="ingredients">${items.map(([name,w,v],i)=>`<div class="row"><span class="fill"><b>${name}</b><small id="ingcal${i}">${fmt(v[0]*2)} kcal</small></span><span style="width:92px">${num('Grams',w*2,'ing'+i)}</span>${icon('close','@removeIng'+i,'Remove '+esc(name))}</div>`).join('')}</div>`,detail('Add ingredient',stack(pick('From template',foods.slice(2).map(f=>f[0]),'ingredient'),btn('Add to recipe','@ingredient','btn wide','plus'),detail('Add custom',stack(input('Ingredient name','','customName'),num('Weight (g)',100,'customG'),editMacros([0,0,0,0],'custom'),btn('Include ingredient','@custom','outline wide')))),!editing),next(editing?'Save recipe':'Create recipe','@saveRecipe'),link('Cancel','recipes')))
 }
 function plan(){
  const m=pageShell,rr=currentRecipe()
@@ -416,7 +426,7 @@ function plan(){
  case 'new':case 'edit':return recipeEditor(page=='edit')
  case 'portion':return m('Log recipe',esc(rr[0]),`<div id="portionPreview">${story('One portion',`${fmt(rr[2][0])} <em>kcal</em>`,esc(rr[1]),rr[3],macros(rr[2]))}</div>`,panel(amountStep(1),dest(),optDate(),next('Add to log','@portion'),link('Back to recipes','recipes')))
  case 'planner':return m('Meal planner','',stack(pl,panel(optDate('Apply to'),week(),detail('Save currently selected day',stack(input('Template name','','planName'),btn('Save day','@saveDay','outline wide'))))),stack(head('Day templates'),story('Training day','1,548 <em>kcal</em>','3 meals · Applied as planned entries',F?'salmon':'',macros([1548,98,181,48])),detail('Included meals',`<div>${[0,1,3].map(foodRow).join('')}</div>`,!F),next('Apply as planned','@apply'),savedPlan?row(esc(savedPlan.name),`${savedPlan.items.length} foods`,'Apply','@applySaved'):'',link('View shopping list','shopping')))
- case 'shopping':return m('Shopping list','Planned items only',stack(pl,panel(fields(optDate('Start','2026-09-16','start'),optDate('End','2026-09-17','end')),F?cover('tofu'):'',notice('Quantities combine matching items across the selected days.'))),panel(head('To pick up'),`<div id="shoppingRows">${shoppingRows('2026-09-16','2026-09-17')}</div>`,btn('Clear checkmarks','@clear','outline wide')))
+ case 'shopping':return m('Shopping list','Planned items only',stack(pl,panel(fields(optDate('Start','2026-09-16','start'),optDate('End','2026-09-17','end')),F?cover('tofu'):'',notice('Quantities combine matching items across the selected days.'))),panel(head('To pick up'),`<div id="shoppingRows">${shoppingRows('2026-09-16','2026-09-17')}</div>`,btn('Copy list','@copyList','primary wide'),'<div id="copyArea" hidden><label>Shopping list<textarea readonly rows="6"></textarea></label><small>Select and copy this text.</small></div>',btn('Clear checkmarks','@clear','outline wide')))
  }
 }
 function shoppingRows(a,b){
@@ -425,7 +435,7 @@ function shoppingRows(a,b){
  let parts=e.art=='tofu'?[['Firm tofu',150,'g'],['Short-grain rice',150,'g'],['Edamame & sesame',100,'g']]:e.art=='oats'?[['Rolled oats',60,'g'],['Greek yogurt',150,'g'],['Mixed berries',100,'g']]:[[e.name,parseFloat(e.amount)||1,e.amount.split(' ').slice(1).join(' ')]]
  for(let [name,v,u] of parts){let key=name+' '+u;items[key]??={name,q:0,u};items[key].q+=v}
  }
- return Object.values(items).map(({name,q,u})=>`<label class="check row">${F?thumb(name.includes('tofu')?'tofu':name.includes('rice')?'rice':name.includes('berries')?'oats':'beans'):''}<span class="shopping fill">${esc(name)}</span><b>${fmt(q)} ${esc(u)}</b><input type="checkbox"></label>`).join('')||'<p>No planned items in this range.</p>'
+ return Object.values(items).map(({name,q,u})=>`<label class="check row">${F&&/tofu|rice|berries|Edamame/.test(name)?thumb(name.includes('tofu')?'tofu':name.includes('rice')?'rice':name.includes('berries')?'oats':'beans'):''}<span class="shopping fill">${esc(name)}</span><b>${fmt(q)} ${esc(u)}</b><input type="checkbox"></label>`).join('')||'<p>No planned items in this range.</p>'
 }
 
 
@@ -487,7 +497,7 @@ function account(){
  case 'callback':return m('Sign-in interrupted','Your Google sign-in could not finish.',F?cover('empty'):notice('Session expired'),panel(head('Try again'),'<p>Return to sign in and choose your Google account again.</p>',next('Back to sign in','login')))
  case 'onboarding':return m('Set up your tracker','You can change these settings later.',panel(head('Daily goals'),editMacros(goal),head('Weight'),fields(num('Current',weight,'weight'),num('Goal',weightGoal,'goalWeight'),pick('Unit',['kg','lb'],'unit'))),panel(head('Preferences'),input('Starter template · optional','','starter','text','placeholder="Favorite food"'),themeField,next('Start tracking','@start')))
  case 'profile':return m('Profile','',stack(story('Owner','Ren Kato','ren@example.test'),panel(head('Appearance'),themeField,`<div class="stripe" id="swatch"><i style="width:48%"></i></div>`)),stack(panel(head('Library'),`<div>${row('Food library','Foods, templates and recipes','','library','library')}${row('Meal planner','Saved days and shopping list','','planner','planner')}</div>`),panel(head('Account'),`<div>${row('API access','Personal tokens','','tokens','settings')}${row('Admin panel','Owner access','','admin','templates')}</div>`,btn('Sign out','login','outline wide danger'))))
- case 'tokens':return m('API access','Personal tokens can access your account data.',stack(panel(head('Tokens'),...tokens.map((t,i)=>detail(esc(t.name),stack(`<p>${esc(t.exp)} · ${esc(t.scopes.join(', '))}</p>`,btn('Revoke','@revoke'+i,'outline danger')))),head('Health shortcut'),'<small>Expires 15 Dec 2026</small>','<code>read:daily · write:daily</code>',revoked?notice('Revoked'):btn('Revoke token','@revoke','outline danger')),row('API reference','Endpoints and permissions','','docs','recipes')),panel(head('New token'),pick('Preset',['Read-only dashboard','Shortcut logger','Full automation'],'preset',preset),input('Token name',preset,'tokenName'),pick('Expiry',['90 days','30 days','Never expires'],'expiry'),detail('Permissions',`<div id="scopeList">${scopeList()}</div>`,F),next('Create token','@createToken')))
+ case 'tokens':return m('API access','Personal tokens can access your account data.',stack(panel('<div id="tokenPreview" hidden role="status"></div>',head('Tokens'),...tokens.map((t,i)=>detail(esc(t.name),stack(`<p>${esc(t.exp)} · ${esc(t.scopes.join(', '))}</p>`,btn('Revoke','@revoke'+i,'outline danger')))),head('Health shortcut'),'<small>Expires 15 Dec 2026</small>','<code>read:daily · write:daily</code>',revoked?notice('Revoked'):btn('Revoke token','@revoke','outline danger')),row('API reference','Endpoints and permissions','','docs','recipes')),panel(head('New token'),pick('Preset',['Read-only dashboard','Shortcut logger','Full automation'],'preset',preset),input('Token name',preset,'tokenName'),pick('Expiry',['90 days','30 days','Never expires'],'expiry'),detail('Permissions',`<div id="scopeList">${scopeList()}</div>`,F),next('Create token','@createToken')))
  case 'docs':return m('API v1','Personal access tokens · User-owned data only',stack(panel(head('Authentication'),'<pre>GET /api/v1/goals\nAuthorization: Bearer $API_TOKEN</pre>',detail('Response format','<code>{ ok, data } or { ok, error }</code>'),detail('Scopes',`<pre>${scopeNames.join('\n')}</pre>`)),link('Manage API access','tokens')),panel(head('Endpoints'),search('Search paths or permissions'),filtered(endpoints.map(([method,path,scope,description],i)=>detail(`<span class="code"><b class="accent">${method}</b> ${path}</span>`,stack(`<code>${scope}</code>`,`<p>${description}</p>`),i==0)).join(''))))
  case 'offline':return m('You’re offline','Changes may not be saved.',stack(F?cover('empty'):ic('offline'),notice('<b>Save unconfirmed</b><p>Check your connection before trying again.</p>')),panel(head('Recovery'),'<p>Review the food log before repeating your last entry.</p>',next('Retry connection','@retry'),link('View food log','home')))
  }
@@ -559,7 +569,7 @@ function updateCalc(){
 }
 function recipeValues(){
  let list=page=='edit'?[...ingredients,...extraIngredients]:extraIngredients
- return sum(list.map(([name,w,v],i)=>{let n=scale(v,+val('ing'+i)/w);$('#ingcal'+i).textContent=fmt(n[0])+' kcal';return n}))
+ return sum(list.map(([name,w,v],i)=>{if(!$('#ing'+i))return [0,0,0,0];let n=scale(v,+val('ing'+i)/w);$('#ingcal'+i).textContent=fmt(n[0])+' kcal';return n}))
 }
 function updateRecipe(){
  let v=scale(recipeValues(),1/(+val('yield')||1))
@@ -624,11 +634,17 @@ document.addEventListener('click',ev=>{
  case '@template':foodChoice=templates[n];chosen=2;go('entry');break
  case '@recipe':dynamicRecipe=recipesList()[n];go('portion');break
  case '@portion':if(selectDay()){let f=currentRecipe();log({name:f[0],amount:`${val('qty')} × ${f[1]}`,v:scale(f[2],+val('qty')),group:val('group'),status:val('status'),art:f[3]})}break
+ case '@removeIng':{
+ const row=b.closest('.row')
+ row.remove()
+ updateRecipe()
+ $('#ingredients .icon')?.focus()
+ break}
  case '@ingredient':case '@custom':{
  let f=foods[$('#ingredient').selectedIndex+2],x=key=='@custom'?[val('customName'),+val('customG'),readM('custom')]:[f[0],parseFloat(f[1]),f[2]]
  if(!x[0]||!x[1])return toast('Enter a name and quantity.')
  let i=(page=='edit'?ingredients.length:0)+extraIngredients.length;extraIngredients.push(x)
- $('#ingredients').insertAdjacentHTML('beforeend',`<div class="row"><span class="fill"><b>${esc(x[0])}</b><small id="ingcal${i}"></small></span><span style="width:92px">${num('Amount',x[1],'ing'+i)}</span></div>`);updateRecipe();break}
+ $('#ingredients').insertAdjacentHTML('beforeend',`<div class="row"><span class="fill"><b>${esc(x[0])}</b><small id="ingcal${i}"></small></span><span style="width:92px">${num('Amount',x[1],'ing'+i)}</span>${icon('close','@removeIng'+i,'Remove '+esc(x[0]))}</div>`);updateRecipe();break}
  case '@saveRecipe':{
  let y=+val('yield'),name=val('rname');if(!Number.isInteger(y)||y<1||y>999||!name||!recipeValues()[0])return toast('Add a name, portions and an ingredient.')
  let v=scale(recipeValues(),1/y)
@@ -637,6 +653,13 @@ document.addEventListener('click',ev=>{
  go('recipes');toast('Recipe saved');break}
  case '@saveDay':if(!val('planName'))return toast('Name this template.');savedPlan={name:val('planName'),items:daily().map(e=>({...e}))};render();toast('Day template saved');break
  case '@apply':case '@applySaved':if(selectDay()){daily().push(...(key=='@applySaved'?savedPlan.items:[food(0,0),food(1,1),food(3,2)]).map(e=>({...e,status:'Planned'})));go('home');toast('Planned entries added')}break
+ case '@copyList':{
+ const text=$$('#shoppingRows label').map(row=>row.querySelector('.shopping').textContent+' · '+row.querySelector('b').textContent).join('\n')
+ if(!text)return toast('No items to copy.')
+ const area=$('#copyArea'), field=area.querySelector('textarea')
+ area.hidden=false;field.value=text;field.select()
+ field.scrollIntoView({block:'center'})
+ break}
  case '@clear':$$('#shoppingRows input').forEach(c=>c.checked=false);break
  case '@suggest':if(calc()){draftGoals=calc().v;go('goals')}break
  case '@goals':if(readM().some(n=>n<=0))return toast('Enter positive daily targets.');goal=readM();draftGoals=null;render();toast('Daily goals saved');break
@@ -651,7 +674,12 @@ document.addEventListener('click',ev=>{
  case '@accept':case '@decline':case '@allow':invite={'@accept':'Accepted','@decline':'Declined','@allow':'Pending'}[key];render();break
  case '@retry':go('home');toast('Back online · Check the latest entry');break
  case '@revoke':if(confirm('Confirm revocation')){if(a=='@revoke')revoked=true;else tokens.splice(n,1);render();toast('Token revoked')}break
- case '@createToken':{let scopes=scopeNames.filter((s,i)=>$('#scope'+i).checked);if(!scopes.length||!val('tokenName'))return toast('Add a name and at least one permission.');tokens.push({name:val('tokenName'),exp:val('expiry'),scopes});render();toast('Token added to sample list');break}
+ case '@createToken':{let scopes=scopeNames.filter((s,i)=>$('#scope'+i).checked);if(!scopes.length||!val('tokenName'))return toast('Add a name and at least one permission.');tokens.push({name:val('tokenName'),exp:val('expiry'),scopes});render();
+ const preview=$('#tokenPreview')
+ preview.innerHTML=notice('<b>Copy your token now</b><br><code>DEMO_ONLY ··· 72DF</code><br>Only the name and permissions will be visible later. This example cannot access an account.')
+ preview.hidden=false
+ preview.scrollIntoView({block:'center'})
+ break}
  case '@user':person=n;go('user');break
  case '@role':if(confirm('Tap again to change role')){users[person][2]=val('role');render();toast('Role changed')}break
  case '@event':eventId=n;go('event');break

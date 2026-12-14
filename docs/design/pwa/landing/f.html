@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Macro Tracker · Build your own bento</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#1d3932;--leaf:#376b54;--muted:#526257;--line:#c1c8b7;--paper:#f7f5ea;--white:#fffef8;--accent:#ac3926;--edge:calc(var(--safe-side,max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))) + clamp(18px,5.4vw,86px));--top:var(--safe-top,env(safe-area-inset-top,0px));--bottom:var(--safe-bottom,env(safe-area-inset-bottom,0px))}
+body{font:16px/1.5 'Segoe UI',sans-serif;color:var(--ink);background:var(--paper);margin:0;font-variant-numeric:tabular-nums}
+.paper{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;opacity:.07;z-index:-1}
+header,nav,.brand,.inline,.widgets,.actions,.stepper,footer .wrap,.item{display:flex;align-items:center}
+header,footer .wrap,.item,.widgets{justify-content:space-between}
+.wrap{width:calc(100% - var(--edge)*2);max-width:1260px;margin:auto}
+header{gap:12px;height:calc(96px + var(--top));padding-top:var(--top);border-bottom:1px solid var(--line)}
+.brand,h1,h2,.facts b,.item strong{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.05em;line-height:1.04}
+.brand{font-weight:bold;font-size:26px;gap:11px;letter-spacing:-.04em}
+.brand svg{width:39px}
+svg{display:block;flex:none}
+button,a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:inherit;font-weight:600;cursor:pointer;background:none;color:inherit;text-decoration:none;gap:10px;border:0;padding:0;touch-action:manipulation}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #087099;outline-offset:4px}
+nav,.actions{gap:32px}
+nav{font-size:15px;flex:none}nav a{min-width:46px}
+.arrow{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;width:21px;height:21px}
+h1,h2,p{margin:0}
+main{overflow:hidden}
+.hero{padding-block:clamp(72px,7vw,106px) clamp(90px,8.5vw,135px);display:grid;grid-template-columns:39% 57%;grid-template-areas:'intro scene' 'details scene';column-gap:4%;align-items:center}
+.intro{grid-area:intro;align-self:end}
+h1{font-size:clamp(65px,6.8vw,100px);line-height:1;letter-spacing:-.063em}
+h1 em{color:var(--accent);position:relative;display:inline-block}
+h1 em svg{width:100%;position:absolute;bottom:-.12em;left:.04em}
+.intro p,.shopping p{font-size:clamp(17px,1.35vw,20px);line-height:1.52;color:var(--muted);max-width:39ch;margin-top:31px;letter-spacing:-.012em}
+.details{container-type:inline-size;grid-area:details;align-self:start;margin-top:35px}
+.facts{display:grid;grid-template-columns:.94fr 1.08fr 1.08fr 1fr;border-block:1px solid var(--line);padding-block:20px;gap:10px}
+.facts>div+div{border-left:1px solid var(--line);padding-left:3cqw}
+.facts b{white-space:nowrap;display:block;font-size:7.6cqw;line-height:1.15}
+.facts>div:first-child b{color:var(--accent)}
+.facts span{display:block;font-size:14px;color:var(--muted);margin-top:5px}
+.facts small{font-size:.53em;letter-spacing:-.02em}
+.widgets{font-size:14px;gap:6px;margin-block:7px 23px;color:var(--muted)}
+.widgets button{color:var(--accent);flex:none;gap:5px}
+.cta{background:var(--accent);color:var(--white);border-radius:6px;min-height:54px;padding-inline:24px;gap:24px}
+.cta:hover{background:#872b1e;text-decoration:none}
+.scene{grid-area:scene;position:relative;isolation:isolate;align-self:center}
+.textile,.sticks,.box{width:100%;height:auto;pointer-events:none}
+.textile{overflow:visible;position:absolute;width:135%;left:-10%;top:-19%;z-index:-1}
+.tray{position:relative;transform:rotate(-5deg);filter:drop-shadow(0 13px 10px #51281933) drop-shadow(0 4px 2px #51281933)}
+.sticks{position:relative;width:94%;margin:-2% 0 -7% 3%}
+.part{position:absolute;display:flex;align-items:start;justify-content:end;border-radius:8%;padding:1.6%;min-height:0}
+.part:nth-of-type(1){left:3%;top:4.7%;width:40.6%;height:87%}
+.part:nth-of-type(2){left:45.1%;top:4.7%;width:52%;height:47.2%}
+.part:nth-of-type(3){left:45.1%;top:54.3%;width:25.4%;height:37.5%}
+.part:nth-of-type(4){left:71.8%;top:54.3%;width:25.4%;height:37.5%}
+.part span{display:grid;place-items:center;width:clamp(26px,2.65vw,38px);aspect-ratio:1;border:1px solid #1d39324a;background:var(--white);color:var(--ink);border-radius:50%;box-shadow:0 2px 3px #311b1044;transform:rotate(5deg);transition:transform .2s ease-out}
+.part span:before,.part span:after{content:'';grid-area:1/1;width:43%;height:2px;background:currentColor}
+.part[aria-pressed=true] span:after{display:none}
+.part[aria-pressed=false] span:after{transform:rotate(90deg)}
+.part[aria-pressed=false]{align-items:center;justify-content:center}
+.part:hover span,.part:focus-visible span{background:var(--ink);color:var(--white);transform:rotate(5deg) scale(1.13)}
+.part:focus-visible{outline-color:white;box-shadow:inset 0 0 0 4px var(--ink);outline-offset:-6px}
+.food{opacity:1;transition:opacity .2s ease-out}
+.food.out{opacity:.12}
+.shopping{background:#e8ebdb;padding-block:clamp(64px,6.6vw,104px);border-block:1px solid #d5dac8}
+.shopping .wrap{display:grid;grid-template-columns:39% 52%;gap:9%;align-items:center}
+h2{font-size:clamp(43px,4.4vw,68px);letter-spacing:-.055em}
+.shopping p{margin:22px 0 26px;max-width:36ch}
+.shopping p b{color:var(--ink)}
+.inline{gap:22px;font-weight:600}
+.stepper{gap:7px;border-radius:6px;border:1px solid #96a48d;background:var(--paper)}
+.stepper button{width:46px;font-size:23px;font-weight:400}
+.stepper button:hover{background:var(--ink);color:white;text-decoration:none}
+.stepper button:disabled{opacity:.4;cursor:default}
+.stepper output{width:32px;text-align:center;font-size:19px}
+.item{width:100%;border-bottom:1px solid #b1bca6;padding:14px 0;gap:18px;text-align:left}
+.item:first-child{border-top:1px solid #b1bca6}
+.item strong{flex:1;font-size:clamp(21px,1.85vw,28px);letter-spacing:-.035em}
+.item svg{width:70px;height:60px}
+.item[aria-pressed=false] strong{text-decoration:line-through;color:var(--muted)}
+.item span{color:var(--leaf);font-weight:600}
+.item i{width:36px;height:36px;border:1px solid #94a890;border-radius:50%;display:grid;place-items:center;font-size:20px;font-style:normal}
+.item:hover i{color:white;background:var(--ink)}
+footer .wrap{padding-block:72px calc(80px + var(--bottom));gap:30px}
+footer h2{font-size:clamp(40px,4vw,64px)}
+footer .cta{flex:none}
+@media(max-width:1050px){
+.hero{grid-template-columns:43% 53%}.actions{gap:20px;font-size:15px}.cta{gap:13px;padding-inline:18px}
+.facts b{font-size:7.6cqw}.intro p{font-size:17px}.shopping .wrap{grid-template-columns:40% 55%;gap:5%}.widgets{font-size:13px}
+}
+@media(max-width:820px){
+.wrap{max-width:580px}header{height:calc(78px + var(--top))}.brand{font-size:23px;gap:8px}.brand svg{width:33px}nav a:first-child{display:none}
+.hero{display:block;padding-block:36px 46px}h1{font-size:clamp(38px,8vw,59px);text-align:center}h1 br{display:none}
+.intro p{max-width:38ch;text-align:center;margin:18px auto 0;font-size:16px}
+.scene{margin:15% 1% 0}.textile{top:-11%;width:124%;left:-6%}.tray{transform:rotate(-4deg)}.details{margin-top:12%}
+.facts>div+div{padding-left:3cqw}.facts{padding-block:14px}.facts b{font-size:7.6cqw}.facts span{font-size:13px}
+.widgets{margin:4px 0 14px;font-size:14px}.actions{justify-content:center;gap:32px}.shopping .wrap{display:block}.shopping p{margin:16px 0 22px}.shopping{padding-block:48px}.items{margin-top:30px}
+footer .wrap{align-items:start;flex-direction:column;padding-top:46px}
+}
+@media(max-width:520px){
+header{height:calc(68px + var(--top))}.brand{font-size:21px}.brand svg{width:31px}
+.hero{padding-block:28px 36px;container-type:inline-size}
+h1{font-size:11.2cqw}.intro p{font-size:15px;max-width:38ch;margin-top:15px}
+.facts{gap:6px}.facts b{font-size:7.6cqw}.facts>div+div{padding-left:3.2cqw}.facts span{font-size:13px}
+.actions{gap:20px;justify-content:space-between;flex-wrap:wrap;row-gap:8px}.cta{min-height:49px;gap:10px;padding-inline:16px}
+.widgets{font-size:13px;margin:2px 0 10px}.item{gap:10px;padding:12px 0}.item svg{width:50px;height:47px}.item strong{font-size:20px}.item span{font-size:15px}
+}
+@media(max-width:355px){
+header{height:calc(61px + var(--top))}.brand{font-size:18px}.brand svg{width:28px}nav{font-size:14px}nav .arrow{display:none}.hero{padding-block:20px 30px}.intro p{font-size:14px}.facts{padding-block:10px}.facts span{font-size:12px}
+.actions{font-size:14px;gap:10px}.actions a{gap:6px}.cta{padding-inline:11px;min-height:46px}.widgets{font-size:12px}.item strong{font-size:18px}.item svg{width:40px}.item i{width:30px;height:30px}.item span{font-size:14px}h2{font-size:38px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body data-screen="landing">
+<svg class="paper" aria-hidden="true"><filter id="fibres"><feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" seed="3" stitchTiles="stitch"/><feComposite in2="SourceAlpha" operator="in"/></filter><rect width="100%" height="100%" filter="url(#fibres)"/></svg>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<path id="arrow" d="M3 12h17m-7-7 7 7-7 7"/>
+<g id="wave" fill="none" stroke="#f8f2d9" stroke-width="1.5" opacity=".8"><path d="M0 25a25 25 0 0 1 50 0M5 25a20 20 0 0 1 40 0M10 25a15 15 0 0 1 30 0M15 25a10 10 0 0 1 20 0M20 25a5 5 0 0 1 10 0"/></g>
+<pattern id="seas" width="50" height="30" patternUnits="userSpaceOnUse"><rect width="50" height="30" fill="#365b5c"/><g fill="#365b5c"><use href="#wave" y="-15"/><path d="M-25 25a25 25 0 0 1 50 0m0 0a25 25 0 0 1 50 0"/><use href="#wave" x="-25"/><use href="#wave" x="25"/><path d="M0 40a25 25 0 0 1 50 0"/><use href="#wave" y="15"/></g></pattern>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#df683c"/><stop offset=".27" stop-color="#aa391d"/><stop offset=".8" stop-color="#86271b"/><stop offset="1" stop-color="#b44429"/></linearGradient>
+<linearGradient id="well" x2=".22" y2="1"><stop stop-color="#271916"/><stop offset="1" stop-color="#59271c"/></linearGradient>
+<linearGradient id="grill" x2=".24" y2="1"><stop stop-color="#cf5625"/><stop offset=".19" stop-color="#f38a48"/><stop offset=".65" stop-color="#fb9664"/><stop offset=".9" stop-color="#f47746"/><stop offset="1" stop-color="#da592c"/></linearGradient>
+<radialGradient id="yolk" cx=".4" cy=".35"><stop stop-color="#ffce39"/><stop offset=".72" stop-color="#ffae18"/><stop offset="1" stop-color="#e6840b"/></radialGradient>
+<linearGradient id="pod" x2=".15" y2="1"><stop stop-color="#d0d94e"/><stop offset=".55" stop-color="#9fbd34"/><stop offset="1" stop-color="#56842c"/></linearGradient>
+<linearGradient id="stick" x2="0" y2="1"><stop stop-color="#4f2b20"/><stop offset=".28" stop-color="#ab5f38"/><stop offset=".4" stop-color="#774025"/><stop offset="1" stop-color="#381f19"/></linearGradient>
+<g id="shiso">
+<path d="M0 1Q-26 13-38-16l-7 6 1-20-9 4 5-23-9 1 13-20-8-3 15-12-5-5 17-11-3-7 14-6 14-23 13 24 11 2-1 8 15 11-5 5 17 9-6 6 12 13-8 3 8 22-9-3 1 22-7-6Q30 11 0 1" fill="#346638"/>
+<path d="M0 1Q-29-1-35-28L-45-24-39-45-49-44-31-68-38-71-17-97-23-97 0-129Z" fill="#548044"/>
+<path d="M0 9V-117M0-18Q-28-34-37-49M0-45Q-25-57-33-72M0-73-20-97M0-22Q21-33 38-54M0-51Q24-64 32-76M0-76 16-96" fill="none" stroke="#8ba450" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<g id="half">
+<path fill="#d2a35a" d="M-48-33Q-28-61 7-57C42-54 57-28 55 8Q53 59 11 63C-37 70-68 22-48-33"/>
+<path fill="#fff5ce" d="M-50-26Q-32-66 3-62C38-60 56-34 54 3Q50 56 7 58C-34 61-65 19-50-26"/>
+<path fill="#fffcec" d="M-40-26Q-16-67 17-51T48-3C46 18 42 39 15 48S-62 13-40-26"/>
+<path fill="#dd7d12" d="M-34-4Q-32-34-4-35 22-39 33-14T27 25Q0 49-24 26-35 16-34-4"/>
+<ellipse cx="1" cy="3" rx="33" ry="33" fill="url(#yolk)"/>
+<path d="M-27 4Q-27-19-9-22" fill="none" stroke="#fff195" stroke-linecap="round" stroke-width="5"/><ellipse cx="-18" cy="15" rx="4" ry="3" fill="#ffe075"/>
+</g>
+<g id="bean">
+<path d="M-23 0Q-25-19-6-20C3-21 17-13 22-2Q26 12 10 17C-1 21-19 18-23 0" fill="#4a712b"/>
+<path d="M-23-3C-24-21-5-25 11-15Q23-9 20 3C13 22-20 15-23-3" fill="url(#pod)"/>
+<path d="M-14-10Q-9-17 1-13" fill="none" stroke="#e9e87c" stroke-width="4" stroke-linecap="round"/>
+<path d="M-7 7Q5 11 11 2" fill="none" stroke="#718c24" stroke-width="2"/>
+</g>
+<g id="chopstick">
+<path d="M0 4 565 0q5 0 5 6v6q0 5-5 5L0 11q-5-4 0-7" fill="url(#stick)"/>
+<path d="M411 1 565 0q5 0 5 6v6q0 5-5 5l-154-2" fill="#842b1d"/>
+<path d="M421 2h138" stroke="#d65f3a" stroke-width="3"/><path d="M415 1v15m7-15v15m121-16v17m8-17v17" stroke="#e2ae61" stroke-width="3"/>
+<path d="M32 6h169m15 0h110" stroke="#fcd9a5" stroke-width="1.3" opacity=".54"/>
+</g>
+</defs></svg>
+<header class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#b53a25"/><path d="M7 8h22v20H7zM7 17h22M17 8v20M22 11l4 3M11 21v4m11-4h3v4h-3z" fill="none" stroke="#fff9dc" stroke-width="2.4" stroke-linejoin="round"/></svg>Macro Tracker</div>
+<nav><a href="#shopping">Shopping list</a><a href="../f.html#login">Sign in <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a></nav></header>
+<main>
+<section class="hero wrap">
+<div class="intro">
+<h1>Build your <br>own <em>bento.<svg viewBox="0 0 252 21" aria-hidden="true"><path fill="#b34429" d="M1 17Q90-8 236 9L219 10 252 16Q141 3 33 16L79 8Z"/><path d="M48 18Q145 5 223 18" stroke="#ba5836" fill="none" stroke-width="2"/></svg></em></h1>
+<p>Tap a dish to take it out or put it back. See the calories and macros in your lunch as you go.</p>
+</div>
+<div class="scene">
+<svg class="textile" viewBox="0 0 935 610" aria-hidden="true">
+<g transform="rotate(13 547 300)">
+<path d="M223 56Q471 60 744 48L839 47 832 558Q549 555 219 573Z" fill="#182c24" opacity=".13"/>
+<path d="M221 49Q483 55 746 39L838 37 831 550Q553 547 220 564Z" fill="url(#seas)" stroke="#315354" stroke-width="3"/>
+<path d="M227 55Q483 61 746 45L832 43 825 544Q553 541 226 558Z" stroke="#fff9d8" stroke-dasharray="4 4" fill="none" stroke-width="2"/>
+<path d="M221 49Q483 55 746 39L838 37 831 550Q553 547 220 564Z" filter="url(#fibres)" opacity=".32"/>
+</g></svg>
+<div class="tray" role="group" aria-label="Bento ingredients">
+<svg class="box" viewBox="0 0 750 460" aria-hidden="true">
+<rect x="2" y="20" width="746" height="437" rx="64" fill="#491c13"/>
+<rect x="1" y="9" width="748" height="436" rx="63" fill="#6d2115"/>
+<rect x="1" y="2" width="748" height="434" rx="60" fill="url(#wood)"/>
+<rect x="6" y="6" width="738" height="424" rx="55" stroke="#ff9662" stroke-width="2" fill="none" opacity=".65"/>
+<rect x="13" y="13" width="724" height="410" rx="50" fill="#2f1916" stroke="#6b2119" stroke-width="4"/>
+<path d="M332 14v410m0-180h405m-204 0v180" stroke="#852e1d" stroke-width="11"/><path d="M329 15v407m5-181h402m-206 4v178" stroke="#c3502b" stroke-width="2"/>
+<defs>
+<clipPath id="riceArea"><path d="M67 22H305Q322 22 322 41V395Q322 415 304 415H66Q22 415 22 371V67Q22 22 67 22Z"/></clipPath>
+<clipPath id="fishArea"><path d="M361 22H682Q728 22 728 67V216Q728 234 709 234H360Q342 234 342 215V41Q342 22 361 22Z"/></clipPath>
+<clipPath id="beanArea"><rect x="342" y="254" width="181" height="161" rx="18"/></clipPath>
+<clipPath id="eggArea"><path d="M560 254H710Q728 254 728 272V370Q728 415 683 415H560Q543 415 543 398V271Q543 254 560 254Z"/></clipPath>
+</defs>
+<rect x="22" y="22" width="300" height="393" fill="url(#well)" clip-path="url(#riceArea)"/>
+<rect x="342" y="22" width="386" height="212" fill="url(#well)" clip-path="url(#fishArea)"/>
+<rect x="342" y="254" width="181" height="161" fill="url(#well)" clip-path="url(#beanArea)"/>
+<rect x="543" y="254" width="185" height="161" fill="url(#well)" clip-path="url(#eggArea)"/>
+<g class="food" clip-path="url(#riceArea)">
+<rect x="22" y="22" width="300" height="393" fill="#e1d6ac"/>
+<g id="grains"></g>
+<g transform="translate(170 209) rotate(-17)">
+<ellipse cy="9" rx="53" ry="48" fill="#93623d" opacity=".28"/>
+<path d="M-48 6Q-56-34-17-46 17-56 39-30T44 23Q34 52 5 49C-24 55-47 32-48 6" fill="#a12f1a"/>
+<path d="M-48 1Q-48-39-9-47C27-53 53-27 44 1 44 26 16 41-9 36Q-47 32-48 1" fill="#d34a2c"/>
+<path d="M-38-13Q-33-38-9-40 8-47 25-32L9-17-3-21-9-8-23-10-28 1" fill="#ed6a46"/>
+<path d="M-37-11Q-29-33-13-31M-23 7-11-2" stroke="#ff956b" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M25-25 15-12 21-5M-12 27Q10 19 13 8M38-2 30 13" fill="none" stroke="#b53b23" stroke-width="4" stroke-linecap="round"/>
+</g></g>
+<g class="food" clip-path="url(#fishArea)">
+<rect x="342" y="22" width="386" height="212" fill="#204229"/>
+<g id="leaves"></g>
+<g id="salmon" transform="translate(356 67) rotate(-4 175 70)">
+<path d="M5 33Q59 7 125 13L232 7Q320 8 362 63L338 148Q243 174 99 155L34 142Q13 122 5 33" fill="#152e28"/>
+<path d="M8 16Q63-4 124 0L232-1Q320 0 362 52L338 134Q238 155 108 140L30 127 4 46Z" fill="#a93818"/>
+<path d="M5 28 352 40 334 120Q232 148 116 132L26 112Z" fill="#e76632"/>
+<path id="fillet" d="M5 19Q73-8 145 0L234-2Q321-4 363 49L336 105Q218 141 24 99Z" fill="url(#grill)"/>
+<clipPath id="topFish"><use href="#fillet"/></clipPath>
+<g clip-path="url(#topFish)">
+<g id="marble"></g>
+<path d="M9 29Q38 8 93 9M96 7 167 3M221 5Q275-1 312 19M45 98Q221 128 318 104" stroke="#ffd889" fill="none" stroke-width="4" stroke-linecap="round"/>
+<g id="char"></g>
+<path d="M45 22 68 19M84 23 125 17M142 19 168 17M229 17 264 21M275 27 287 30M182 104 212 104" fill="none" stroke="#ffe199" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+</g></g>
+<g transform="translate(377 174) rotate(26)"><path d="M-50 0a50 50 0 0 0 100 0Z" fill="#f3bd22"/><path d="M-44 1a44 43 0 0 0 88 0Z" fill="#fff5bd"/><path d="M-40 4a40 37 0 0 0 80 0Z" fill="#ffdb54"/><path d="M-30 29 0 1 32 29M0 1 4 39" stroke="#fff9ce" stroke-width="3" fill="none"/></g>
+</g>
+<g class="food" clip-path="url(#beanArea)"><rect x="342" y="254" width="181" height="161" fill="#42682b"/><g id="beans"></g></g>
+<g class="food" clip-path="url(#eggArea)">
+<rect x="543" y="254" width="185" height="161" fill="#b7792a"/>
+<use href="#shiso" transform="translate(618 345) rotate(-71)"/><use href="#shiso" transform="translate(640 385) rotate(39)"/>
+<use href="#half" transform="translate(597 322) rotate(-24) scale(.96)"/><use href="#half" transform="translate(671 350) rotate(31) scale(.97)"/>
+<g id="sesame"></g></g>
+<rect x="4" y="4" width="742" height="443" rx="60" filter="url(#fibres)" opacity=".14"/>
+</svg>
+<button class="part" aria-pressed="true" aria-label="Short-grain rice, 150 grams"><span></span></button>
+<button class="part" aria-pressed="true" aria-label="Miso salmon, 125 grams"><span></span></button>
+<button class="part" aria-pressed="true" aria-label="Edamame, 50 grams"><span></span></button>
+<button class="part" aria-pressed="true" aria-label="Soft-boiled egg, 1 egg"><span></span></button>
+</div>
+<svg class="sticks" viewBox="0 0 670 112" aria-hidden="true">
+<g transform="translate(48 43) rotate(-3 290 21)">
+<rect x="105" y="-19" width="51" height="99" rx="15" fill="#32211d" opacity=".23"/>
+<rect x="104" y="-24" width="51" height="94" rx="14" fill="#567579"/>
+<rect x="104" y="-29" width="51" height="94" rx="14" fill="#fff9de" stroke="#bfa884" stroke-width="2"/>
+<path d="M109-16h41M109 51h41" stroke="#2b5b69" stroke-width="5"/><path d="M130-23v79" stroke="#d3ccb0" stroke-width="12" opacity=".46"/>
+<g opacity=".18" transform="translate(0 8)"><use href="#chopstick"/><use href="#chopstick" transform="translate(2 21) rotate(.65)"/></g>
+<use href="#chopstick"/><use href="#chopstick" transform="translate(2 21) rotate(.65)"/>
+</g></svg></div>
+<div class="details">
+<div class="facts" aria-live="polite" aria-atomic="true">
+<div><b>597</b><span>kcal</span></div>
+<div><b>42.5<small> g</small></b><span>Protein</span></div>
+<div><b>52.5<small> g</small></b><span>Carbs</span></div>
+<div><b>24.1<small> g</small></b><span>Fat</span></div>
+</div>
+<div class="widgets"><span id="note" role="status">Miso salmon bento · 1 serving</span><button id="reset"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="16" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>Reset</button></div>
+<div class="actions"><a class="cta" href="../f.html#login">Start tracking <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a><a href="../f.html#home">Open demo <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow" transform="rotate(-45 12 12)"/></svg></a></div>
+</div>
+</section>
+<section class="shopping" id="shopping">
+<div class="wrap">
+<div><h2>Lunch for two?</h2>
+<p>Choose how many boxes to pack. Your shopping list scales with you, and the log still counts one serving at a time.</p>
+<div class="inline">Lunch boxes<div class="stepper">
+<button aria-label="One fewer lunch box" id="fewer">−</button>
+<output id="quantity" aria-label="Lunch boxes">2</output>
+<button aria-label="One more lunch box" id="more">+</button>
+</div></div></div>
+<div class="items" role="group" aria-label="Shopping list">
+<button class="item" aria-pressed="true"><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M7 39Q13 9 48 9 78 7 93 39" fill="#fffef4" stroke="#d5c9a5" stroke-width="2"/><ellipse cx="46" cy="21" rx="14" ry="12" fill="#c13e2d"/><path d="M6 38Q8 71 50 74 87 70 94 38Z" fill="#315956"/><path d="M7 45H93M20 60H80" stroke="#9fbaa6" stroke-width="3"/></svg><strong>Short-grain rice</strong><span>300 g</span><i aria-hidden="true">−</i></button>
+<button class="item" aria-pressed="true"><svg viewBox="0 0 100 80" aria-hidden="true"><g transform="translate(4 23) scale(.25)"><use href="#salmon" transform="translate(-356 -67)"/></g></svg><strong>Miso salmon</strong><span>250 g</span><i aria-hidden="true">−</i></button>
+<button class="item" aria-pressed="true"><svg viewBox="0 0 100 80" aria-hidden="true"><use href="#bean" transform="translate(30 34) rotate(12)"/><use href="#bean" transform="translate(69 28) rotate(-48) scale(.9)"/><use href="#bean" transform="translate(54 55) rotate(-8)"/></svg><strong>Edamame</strong><span>100 g</span><i aria-hidden="true">−</i></button>
+<button class="item" aria-pressed="true"><svg viewBox="0 0 100 80" aria-hidden="true"><use href="#half" transform="translate(48 39) rotate(-24) scale(.58)"/></svg><strong>Soft-boiled egg</strong><span>2 eggs</span><i aria-hidden="true">−</i></button>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap"><h2>Keep your recipes close.</h2><a class="cta" href="../f.html#login">Start your food log <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a></div></footer>
+<script>
+const byId=id=>document.getElementById(id);
+let seed=18;
+function random(n){seed=(seed*16807)%2147483647;return seed/2147483647*n}
+const times=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+const group=(x,y,r,s,body)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+s+')">'+body+'</g>';
+const oval=(x,y,rx,ry,c,r)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" transform="rotate('+r+' '+x+' '+y+')"/>';
+const fleck=(x,y,c)=>oval(x,y,1.8,4.4,c,random(180));
+byId('grains').innerHTML=times(720,i=>{
+  const x=23+(i%24)*13+random(10), y=22+Math.floor(i/24)*14+random(10);
+  return group(x,y,random(180),.75+random(.5),'<path d="M-4-7Q-1-13 3-8T4 7Q1 12-3 9T-4-7" fill="'+['#fffefa','#f9f2d8','#fffcee','#f7edd1','#fffdf3'][Math.floor(random(5))]+'"/>');
+})+times(92,i=>fleck(48+random(246),48+random(334),i%3?'#293931':'#b99058'));
+byId('leaves').innerHTML=times(10,i=>group(377+i%5*80,123+(i<5?-6:23),(i<5?-30:148)+random(60),1+random(.24),'<use href="#shiso"/>'));
+byId('marble').innerHTML=times(12,i=>{
+  const x=9+i*31;
+  return '<path d="M'+x+' -6q-6 34 19 65t24 68" stroke="#ffdb9c" stroke-width="'+(4+random(4))+'" fill="none"/><path d="M'+(x+10)+' -3q-11 38 14 63t25 67" stroke="#faac74" stroke-width="3" fill="none"/>';
+});
+byId('char').innerHTML=times(105,i=>{
+  const x=9+random(342),y=i<45?random(14)+3:i<72?95+random(26):random(95);
+  return oval(x,y,1.1+random(2.2),1.6+random(5),i%4?'#a34620':'#793621',random(70)-50);
+})+times(27,()=>fleck(77+random(210),28+random(57),'#fff2c4'));
+byId('beans').innerHTML=times(31,i=>group(354+i%5*39+random(15),259+Math.floor(i/5)*30+random(13),random(360),.85+random(.38),'<use href="#bean"/>'))+times(13,()=>fleck(357+random(147),262+random(145),'#ffedb9'));
+byId('sesame').innerHTML=times(11,i=>fleck((i%2?578:654)+random(30),(i%2?301:325)+random(36),'#674424'));
+const names=['Rice','Miso salmon','Edamame','Egg'];
+const nutrients=[[195,4,43,.8],[264,27,3,16],[62,5.5,5.5,2],[76,6,1,5.3]];
+const portions=[150,125,50,1],active=[true,true,true,true];
+const items=document.querySelectorAll('.item'),parts=document.querySelectorAll('.part'),art=document.querySelectorAll('.food');
+let boxes=2;
+function updateList(){
+  byId('quantity').value=boxes;
+  byId('fewer').disabled=boxes===1;
+  byId('more').disabled=boxes===12;
+  items.forEach((item,i)=>{
+    const amount=portions[i]*boxes+(i===3?(boxes===1?' egg':' eggs'):' g');
+    item.querySelector('span').textContent=active[i]?amount:'Add';
+    item.querySelector('i').textContent=active[i]?'−':'+';
+    item.setAttribute('aria-pressed',active[i]);
+  });
+}
+function display(note){
+  const values=[0,0,0,0];
+  active.forEach((on,i)=>{
+    art[i].classList.toggle('out',!on);
+    parts[i].setAttribute('aria-pressed',on);
+    if(on)nutrients[i].forEach((value,k)=>values[k]+=value);
+  });
+  document.querySelectorAll('.facts b').forEach((el,i)=>el.innerHTML=Math.round(values[i]*10)/10+(i?'<small> g</small>':''));
+  byId('note').textContent=note;
+  updateList();
+}
+function toggle(i){
+  active[i]=!active[i];
+  display(active.some(Boolean)?names[i]+(active[i]?' added · +':' removed · −')+nutrients[i][0]+' kcal':'Empty box · Add a dish');
+}
+parts.forEach((el,i)=>{el.onclick=items[i].onclick=()=>toggle(i)});
+byId('reset').onclick=()=>{active.fill(true);boxes=2;display('Miso salmon bento · 1 serving')};
+byId('fewer').onclick=()=>{boxes--;updateList()};
+byId('more').onclick=()=>{boxes++;updateList()};
+display('Miso salmon bento · 1 serving');
+</script>
+</body></html>
