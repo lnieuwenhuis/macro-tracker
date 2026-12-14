@@ -1,0 +1,3191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Macro Tracker — Klara</title>
+<style>
+:root {
+  --inset-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  --inset-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
+  --inset-side: var(--safe-side, env(safe-area-inset-left, 0px));
+
+  --paper: #faf9f5;
+  --sheet: #ffffff;
+  --stone: #eeebe2;
+  --ink: #141413;
+  --ink-2: #464540;
+  --muted: #727068;
+  --rule: #d8d4c8;
+  --rule-hard: #141413;
+
+  --cobalt: #1e4dd8;
+  --cobalt-ink: #ffffff;
+  --cobalt-wash: #e8eefc;
+
+  --protein: #15664b;
+  --protein-wash: #dff1ea;
+  --carbs: #b86c0e;
+  --carbs-wash: #fbf0dc;
+  --fat: #b4412f;
+  --fat-wash: #f9e6e2;
+
+  --ok: #15664b;
+  --ok-wash: #dff1ea;
+  --warn: #b86c0e;
+  --warn-wash: #fbf0dc;
+  --danger: #b42d26;
+  --danger-wash: #fbe5e4;
+
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --bar-h: 62px;
+}
+
+:is([data-theme="nord"],[data-theme="ocean"],[data-theme="forest"],[data-theme="midnight"],[data-theme="crimson"],[data-theme="dusk"]) {
+  --paper: #191d24;
+  --sheet: #212630;
+  --stone: #2b313e;
+  --ink: #f0f2f5;
+  --ink-2: #c5ccd6;
+  --muted: #8c95a6;
+  --rule: #353d4c;
+  --rule-hard: #d8dee9;
+  --cobalt: #6aa9d8;
+  --cobalt-ink: #0f141b;
+  --cobalt-wash: rgba(106, 169, 216, 0.16);
+  --protein-wash: rgba(21, 102, 75, 0.24);
+  --carbs-wash: rgba(184, 108, 14, 0.22);
+  --fat-wash: rgba(180, 65, 47, 0.22);
+  --ok-wash: rgba(21, 102, 75, 0.25);
+  --warn-wash: rgba(184, 108, 14, 0.24);
+  --danger-wash: rgba(180, 45, 38, 0.24);
+}
+
+[data-theme="sandstone"] { --paper:#fcf5eb; --stone:#efe5d6; --cobalt:#99441e; --cobalt-wash:#f5e1d5; }
+[data-theme="ocean"] { --paper:#101c2c; --sheet:#162436; --stone:#1e3148; --cobalt:#5ad0e6; }
+[data-theme="forest"] { --paper:#131e15; --sheet:#19271d; --stone:#223527; --cobalt:#7bd291; }
+[data-theme="lavender"] { --paper:#f8f4fd; --stone:#e8e0f0; --cobalt:#7042a7; --cobalt-wash:#eadcf8; }
+[data-theme="midnight"] { --paper:#0c0c18; --sheet:#18182b; --stone:#242440; --cobalt:#aaaaff; }
+[data-theme="arctic"] { --paper:#eef5fa; --stone:#ddebf4; --cobalt:#1c6292; --cobalt-wash:#e2f0f8; }
+[data-theme="crimson"] { --paper:#160c0c; --sheet:#281818; --stone:#402424; --cobalt:#ff8888; }
+[data-theme="dusk"] { --paper:#180f28; --sheet:#281c3b; --stone:#38284e; --cobalt:#ff9e78; }
+
+[data-theme="mint"] {
+  --paper: #f3faf6;
+  --sheet: #ffffff;
+  --stone: #e3f2ea;
+  --cobalt: #167a50;
+  --cobalt-wash: #dcf3e8;
+}
+
+[data-theme="sakura"] {
+  --paper: #fbf6f7;
+  --sheet: #ffffff;
+  --stone: #f2e5e8;
+  --cobalt: #b33f67;
+  --cobalt-wash: #f9e6ed;
+}
+
+[data-theme="ember"] {
+  --paper: #181413;
+  --sheet: #211c1a;
+  --stone: #2d2623;
+  --ink: #f5efe8;
+  --ink-2: #cfc5b9;
+  --muted: #988e82;
+  --rule: #3b332f;
+  --rule-hard: #e8ded2;
+  --cobalt: #e06b38;
+  --cobalt-ink: #ffffff;
+  --cobalt-wash: rgba(224, 107, 56, 0.18);
+  --protein-wash: rgba(45, 168, 126, 0.18);
+  --carbs-wash: rgba(226, 146, 46, 0.18);
+  --fat-wash: rgba(212, 95, 76, 0.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.serif { font-family: var(--font-serif); }
+.mono { font-family: var(--font-mono); }
+.tnum { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+/* Shell */
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Desktop Editorial Masthead */
+.desktop-masthead {
+  display: none;
+}
+
+/* Mobile Top Header */
+.mobile-head {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--rule-hard);
+  padding: calc(8px + var(--inset-top)) calc(14px + var(--inset-side)) 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wordmark-text {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sq-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-hard);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.sq-btn:hover { background: var(--stone); }
+.sq-btn.active { background: var(--ink); color: var(--paper); }
+
+/* Offline Strip */
+.offline-strip {
+  background: var(--danger);
+  color: #fff;
+  padding: calc(8px + var(--inset-top)) calc(14px + var(--inset-side)) 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Main content */
+.page-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px calc(14px + var(--inset-side)) calc(var(--bar-h) + 28px + var(--inset-bottom));
+}
+
+.page-main.no-bar {
+  padding-top: calc(16px + var(--inset-top));
+  padding-bottom: calc(28px + var(--inset-bottom));
+}
+
+/* Editorial Day Masthead */
+.day-masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--rule-hard);
+  margin-bottom: 14px;
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --cobalt-ink: #101217;
+  --cobalt-wash: color-mix(in srgb,var(--cobalt) 16%,transparent);
+  --protein: #70dcba;
+  --carbs: #ffc276;
+  --fat: #ff9586;
+  --ok: var(--protein);
+  --warn: var(--carbs);
+  --danger: var(--fat);
+}
+
+.kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.display-h1 {
+  text-wrap: balance;
+  margin: 3px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(25px, 5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.day-controls {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule-hard);
+  background: var(--sheet);
+}
+
+.day-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-right: 1px solid var(--rule);
+}
+
+.day-btn:last-child { border-right: 0; }
+.day-btn:hover { background: var(--stone); }
+
+/* Tactile Color-Blocked Macro Matrix */
+.macro-matrix {
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+}
+
+.kcal-slab {
+  background: #141413;
+  color: #faf9f5;
+  padding: 16px 16px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kcal-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kcal-hero {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ruler-bar {
+  height: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+.ruler-planned {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.42) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.ruler-eaten {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--cobalt);
+}
+
+.beaker-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1.5px solid var(--rule-hard);
+}
+
+.beaker {
+  position: relative;
+  padding: 12px 11px 11px;
+  border-right: 1px solid var(--rule-hard);
+  overflow: hidden;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.beaker:last-child { border-right: 0; }
+
+.beaker-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.beaker-planned {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+
+.beaker-body {
+  position: relative;
+  z-index: 1;
+}
+
+.beaker-num {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.05;
+  margin-top: 6px;
+}
+
+.beaker-sub {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Zero-Depth Fast-Log Command Strip */
+.cmd-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1.5px solid var(--rule-hard);
+  border-top: 0;
+  background: var(--sheet);
+  margin-bottom: 18px;
+}
+
+.cmd-btn {
+  min-height: 50px;
+  padding: 7px 4px;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: background 110ms ease;
+}
+
+.cmd-btn:last-child { border-right: 0; }
+.cmd-btn:hover { background: var(--cobalt-wash); color: var(--cobalt); }
+.cmd-btn.primary { background: var(--cobalt); color: var(--cobalt-ink); }
+.cmd-btn.primary:hover { opacity: 0.92; }
+
+/* Architectural Bands & Tables */
+.band {
+  background: var(--sheet);
+  border: 1px solid var(--rule-hard);
+  padding: 15px;
+}
+
+.stack > * + * { margin-top: 14px; }
+
+.band-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 10px;
+}
+
+.band-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.link-btn {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cobalt);
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Swiss Meal Ledger */
+.ledger-group {
+  border-top: 1.5px solid var(--rule-hard);
+  margin-top: 16px;
+  background: var(--sheet);
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  background: var(--stone);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger-group-name {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--rule);
+  min-height: 54px;
+}
+
+.ledger-row:last-child { border-bottom: 0; }
+.ledger-row.planned { background: var(--cobalt-wash); }
+.ledger-row.skipped { opacity: 0.55; }
+
+.check-box {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.check-box.eaten { background: var(--ok); border-color: var(--ok); color: #fff; }
+.check-box.planned { border-style: dashed; border-color: var(--cobalt); color: var(--cobalt); }
+
+.ledger-info {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.ledger-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-row.skipped .ledger-name { text-decoration: line-through; }
+
+.ledger-sub {
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-kcal {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.ledger-kcal strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+/* Sharp Stamp Badges */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.stamp-ok { color: var(--ok); background: var(--ok-wash); }
+.stamp-cobalt { color: var(--cobalt); background: var(--cobalt-wash); }
+.stamp-warn { color: var(--warn); background: var(--warn-wash); }
+.stamp-danger { color: var(--danger); background: var(--danger-wash); }
+.stamp-muted { color: var(--ink-2); background: var(--stone); border-color: var(--rule); }
+
+/* Controls & Inputs */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.13em; color: var(--muted); }
+
+.inp, .sel, .txt {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.inp:focus, .sel:focus, .txt:focus { border-color: var(--cobalt); background: var(--sheet); }
+.txt { min-height: 80px; resize: vertical; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1.5px solid var(--rule-hard);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.btn:hover { background: var(--stone); }
+.btn-cobalt { background: var(--cobalt); border-color: var(--cobalt); color: var(--cobalt-ink); }
+.btn-cobalt:hover { opacity: 0.92; }
+.btn-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-danger { background: var(--danger-wash); border-color: var(--danger); color: var(--danger); }
+.btn-sm { min-height: 36px; padding: 0 11px; font-size: 11px; }
+.btn-full { width: 100%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* Index Tab Strip */
+.idx-tabs {
+  display: flex;
+  overflow-x: auto;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.idx-tabs::-webkit-scrollbar { display: none; }
+
+.idx-tab {
+  flex: 1 0 auto;
+  min-height: 40px;
+  padding: 0 13px;
+  border-right: 1px solid var(--rule);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.idx-tab:last-child { border-right: 0; }
+.idx-tab.active { background: var(--ink); color: var(--paper); }
+
+/* Data Sheet Tables */
+.sheet-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+}
+
+table.swiss {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+table.swiss th {
+  padding: 9px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background: var(--stone);
+  border-bottom: 1.5px solid var(--rule-hard);
+  white-space: nowrap;
+}
+
+table.swiss td {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+table.swiss tr:last-child td { border-bottom: 0; }
+
+.weekday-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+}
+.weekday-btn {
+  min-height: 40px;
+  padding: 0 2px;
+  border-right: 1px solid var(--rule);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  min-width: 0;
+}
+.weekday-btn:last-child { border-right: 0; }
+.weekday-btn:hover { background: var(--stone); }
+.weekday-btn.active { background: var(--ink); color: var(--paper); }
+
+.preset-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.preset-5 .btn { padding: 0 4px; font-size: 11px; min-width: 0; }
+
+.scope-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rec-ing-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.rec-ing-row:last-child { border-bottom: 0; }
+.rec-ing-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .rec-ing-row .ledger-info { flex: 1 1 100%; }
+  .rec-ing-controls { width: 100%; justify-content: space-between; }
+}
+.rec-ing-qty {
+  width: 74px;
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+.confirm-box {
+  padding: 12px;
+  border: 1.5px solid var(--cobalt);
+  background: var(--cobalt-wash);
+}
+.wrap-any { overflow-wrap: anywhere; word-break: break-word; }
+
+@media (max-width: 767px) {
+  .sheet-table-wrap.m-cards-wrap { overflow-x: visible; }
+  table.swiss.m-cards thead { display: none; }
+  table.swiss.m-cards, table.swiss.m-cards tbody { display: block; width: 100%; }
+  table.swiss.m-cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.swiss.m-cards tr:last-child { border-bottom: 0; }
+  table.swiss.m-cards td {
+    order: 3;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  table.swiss.m-cards td.cell-main { order: 1; flex: 1 1 56%; display: block; }
+  table.swiss.m-cards td.cell-method { order: 1; flex: 0 0 auto; }
+  table.swiss.m-cards td.cell-badge { order: 2; flex: 0 0 auto; margin-left: auto; }
+  table.swiss.m-cards td.cell-full { order: 3; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  table.swiss.m-cards td[data-lbl]::before {
+    content: attr(data-lbl);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+}
+
+/* Modal / Focused Architectural Drawer */
+.drawer-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.drawer-box {
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  padding: 18px;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 13px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid var(--rule-hard);
+}
+
+/* Range */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--rule-hard);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: var(--cobalt);
+  border: 2px solid var(--sheet);
+  outline: 1.5px solid var(--rule-hard);
+  cursor: pointer;
+}
+
+/* Code */
+.code-box {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+/* Flush Architectural Bottom Bar (Phone) */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--sheet);
+  border-top: 1.5px solid var(--rule-hard);
+  padding: 0 var(--inset-side) var(--inset-bottom);
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--bar-h);
+}
+
+.bar-item {
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+.bar-item:last-child { border-right: 0; }
+.bar-item.active { background: var(--stone); color: var(--ink); box-shadow: inset 0 3px 0 var(--cobalt); }
+.bar-item.add-block { background: var(--cobalt); color: var(--cobalt-ink); border-right-color: var(--cobalt); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bar-h) + 14px + var(--inset-bottom));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--cobalt);
+  padding: 9px 15px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  z-index: 90;
+  max-width: calc(100vw - 28px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Swiss Two-Column Grid on Tablet & Desktop */
+.editorial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.editorial-grid > * { min-width: 0; }
+
+@media (max-width: 360px) {
+  .page-main { padding-left: calc(10px + var(--inset-side)); padding-right: calc(10px + var(--inset-side)); }
+  .cmd-btn { font-size: 9.5px; }
+  .beaker { padding: 10px 8px; }
+  .beaker-num { font-size: 20px; }
+  .bar-item { font-size: 9px; letter-spacing: 0.03em; }
+  .scope-grid { grid-template-columns: minmax(0, 1fr); }
+  .entry-qty-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .entry-qty-row > :last-child { grid-column: 1 / -1; }
+  .bc-meta-grid, .event-meta-grid { grid-template-columns: minmax(0, 1fr); }
+  .portion-stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .portion-stats-4 > div { border-left: 0 !important; border-top: 1px solid var(--rule-hard); }
+  .portion-stats-4 > div:nth-child(even) { border-left: 1px solid var(--rule-hard) !important; }
+  .portion-stats-4 > div:nth-child(-n+2) { border-top: 0; }
+  .photo-tabs .idx-tab { padding: 0 8px; font-size: 10.5px; letter-spacing: 0.04em; }
+  .weekday-btn { font-size: 10px; letter-spacing: 0; }
+}
+
+@media (min-width: 768px) {
+  .mobile-head, .bottom-bar { display: none; }
+
+  .desktop-masthead {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--rule-hard);
+    padding: var(--inset-top) calc(24px + var(--inset-side)) 0;
+  }
+
+  .masthead-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 60px;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .masthead-nav {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .mnav-item {
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-2);
+    border-bottom: 3px solid transparent;
+  }
+
+  .mnav-item:hover { color: var(--ink); }
+  .mnav-item.active { color: var(--ink); border-bottom-color: var(--cobalt); }
+  .mnav-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+
+  .page-main {
+    padding: 24px calc(24px + var(--inset-side)) calc(40px + var(--inset-bottom));
+  }
+
+  .macro-matrix {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .beaker-row {
+    border-top: 0;
+    border-left: 1.5px solid var(--rule-hard);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .editorial-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.85fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .sticky-col {
+    position: sticky;
+    top: calc(78px + var(--inset-top));
+  }
+
+  .toast { bottom: 24px; }
+}
+</style>
+</head>
+<body data-screen="home">
+<div id="app"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ICONS = {
+    mark: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" stroke="currentColor" stroke-width="2"/><rect x="5" y="12" width="4" height="7" fill="currentColor"/><rect x="10" y="7" width="4" height="12" fill="#1e4dd8"/><rect x="15" y="10" width="4" height="9" fill="currentColor"/></svg>`,
+    log: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="13" height="13"/><path d="M2.5 7h13M7 7v8.5"/></svg>`,
+    plan: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5h12M3 9h12M3 13.5h8"/></svg>`,
+    progress: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 14.5h13M4 11.5l3-3.5 3 2 4-5.5"/></svg>`,
+    summary: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="9.5" width="3" height="6"/><rect x="7.5" y="6" width="3" height="9.5"/><rect x="12.5" y="2.5" width="3" height="13"/></svg>`,
+    plus: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 3.5v13M3.5 10h13"/></svg>`,
+    search: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5"/><path d="M12 12l3.8 3.8"/></svg>`,
+    scan: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 6V3.5H5M13 3.5h2.5V6M15.5 12v2.5H13M5 14.5H2.5V12M6 6.5v5M9 6.5v5M12 6.5v5"/></svg>`,
+    photo: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="13" height="10"/><circle cx="9" cy="9.5" r="2.5"/></svg>`,
+    edit: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.5 3.5l2 2-8 8H4.5v-2l8-8z"/></svg>`,
+    close: `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l10 10M14 4L4 14"/></svg>`,
+    chevL: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg>`,
+    chevR: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg>`
+  };
+
+  const DAYS = ['2026-12-13', '2026-12-14', '2026-12-15'];
+  const DAY_FULL = { '2026-12-13': 'Sunday, 13 Dec', '2026-12-14': 'Monday, 14 Dec', '2026-12-15': 'Tuesday, 15 Dec' };
+
+  const THEMES = [
+    { id: 'klara', name: 'Klara Paper', mode: 'Light', sw: ['#1e4dd8', '#faf9f5'] },
+    { id: 'mint', name: 'Nordic Mint', mode: 'Light', sw: ['#167a50', '#f3faf6'] },
+    { id: 'sakura', name: 'Sakura', mode: 'Light', sw: ['#b33f67', '#fbf6f7'] },
+    { id: 'nord', name: 'Nord Slate', mode: 'Dark', sw: ['#6aa9d8', '#191d24'] },
+    { id: 'ember', name: 'Ember', mode: 'Dark', sw: ['#e06b38', '#181413'] },
+    { id: 'sandstone', name: 'Sandstone', mode: 'Light', sw: ['#ca6b3a', '#efe5d6'] },
+    { id: 'ocean', name: 'Ocean', mode: 'Dark', sw: ['#38b2c9', '#101c2c'] },
+    { id: 'forest', name: 'Forest', mode: 'Dark', sw: ['#6aae6a', '#131e15'] },
+    { id: 'lavender', name: 'Lavender', mode: 'Light', sw: ['#8a5cc6', '#e8e0f0'] },
+    { id: 'midnight', name: 'Midnight', mode: 'Dark', sw: ['#6c6cf0', '#0c0c18'] },
+    { id: 'arctic', name: 'Arctic', mode: 'Light', sw: ['#2e88c0', '#e2f0f8'] },
+    { id: 'crimson', name: 'Crimson', mode: 'Dark', sw: ['#cc3838', '#160c0c'] },
+    { id: 'dusk', name: 'Dusk', mode: 'Dark', sw: ['#e07850', '#180f28'] }
+  ];
+
+  const ALL_API_SCOPES = [
+    'read:account', 'read:daily', 'write:daily', 'read:foods', 'write:foods',
+    'read:templates', 'write:templates', 'read:recipes', 'write:recipes',
+    'read:weight', 'write:weight', 'read:goals', 'write:goals', 'read:stats'
+  ];
+
+  const TOKEN_PRESETS = {
+    'Read-only dashboard': ['read:account', 'read:daily', 'read:goals', 'read:weight', 'read:stats'],
+    'Shortcut logger': ['read:daily', 'write:daily', 'read:foods', 'read:templates', 'read:goals'],
+    'Full automation': [...ALL_API_SCOPES]
+  };
+
+  const ROLE_PRIVILEGES = {
+    user: 'Standard food logging, recipes, and personal targets only. No admin access.',
+    admin: 'Can inspect user accounts, moderate shared barcodes, and run photo benchmarks.',
+    owner: 'Full privileges: includes changing account roles and viewing the owner-only audit log.'
+  };
+
+  function screenFromHash() {
+    const h = (location.hash || '').replace(/^#/, '');
+    return (h === 'login' || h === 'home') ? h : 'home';
+  }
+
+  const state = {
+    screen: screenFromHash(),
+    theme: 'klara',
+    dayIndex: 1,
+    userEmail: 'astrid.holm@example.com',
+    adminRole: 'owner',
+    weightUnit: 'kg',
+    goals: { kcal: 2300, p: 170, c: 250, f: 68 },
+    meals: [
+      { id: 'm1', group: 'Breakfast', label: 'Rye Sourdough & Poached Eggs', qty: 2, unit: 'piece', p: 24, c: 42, f: 14, kcal: 390, status: 'eaten' },
+      { id: 'm2', group: 'Breakfast', label: 'Icelandic Skyr 0% + Lingonberry', qty: 250, unit: 'g', p: 28, c: 16, f: 1, kcal: 185, status: 'eaten' },
+      { id: 'm3', group: 'Lunch', label: 'Nordic Salmon & Boiled Potatoes', qty: 1, unit: 'serving', p: 46, c: 62, f: 19, kcal: 603, status: 'eaten' },
+      { id: 'm4', group: 'Lunch', label: 'Crisp Cucumber & Dill Salad', qty: 140, unit: 'g', p: 2, c: 8, f: 4, kcal: 76, status: 'eaten' },
+      { id: 'm5', group: 'Dinner', label: 'Lean Beef Meatballs & Mash', qty: 1, unit: 'serving', p: 45, c: 66, f: 18, kcal: 606, status: 'planned' },
+      { id: 'm6', group: 'Snacks', label: 'Whey Isolate & Banana', qty: 1, unit: 'serving', p: 27, c: 28, f: 1, kcal: 229, status: 'planned' },
+      { id: 'm7', group: 'Snacks', label: 'Cardamom Bun (Half)', qty: 45, unit: 'g', p: 4, c: 24, f: 8, kcal: 184, status: 'skipped' }
+    ],
+    selectedMealId: 'm5',
+    quickPicks: [
+      { id: 'q1', label: 'Skyr 0% 250g', p: 28, c: 10, f: 0.5, kcal: 156 },
+      { id: 'q2', label: 'Rye Toast + 2 Eggs', p: 18, c: 28, f: 11, kcal: 283 },
+      { id: 'q3', label: 'Whey Isolate Scoop', p: 26, c: 2, f: 1, kcal: 121 },
+      { id: 'q4', label: 'Cottage Cheese 200g', p: 24, c: 6, f: 4, kcal: 156 }
+    ],
+    searchQuery: '',
+    productGrams: 175,
+    productNotFound: false,
+    photoStage: 'estimate',
+    recipes: [
+      { id: 'r1', label: 'Nordic Salmon & Dill Potatoes', portions: 4, ingredients: [
+        { id: 'ri1', name: 'Fresh Salmon Fillet', qty: 640, unit: 'g', p: 128, c: 0, f: 68, kcal: 1124, baseQty: 640, baseP: 128, baseC: 0, baseF: 68, baseKcal: 1124 },
+        { id: 'ri2', name: 'Baby Potatoes', qty: 900, unit: 'g', p: 18, c: 162, f: 1, kcal: 729, baseQty: 900, baseP: 18, baseC: 162, baseF: 1, baseKcal: 729 },
+        { id: 'ri3', name: 'Skimmed Yogurt Dill Sauce', qty: 200, unit: 'g', p: 14, c: 12, f: 4, kcal: 140, baseQty: 200, baseP: 14, baseC: 12, baseF: 4, baseKcal: 140 }
+      ]},
+      { id: 'r2', label: 'Cardamom Protein Porridge', portions: 2, ingredients: [
+        { id: 'ri4', name: 'Rolled Oats', qty: 120, unit: 'g', p: 16, c: 79, f: 8, kcal: 452, baseQty: 120, baseP: 16, baseC: 79, baseF: 8, baseKcal: 452 },
+        { id: 'ri5', name: 'Whey Vanilla', qty: 45, unit: 'g', p: 36, c: 3, f: 2, kcal: 174, baseQty: 45, baseP: 36, baseC: 3, baseF: 2, baseKcal: 174 }
+      ]},
+      { id: 'r3', label: 'Lean Beef & Lentil Ragout', portions: 5, ingredients: [
+        { id: 'ri6', name: '5% Beef Mince', qty: 800, unit: 'g', p: 172, c: 0, f: 40, kcal: 1048, baseQty: 800, baseP: 172, baseC: 0, baseF: 40, baseKcal: 1048 },
+        { id: 'ri7', name: 'Green Lentils (dry)', qty: 300, unit: 'g', p: 75, c: 180, f: 3, kcal: 1050, baseQty: 300, baseP: 75, baseC: 180, baseF: 3, baseKcal: 1050 }
+      ]}
+    ],
+    editRecipeId: 'r1',
+    recipeFeedback: '',
+    portionRecipeId: 'r1',
+    portionScale: 1,
+    templates: [
+      { id: 't1', kind: 'food', label: 'Morning Skyr & Lingonberry', items: 1, p: 28, c: 16, f: 1, kcal: 185 },
+      { id: 't2', kind: 'food', label: 'Post-Gym Whey + Banana', items: 2, p: 27, c: 28, f: 1, kcal: 229 },
+      { id: 't3', kind: 'day', label: 'Weekday Standard — 2300 kcal', items: 5, p: 172, c: 248, f: 64, kcal: 2256 },
+      { id: 't4', kind: 'day', label: 'High-Carb Run Day — 2650 kcal', items: 6, p: 168, c: 340, f: 66, kcal: 2626 }
+    ],
+    templateFilter: 'all',
+    shoppingChecked: { s1: true },
+    weights: [
+      { id: 'w1', date: '2026-12-14', kg: 64.4, bf: 20.4, note: 'Fasted 07:00' },
+      { id: 'w2', date: '2026-12-11', kg: 64.6, bf: 20.5, note: '' },
+      { id: 'w3', date: '2026-12-08', kg: 64.9, bf: 20.7, note: 'Post-run' },
+      { id: 'w4', date: '2026-12-04', kg: 65.1, bf: 20.8, note: '' }
+    ],
+    goalWeightKg: 63.0,
+    calc: { sex: 'female', age: 29, height: 171, weight: 64.4, activity: 'moderate', goal: 'lean_cut' },
+    gymSlots: [
+      { id: 'g1', title: 'Strength A · Full Body', desc: 'Trap bar deadlift 4x6, overhead press, rows', recurrence: 'weekly', weekday: 'Mon', start: '18:00', end: '19:15', status: 'going', overlap: ['Freja M. (18:15–19:30)'] },
+      { id: 'g2', title: 'Tempo Run + Core', desc: '10km progression', recurrence: 'weekly', weekday: 'Thu', start: '07:00', end: '08:00', status: 'planned', overlap: ['Henrik S. (07:00–07:45)'] }
+    ],
+    slotRecurrence: 'weekly',
+    slotWeekday: 'Mon',
+    slotDate: '2026-12-16',
+    tokens: [
+      { id: 'tok1', name: 'Shortcut Logger', prefix: 'demo_3a91', scopes: ['read:daily','write:daily','read:goals'], lastUsed: '40m ago', expires: 'Mar 14, 2027' },
+      { id: 'tok2', name: 'Read-only Dashboard', prefix: 'demo_7b04', scopes: ['read:account','read:daily','read:stats'], lastUsed: '2d ago', expires: 'Never' }
+    ],
+    tokenScopes: ['read:daily', 'read:goals'],
+    newTokenReveal: null,
+    adminUsersFilter: 'all',
+    adminUsersQuery: '',
+    adminBarcodeFilter: 'active',
+    adminBarcodeQuery: '',
+    selectedUserRole: 'admin',
+    pendingRoleTarget: 'admin',
+    roleConfirmOpen: false,
+    benchmarkRunning: false
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function toast(msg) {
+    const r = document.getElementById('toast-root');
+    r.innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`;
+    clearTimeout(window.__ktTimer);
+    window.__ktTimer = setTimeout(() => { r.innerHTML = ''; }, 2400);
+  }
+
+  function sumMeals(status) {
+    return state.meals.filter(m => !status || m.status === status).reduce((a, m) => ({
+      p: +(a.p + m.p).toFixed(1),
+      c: +(a.c + m.c).toFixed(1),
+      f: +(a.f + m.f).toFixed(1),
+      kcal: Math.round(a.kcal + m.kcal)
+    }), { p: 0, c: 0, f: 0, kcal: 0 });
+  }
+
+  function recipeTotals(r) {
+    const t = r.ingredients.reduce((a, i) => ({ p: a.p + i.p, c: a.c + i.c, f: a.f + i.f, kcal: a.kcal + i.kcal }), { p: 0, c: 0, f: 0, kcal: 0 });
+    return {
+      total: { p: +t.p.toFixed(1), c: +t.c.toFixed(1), f: +t.f.toFixed(1), kcal: Math.round(t.kcal) },
+      per: { p: +(t.p / r.portions).toFixed(1), c: +(t.c / r.portions).toFixed(1), f: +(t.f / r.portions).toFixed(1), kcal: Math.round(t.kcal / r.portions) }
+    };
+  }
+
+  function calcTargets() {
+    const { sex, age, height, weight, activity, goal } = state.calc;
+    const bmr = sex === 'male' ? 10 * weight + 6.25 * height - 5 * age + 5 : 10 * weight + 6.25 * height - 5 * age - 161;
+    const mult = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 }[activity] || 1.55;
+    const tdee = Math.round(bmr * mult);
+    const adj = { cut: -500, lean_cut: -250, maintain: 0, lean_bulk: 250 }[goal] || 0;
+    const kcal = Math.max(1200, tdee + adj);
+    const p = Math.round(weight * 2.1);
+    const f = Math.round((kcal * 0.28) / 9);
+    const c = Math.max(40, Math.round((kcal - p * 4 - f * 9) / 4));
+    return { bmr: Math.round(bmr), tdee, adj, kcal, p, c, f };
+  }
+
+  function activeSection(screen) {
+    if (['home','add','search','entry','scan','product','photo','meal','empty','offline'].includes(screen)) return 'home';
+    if (['library','templates','recipes','new','edit','portion','planner','shopping'].includes(screen)) return 'library';
+    if (['goals','calculator','weight','weighin'].includes(screen)) return 'goals';
+    if (['summary','stats'].includes(screen)) return 'summary';
+    if (['gym','slot','buddies'].includes(screen)) return 'gym';
+    if (['admin','users','user','barcodes','barcode','review','benchmark','audit','event'].includes(screen)) return 'admin';
+    return 'profile';
+  }
+
+  function isStandalone(s) { return ['login','callback','onboarding'].includes(s); }
+  function isAdmin(s) { return ['admin','users','user','barcodes','barcode','review','benchmark','audit','event'].includes(s); }
+
+  function renderDesktopMasthead() {
+    const sec = activeSection(state.screen);
+    const links = [
+      { id: 'home', num: '01', label: 'Log', on: sec === 'home' },
+      { id: 'library', num: '02', label: 'Plan', on: sec === 'library' },
+      { id: 'goals', num: '03', label: 'Progress', on: sec === 'goals' || sec === 'summary' },
+      { id: 'gym', num: '04', label: 'Gym', on: sec === 'gym' },
+      { id: 'admin', num: '05', label: 'Admin', on: sec === 'admin' }
+    ];
+    return `
+      <header class="desktop-masthead">
+        <div class="masthead-inner">
+          <button type="button" class="wordmark" data-nav="home">${ICONS.mark}<span class="wordmark-text">Macro Tracker</span></button>
+          <nav class="masthead-nav" aria-label="Primary">
+            ${links.map(l => `<button type="button" class="mnav-item ${l.on ? 'active' : ''}" data-nav="${l.id}"><span class="mnav-num">${l.num}</span><span>${l.label}</span></button>`).join('')}
+          </nav>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn btn-cobalt btn-sm" data-nav="add">+ Log food</button>
+            <button type="button" class="sq-btn ${sec === 'profile' ? 'active' : ''}" data-nav="profile" aria-label="Profile and appearance">AH</button>
+          </div>
+        </div>
+      </header>`;
+  }
+
+  function renderMobileHead() {
+    return `
+      <header class="mobile-head">
+        <button type="button" class="wordmark" data-nav="home">${ICONS.mark}<span class="wordmark-text">Macro Tracker</span></button>
+        <div class="head-right">
+          <button type="button" class="sq-btn ${state.screen === 'gym' ? 'active' : ''}" data-nav="gym">Gym</button>
+          <button type="button" class="sq-btn ${state.screen === 'profile' ? 'active' : ''}" data-nav="profile" aria-label="Account and theme">AH</button>
+        </div>
+      </header>`;
+  }
+
+  function renderBottomBar() {
+    const sec = activeSection(state.screen);
+    return `
+      <nav class="bottom-bar" aria-label="Primary">
+        <div class="bottom-grid">
+          <button type="button" class="bar-item ${sec === 'home' ? 'active' : ''}" data-nav="home">${ICONS.log}<span>Log</span></button>
+          <button type="button" class="bar-item ${sec === 'library' ? 'active' : ''}" data-nav="library">${ICONS.plan}<span>Plan</span></button>
+          <button type="button" class="bar-item add-block" data-nav="add" aria-label="Add food">${ICONS.plus}<span>Add</span></button>
+          <button type="button" class="bar-item ${sec === 'goals' ? 'active' : ''}" data-nav="goals">${ICONS.progress}<span>Goals</span></button>
+          <button type="button" class="bar-item ${sec === 'summary' ? 'active' : ''}" data-nav="summary">${ICONS.summary}<span>Trends</span></button>
+        </div>
+      </nav>`;
+  }
+
+  function renderMacroMatrix(opts = {}) {
+    const e = opts.empty ? { p: 0, c: 0, f: 0, kcal: 0 } : sumMeals('eaten');
+    const pl = opts.empty ? { p: 0, c: 0, f: 0, kcal: 0 } : sumMeals('planned');
+    const g = state.goals;
+    const rem = Math.max(0, g.kcal - e.kcal);
+    const ePct = Math.min(100, (e.kcal / Math.max(1, g.kcal)) * 100);
+    const pPct = Math.min(100, ((e.kcal + pl.kcal) / Math.max(1, g.kcal)) * 100);
+
+    const beakers = [
+      { k: 'Protein', e: e.p, pl: pl.p, g: g.p, col: 'var(--protein)', wash: 'var(--protein-wash)' },
+      { k: 'Carbs', e: e.c, pl: pl.c, g: g.c, col: 'var(--carbs)', wash: 'var(--carbs-wash)' },
+      { k: 'Fat', e: e.f, pl: pl.f, g: g.f, col: 'var(--fat)', wash: 'var(--fat-wash)' }
+    ];
+
+    return `
+      <section class="macro-matrix" aria-label="Daily macro balance">
+        <div class="kcal-slab">
+          <div class="kcal-top">
+            <div>
+              <div class="kicker" style="color:rgba(250,249,245,0.68)">Calories Remaining</div>
+              <div class="kcal-hero tnum">${rem}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="kicker" style="color:rgba(250,249,245,0.68)">Daily Goal</div>
+              <div class="tnum" style="font-size:18px;font-weight:700">${g.kcal} kcal</div>
+            </div>
+          </div>
+          <div class="ruler-bar" role="img" aria-label="${e.kcal} eaten, ${pl.kcal} planned out of ${g.kcal} kcal">
+            <div class="ruler-planned" style="width:${pPct.toFixed(1)}%"></div>
+            <div class="ruler-eaten" style="width:${ePct.toFixed(1)}%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(250,249,245,0.78)" class="tnum">
+            <span><strong>${e.kcal}</strong> eaten</span>
+            <span><strong>+${pl.kcal}</strong> planned</span>
+            <span>${Math.round(ePct)}%</span>
+          </div>
+        </div>
+        <div class="beaker-row">
+          ${beakers.map(b => {
+            const fillH = Math.min(100, Math.round((b.e / Math.max(1, b.g)) * 100));
+            const planH = Math.min(100, Math.round(((b.e + b.pl) / Math.max(1, b.g)) * 100));
+            return `
+              <div class="beaker">
+                <div class="beaker-planned" style="height:${planH}%;background:${b.wash}"></div>
+                <div class="beaker-fill" style="height:${fillH}%;background:${b.wash}"></div>
+                <div style="position:absolute;left:0;bottom:0;width:4px;height:${fillH}%;background:${b.col};z-index:1"></div>
+                <div class="beaker-body">
+                  <div class="kicker" style="color:${b.col}">${b.k}</div>
+                  <div class="beaker-num tnum">${Math.round(b.e)}<span style="font-size:13px;font-weight:500;color:var(--muted)">g</span></div>
+                </div>
+                <div class="beaker-sub tnum" style="color:var(--ink-2)">/ ${b.g}g ${b.pl > 0 ? `(+${Math.round(b.pl)})` : ''}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </section>`;
+  }
+
+  function renderPlanTabs(active) {
+    const list = [
+      ['library', 'Library'], ['templates', 'Templates'], ['recipes', 'Recipes'], ['planner', 'Planner'], ['shopping', 'Shopping']
+    ];
+    return `<div class="idx-tabs" role="tablist">${list.map(([id, lbl]) => `<button type="button" role="tab" aria-selected="${active === id}" class="idx-tab ${active === id ? 'active' : ''}" data-nav="${id}">${lbl}</button>`).join('')}</div>`;
+  }
+
+  function renderProgressTabs(active) {
+    const list = [
+      ['goals', 'Goals'], ['calculator', 'Calculator'], ['weight', 'Weight'], ['summary', 'Summary'], ['stats', 'Insights']
+    ];
+    return `<div class="idx-tabs" role="tablist">${list.map(([id, lbl]) => `<button type="button" role="tab" aria-selected="${active === id}" class="idx-tab ${active === id ? 'active' : ''}" data-nav="${id}">${lbl}</button>`).join('')}</div>`;
+  }
+
+  function renderAdminHeader(active, content) {
+    const isOwner = state.adminRole === 'owner';
+    const tabs = [
+      ['admin', 'Overview'], ['users', 'Users'], ['barcodes', 'Barcodes'], ['review', 'Review Queue'], ['benchmark', 'Benchmark'],
+      ...(isOwner ? [['audit', 'Audit']] : [])
+    ];
+    return `
+      <div class="day-masthead">
+        <div>
+          <div class="kicker">Macro Tracker</div>
+          <h1 class="display-h1">Admin Panel</h1>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" data-action="toggle-role">Role: ${isOwner ? 'Owner' : 'Admin'}</button>
+          <button type="button" class="btn btn-ink btn-sm" data-nav="home">Back to app</button>
+        </div>
+      </div>
+      <div class="idx-tabs">${tabs.map(([id, lbl]) => `<button type="button" class="idx-tab ${active === id ? 'active' : ''}" data-nav="${id}">${lbl}</button>`).join('')}</div>
+      ${content}`;
+  }
+
+  function renderDayMasthead(kicker, title, withStep) {
+    return `
+      <div class="day-masthead">
+        <div>
+          <div class="kicker">${esc(kicker)}</div>
+          <h1 class="display-h1">${esc(title)}</h1>
+        </div>
+        ${withStep ? `
+          <div class="day-controls" aria-label="Change day">
+            <button type="button" class="day-btn" data-action="prev-day" aria-label="Previous day">${ICONS.chevL}</button>
+            ${state.dayIndex !== 1 ? `<button type="button" class="day-btn" data-action="today-day">Today</button>` : ''}
+            <button type="button" class="day-btn" data-action="next-day" aria-label="Next day">${ICONS.chevR}</button>
+          </div>` : ''}
+      </div>`;
+  }
+
+  /* ==================== ALL 42 SCREENS ==================== */
+  const SCREENS = {
+    home() {
+      const groups = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+      return `
+        ${renderDayMasthead('01 / Food Log', DAY_FULL[DAYS[state.dayIndex]], true)}
+        ${renderMacroMatrix()}
+        <div class="cmd-strip" aria-label="Fast log actions">
+          <button type="button" class="cmd-btn" data-nav="search">${ICONS.search}<span>Search</span></button>
+          <button type="button" class="cmd-btn" data-nav="scan">${ICONS.scan}<span>Scan</span></button>
+          <button type="button" class="cmd-btn" data-nav="photo">${ICONS.photo}<span>Photo</span></button>
+          <button type="button" class="cmd-btn" data-nav="portion">${ICONS.plan}<span>Recipe</span></button>
+          <button type="button" class="cmd-btn primary" data-nav="entry">${ICONS.plus}<span>Manual</span></button>
+        </div>
+        <div class="editorial-grid">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <span class="kicker">Meals</span>
+              <span class="kicker" style="color:var(--cobalt)">Check to mark eaten</span>
+            </div>
+            ${groups.map(grp => {
+              const items = state.meals.filter(m => m.group === grp);
+              const subKcal = items.filter(i => i.status !== 'skipped').reduce((s, i) => s + i.kcal, 0);
+              return `
+                <section class="ledger-group">
+                  <div class="ledger-group-head">
+                    <span class="ledger-group-name">${grp}</span>
+                    <span class="mono" style="font-size:12px;font-weight:700">${subKcal} kcal</span>
+                  </div>
+                  ${items.map(m => `
+                    <div class="ledger-row ${m.status}">
+                      <button type="button" class="check-box ${m.status}" data-action="cycle-status" data-id="${m.id}" aria-label="Toggle ${esc(m.label)} status (${m.status})">
+                        ${m.status === 'eaten' ? '✓' : m.status === 'planned' ? '·' : '–'}
+                      </button>
+                      <button type="button" class="ledger-info" data-action="open-meal" data-id="${m.id}">
+                        <span class="ledger-name">${esc(m.label)}</span>
+                        <span class="ledger-sub">
+                          <span>${m.qty} ${m.unit}</span>
+                          <span style="color:var(--protein);font-weight:700">P ${m.p}</span>
+                          <span style="color:var(--carbs);font-weight:700">C ${m.c}</span>
+                          <span style="color:var(--fat);font-weight:700">F ${m.f}</span>
+                        </span>
+                      </button>
+                      <div class="ledger-kcal">
+                        <strong class="tnum">${m.kcal}</strong>
+                        ${m.status === 'planned' ? `<button type="button" class="stamp stamp-cobalt" data-action="mark-eaten" data-id="${m.id}">Mark eaten</button>` : `<span class="stamp ${m.status === 'eaten' ? 'stamp-ok' : 'stamp-muted'}">${m.status}</span>`}
+                      </div>
+                    </div>`).join('')}
+                </section>`;
+            }).join('')}
+          </div>
+          <aside class="sticky-col stack">
+            <div class="band">
+              <div class="band-head">
+                <h2 class="band-title">Quick Picks</h2>
+                <button type="button" class="link-btn" data-nav="templates">Templates</button>
+              </div>
+              <div class="stack" style="gap:0">
+                ${state.quickPicks.map(q => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:650">${esc(q.label)}</div>
+                      <div class="mono" style="font-size:11px;color:var(--muted)">${q.kcal} kcal · P ${q.p}g</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-action="quick-add" data-qid="${q.id}">+ Log</button>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div class="band" style="background:var(--cobalt-wash);border-color:var(--cobalt)">
+              <div class="kicker" style="color:var(--cobalt)">Gym Overlap Today</div>
+              <div class="serif" style="font-size:19px;font-weight:700;margin-top:4px">Strength A · 18:00–19:15</div>
+              <p style="margin:4px 0 10px;font-size:13px;color:var(--ink-2)">Overlaps 60 min with Freja M. (18:15–19:30).</p>
+              <button type="button" class="btn btn-cobalt btn-sm btn-full" data-nav="gym">Open gym schedule</button>
+            </div>
+          </aside>
+        </div>`;
+    },
+
+    add() {
+      const opts = [
+        ['search', '01', 'Search history & foods', 'Copy past entries or pick products from the barcode catalogue'],
+        ['scan', '02', 'Scan a barcode', 'Open camera reticle or submit a new per-100g product'],
+        ['photo', '03', 'Photo estimate', 'Analyze a meal photo with optional follow-up clarification'],
+        ['templates', '04', 'Saved meals & days', 'Apply a single food template or a full planned day'],
+        ['portion', '05', 'Log a recipe', 'Scale per-portion macros from your saved batch recipes'],
+        ['entry', '06', 'Manual entry', 'Enter custom quantity, meal group, status, and macros']
+      ];
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box" role="dialog" aria-modal="true" aria-label="Add food">
+            <div class="drawer-head">
+              <div>
+                <div class="kicker">Add to ${DAY_FULL[DAYS[state.dayIndex]]}</div>
+                <h1 class="display-h1" style="font-size:26px">Add food</h1>
+              </div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close add dialog">${ICONS.close}</button>
+            </div>
+            <div style="border-top:1px solid var(--rule)">
+              ${opts.map(([id, num, title, desc]) => `
+                <button type="button" style="width:100%;display:flex;align-items:baseline;gap:12px;padding:13px 6px;border-bottom:1px solid var(--rule);text-align:left" data-nav="${id}">
+                  <span class="mono" style="font-size:12px;font-weight:700;color:var(--cobalt)">${num}</span>
+                  <span style="flex:1">
+                    <span class="serif" style="display:block;font-size:18px;font-weight:700">${title}</span>
+                    <span style="display:block;font-size:12.5px;color:var(--muted);margin-top:2px">${desc}</span>
+                  </span>
+                  <span>${ICONS.chevR}</span>
+                </button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    },
+
+    search() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const hist = [
+        { label: 'Nordic Salmon & Boiled Potatoes', date: 'Dec 13', p: 46, c: 62, f: 19, kcal: 603 },
+        { label: 'Rye Sourdough & Poached Eggs', date: 'Dec 12', p: 24, c: 42, f: 14, kcal: 390 },
+        { label: 'Cardamom Protein Porridge', date: 'Dec 11', p: 26, c: 41, f: 5, kcal: 313 }
+      ].filter(h => !q || h.label.toLowerCase().includes(q));
+      const prods = [
+        { label: 'Arla Kvarg Natural 0.2%', brand: 'Arla', barcode: '7310865084210', kcal: 64, p: 12, c: 3.5, f: 0.2 },
+        { label: 'Crispbread Wholegrain Rye', brand: 'Wasa', barcode: '7300400118408', kcal: 334, p: 9.5, c: 60, f: 1.5 }
+      ].filter(p => !q || p.label.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.barcode.includes(q));
+
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Search history and foods">
+            <div class="drawer-head">
+              <div><div class="kicker">Search &amp; Quick Picks</div><h1 class="display-h1" style="font-size:26px">History &amp; Catalogue</h1></div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close search">${ICONS.close}</button>
+            </div>
+            <input class="inp" id="k-search" type="search" value="${esc(state.searchQuery)}" placeholder="Search past meals, brands, products, or barcode…" aria-label="Search foods" data-action="search-input">
+            <div>
+              <div class="kicker" style="margin-bottom:8px">Past Log Entries</div>
+              <div style="border:1px solid var(--rule-hard)">
+                ${hist.length ? hist.map(h => `
+                  <div class="ledger-row">
+                    <div class="ledger-info"><span class="ledger-name">${esc(h.label)}</span><span class="ledger-sub"><span>${h.date}</span><span>P ${h.p} · C ${h.c} · F ${h.f}</span></span></div>
+                    <button type="button" class="btn btn-cobalt btn-sm" data-action="copy-history" data-label="${esc(h.label)}" data-p="${h.p}" data-c="${h.c}" data-f="${h.f}" data-kcal="${h.kcal}">Copy</button>
+                  </div>`).join('') : `<div style="padding:16px;text-align:center;color:var(--muted)">No matching history entries.</div>`}
+              </div>
+            </div>
+            <div>
+              <div class="kicker" style="margin-bottom:8px">Barcode Catalogue (per 100g)</div>
+              <div style="border:1px solid var(--rule-hard)">
+                ${prods.map(p => `
+                  <div class="ledger-row">
+                    <div class="ledger-info"><span class="ledger-name">${esc(p.label)}</span><span class="ledger-sub"><span>${esc(p.brand)}</span><span>${p.kcal} kcal · P ${p.p}g</span></span></div>
+                    <button type="button" class="btn btn-sm" data-nav="product">Portion</button>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    entry() {
+      return `
+        ${renderDayMasthead(`Manual Entry · ${DAY_FULL[DAYS[state.dayIndex]]}`, 'Log or Edit Food Item', false)}
+        <div class="editorial-grid">
+          <form class="band stack" data-action="save-entry">
+            <label class="field"><span class="field-lbl">Item Label</span><input class="inp" name="label" value="Smoked Mackerel &amp; Rye Plate" required></label>
+            <div class="grid-3 entry-qty-row">
+              <label class="field"><span class="field-lbl">Quantity</span><input class="inp tnum" name="qty" type="number" step="0.1" value="1"></label>
+              <label class="field"><span class="field-lbl">Unit</span><select class="sel" name="unit"><option value="serving" selected>serving</option><option value="g">g</option><option value="ml">ml</option><option value="piece">piece</option></select></label>
+              <label class="field"><span class="field-lbl">Meal Group</span><select class="sel" name="group"><option>Breakfast</option><option selected>Lunch</option><option>Dinner</option><option>Snacks</option></select></label>
+            </div>
+            <div class="grid-4">
+              <label class="field"><span class="field-lbl" style="color:var(--protein)">Protein (g)</span><input class="inp tnum" name="p" type="number" step="0.1" value="32"></label>
+              <label class="field"><span class="field-lbl" style="color:var(--carbs)">Carbs (g)</span><input class="inp tnum" name="c" type="number" step="0.1" value="36"></label>
+              <label class="field"><span class="field-lbl" style="color:var(--fat)">Fat (g)</span><input class="inp tnum" name="f" type="number" step="0.1" value="18"></label>
+              <label class="field"><span class="field-lbl">Calories</span><input class="inp tnum" name="kcal" type="number" value="434"></label>
+            </div>
+            <label class="field"><span class="field-lbl">Status</span>
+              <select class="sel" name="status"><option value="eaten" selected>Eaten</option><option value="planned">Planned</option><option value="skipped">Skipped</option></select>
+            </label>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cobalt" style="flex:1">Save to food log</button>
+              <button type="button" class="btn" data-nav="home">Cancel</button>
+            </div>
+          </form>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div class="kicker">Caloric Composition</div>
+            <div class="serif tnum" style="font-size:32px;font-weight:700">434 kcal</div>
+            <svg viewBox="0 0 240 24" width="100%" role="img" aria-label="Macro calorie proportion bar">
+              <rect x="0" y="0" width="71" height="24" fill="#15664b"/>
+              <rect x="73" y="0" width="80" height="24" fill="#b86c0e"/>
+              <rect x="155" y="0" width="85" height="24" fill="#b4412f"/>
+            </svg>
+            <div class="mono" style="font-size:11.5px;display:flex;justify-content:space-between"><span>P 29%</span><span>C 33%</span><span>F 38%</span></div>
+          </aside>
+        </div>`;
+    },
+
+    scan() {
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Scan a barcode">
+            <div class="drawer-head">
+              <div><div class="kicker">Add food</div><h1 class="display-h1" style="font-size:26px">Scan a barcode</h1></div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close scanner">${ICONS.close}</button>
+            </div>
+            <div style="border:1.5px solid var(--rule-hard);background:#141413">
+              <svg viewBox="0 0 360 205" width="100%" style="display:block" role="img" aria-label="Minimal geometric barcode viewfinder">
+                <rect width="360" height="205" fill="#141413"/>
+                <g stroke="rgba(250,249,245,0.08)" stroke-width="1">
+                  <line x1="0" y1="52" x2="360" y2="52"/><line x1="0" y1="102" x2="360" y2="102"/><line x1="0" y1="152" x2="360" y2="152"/>
+                  <line x1="90" y1="0" x2="90" y2="205"/><line x1="180" y1="0" x2="180" y2="205"/><line x1="270" y1="0" x2="270" y2="205"/>
+                </g>
+                <rect x="92" y="54" width="176" height="96" fill="#faf9f5"/>
+                <g fill="#141413">
+                  <rect x="108" y="66" width="4" height="58"/><rect x="115" y="66" width="2" height="58"/><rect x="121" y="66" width="6" height="58"/>
+                  <rect x="131" y="66" width="2" height="58"/><rect x="137" y="66" width="5" height="58"/><rect x="146" y="66" width="3" height="58"/>
+                  <rect x="153" y="66" width="2" height="58"/><rect x="159" y="66" width="6" height="58"/><rect x="169" y="66" width="2" height="58"/>
+                  <rect x="175" y="66" width="4" height="58"/><rect x="183" y="66" width="6" height="58"/><rect x="193" y="66" width="2" height="58"/>
+                  <rect x="199" y="66" width="5" height="58"/><rect x="208" y="66" width="3" height="58"/><rect x="215" y="66" width="5" height="58"/>
+                  <rect x="224" y="66" width="2" height="58"/><rect x="230" y="66" width="4" height="58"/><rect x="238" y="66" width="3" height="58"/>
+                </g>
+                <text x="180" y="140" text-anchor="middle" fill="#141413" font-family="monospace" font-size="11" font-weight="700">7310865 084210</text>
+                <path d="M52 72V40h32M276 40h32v32M308 134v32h-32M84 166H52v-32" fill="none" stroke="#1e4dd8" stroke-width="3"/>
+                <line x1="56" y1="102" x2="304" y2="102" stroke="#1e4dd8" stroke-width="2"/>
+                <text x="180" y="191" text-anchor="middle" fill="#faf9f5" font-family="monospace" font-size="10">EAN-13 / UPC-A · ALIGN HORIZONTALLY</text>
+              </svg>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-cobalt" style="flex:1" data-action="sim-found">Open matched product</button>
+              <button type="button" class="btn" data-action="sim-missing">Not found flow</button>
+            </div>
+            <form style="display:flex;gap:8px" data-action="manual-barcode">
+              <input class="inp mono" value="7310865084210" aria-label="Barcode number">
+              <button type="submit" class="btn btn-ink">Lookup</button>
+            </form>
+          </div>
+        </div>`;
+    },
+
+    product() {
+      if (state.productNotFound) {
+        return `
+          <div class="drawer-wrap">
+            <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Add missing product">
+              <div class="drawer-head">
+                <div><div class="kicker">EAN 8712566041190</div><h1 class="display-h1" style="font-size:25px">Product Not Found</h1></div>
+                <button type="button" class="sq-btn" data-nav="scan" aria-label="Back to scanner">${ICONS.close}</button>
+              </div>
+              <p style="margin:0;font-size:14px;color:var(--ink-2)">Not found in Open Food Facts or our shared database. Enter per-100g nutrition once to share it across Macro Tracker.</p>
+              <div class="grid-2">
+                <label class="field"><span class="field-lbl">Product name *</span><input class="inp" value="Pindakaas 100% Crunch"></label>
+                <label class="field"><span class="field-lbl">Brand</span><input class="inp" value="Calvé"></label>
+              </div>
+              <div class="grid-4">
+                <label class="field"><span class="field-lbl">Calories</span><input class="inp tnum" type="number" value="635"></label>
+                <label class="field"><span class="field-lbl">Protein (g)</span><input class="inp tnum" type="number" step="0.1" value="26"></label>
+                <label class="field"><span class="field-lbl">Carbs (g)</span><input class="inp tnum" type="number" step="0.1" value="11"></label>
+                <label class="field"><span class="field-lbl">Fat (g)</span><input class="inp tnum" type="number" step="0.1" value="53"></label>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-cobalt" style="flex:1" data-action="save-custom-product">Save product</button>
+                <button type="button" class="btn" data-action="toggle-missing">Show matched view</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      const g = state.productGrams;
+      const sc = (v) => +(v * g / 100).toFixed(1);
+      const kcal = Math.round(64 * g / 100);
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Product and portion">
+            <div class="drawer-head">
+              <div>
+                <div style="display:flex;gap:8px;align-items:center"><span class="stamp stamp-ok">Open Food Facts</span><span class="mono" style="font-size:11.5px;color:var(--muted)">7310865084210</span></div>
+                <h1 class="display-h1" style="font-size:25px;margin-top:6px">Arla Kvarg Natural 0.2%</h1>
+              </div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close product">${ICONS.close}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--rule-hard)">
+              <div style="padding:11px;background:#141413;color:#faf9f5"><div class="kicker" style="color:rgba(255,255,255,0.7)">kcal</div><div class="serif tnum" style="font-size:24px;font-weight:700">${kcal}</div></div>
+              <div style="padding:11px;background:var(--protein-wash);border-left:1px solid var(--rule-hard)"><div class="kicker" style="color:var(--protein)">Protein</div><div class="serif tnum" style="font-size:22px;font-weight:700">${sc(12)}g</div></div>
+              <div style="padding:11px;background:var(--carbs-wash);border-left:1px solid var(--rule-hard)"><div class="kicker" style="color:var(--carbs)">Carbs</div><div class="serif tnum" style="font-size:22px;font-weight:700">${sc(3.5)}g</div></div>
+              <div style="padding:11px;background:var(--fat-wash);border-left:1px solid var(--rule-hard)"><div class="kicker" style="color:var(--fat)">Fat</div><div class="serif tnum" style="font-size:22px;font-weight:700">${sc(0.2)}g</div></div>
+            </div>
+            <div class="field">
+              <div style="display:flex;justify-content:space-between"><label class="field-lbl" for="k-grams">Weight (g)</label><span class="mono" style="font-weight:700">${g} g</span></div>
+              <input id="k-grams" type="range" min="25" max="500" step="5" value="${g}" data-action="prod-grams">
+              <div class="btn-row" style="margin-top:6px">
+                ${[100,150,175,250].map(v => `<button type="button" class="btn btn-sm ${g === v ? 'btn-ink' : ''}" data-action="set-grams" data-val="${v}">${v}g</button>`).join('')}
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-cobalt" style="flex:1" data-action="log-product">Add to log</button>
+              <button type="button" class="btn" data-action="save-tpl-toast">Save template</button>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <button type="button" class="link-btn" data-nav="scan">Scan another</button>
+              <button type="button" class="link-btn" style="color:var(--muted)" data-action="toggle-missing">Not-found form</button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    photo() {
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Photo estimate">
+            <div class="drawer-head">
+              <div><div class="kicker">Visual Nutrition Analysis</div><h1 class="display-h1" style="font-size:25px">Photo Estimate</h1></div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close photo estimate">${ICONS.close}</button>
+            </div>
+            <div style="border:1.5px solid var(--rule-hard);background:var(--stone)">
+              <svg viewBox="0 0 360 185" width="100%" style="display:block" role="img" aria-label="Overhead culinary diagram with macro portion callouts">
+                <rect width="360" height="185" fill="#eeebe2"/>
+                <circle cx="180" cy="94" r="68" fill="#ffffff" stroke="#141413" stroke-width="1.8"/>
+                <circle cx="180" cy="94" r="56" fill="none" stroke="#d8d4c8" stroke-width="1"/>
+                <!-- Geometric dish elements -->
+                <path d="M180 94 L126 94 A54 54 0 0 1 180 40 Z" fill="#fbf0dc" stroke="#b86c0e" stroke-width="1.2"/>
+                <rect x="184" y="54" width="44" height="30" fill="#f9e6e2" stroke="#b4412f" stroke-width="1.4"/>
+                <circle cx="158" cy="118" r="20" fill="#dff1ea" stroke="#15664b" stroke-width="1.4"/>
+                <circle cx="204" cy="116" r="16" fill="#e8eefc" stroke="#1e4dd8" stroke-width="1.2"/>
+                <!-- Technical leader callouts -->
+                <g font-family="monospace" font-size="9.5" font-weight="700" fill="#141413">
+                  <line x1="212" y1="64" x2="266" y2="38" stroke="#141413" stroke-width="1.2"/>
+                  <text x="270" y="41">SALMON 160G</text>
+                  <line x1="150" y1="68" x2="94" y2="38" stroke="#141413" stroke-width="1.2"/>
+                  <text x="16" y="41">POTATO 220G</text>
+                  <line x1="156" y1="126" x2="94" y2="152" stroke="#141413" stroke-width="1.2"/>
+                  <text x="16" y="155">DILL YOGURT</text>
+                </g>
+              </svg>
+            </div>
+            <div class="idx-tabs photo-tabs" style="margin-bottom:0">
+              <button type="button" class="idx-tab ${state.photoStage === 'clarify' ? 'active' : ''}" data-action="photo-stage" data-val="clarify">Needs clarification</button>
+              <button type="button" class="idx-tab ${state.photoStage === 'estimate' ? 'active' : ''}" data-action="photo-stage" data-val="estimate">Final estimate</button>
+            </div>
+            ${state.photoStage === 'clarify' ? `
+              <div class="band" style="background:var(--warn-wash);border-color:var(--warn)">
+                <span class="stamp stamp-warn">Question from model</span>
+                <p style="margin:8px 0 10px;font-size:14px">Are the boiled potatoes tossed in butter or served plain with the yogurt dill dressing?</p>
+                <label class="field"><span class="field-lbl">Clarification note</span><input class="inp" value="Plain boiled potatoes, low-fat yogurt sauce"></label>
+                <button type="button" class="btn btn-cobalt btn-full" style="margin-top:10px" data-action="photo-stage" data-val="estimate">Re-analyze photo</button>
+              </div>
+            ` : `
+              <div class="band">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 10px">
+                  <div style="min-width:0"><div class="serif" style="font-size:20px;font-weight:700">Nordic Salmon &amp; Dill Potatoes</div><div style="font-size:12px;color:var(--muted)">JPEG, PNG, WebP, GIF ≤ 8 MB · HEIC unsupported</div></div>
+                  <strong class="serif tnum" style="font-size:24px;white-space:nowrap;flex-shrink:0">605 kcal</strong>
+                </div>
+                <div class="grid-3" style="margin-top:12px">
+                  <div style="padding:9px;background:var(--protein-wash);border:1px solid var(--protein)"><span class="kicker" style="color:var(--protein)">Protein</span><div class="serif tnum" style="font-size:20px;font-weight:700">46g</div></div>
+                  <div style="padding:9px;background:var(--carbs-wash);border:1px solid var(--carbs)"><span class="kicker" style="color:var(--carbs)">Carbs</span><div class="serif tnum" style="font-size:20px;font-weight:700">61g</div></div>
+                  <div style="padding:9px;background:var(--fat-wash);border:1px solid var(--fat)"><span class="kicker" style="color:var(--fat)">Fat</span><div class="serif tnum" style="font-size:20px;font-weight:700">19g</div></div>
+                </div>
+                <div class="btn-row" style="margin-top:12px">
+                  <button type="button" class="btn btn-cobalt" style="flex:1 1 130px;white-space:nowrap" data-action="log-photo">Add to log</button>
+                  <button type="button" class="btn" style="flex:1 1 130px;white-space:nowrap" data-action="save-tpl-toast">Save template</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>`;
+    },
+
+    meal() {
+      const m = state.meals.find(x => x.id === state.selectedMealId) || state.meals[0];
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Meal and status">
+            <div class="drawer-head">
+              <div>
+                <div style="display:flex;gap:8px;align-items:center"><span class="kicker">${m.group}</span><span class="stamp ${m.status === 'eaten' ? 'stamp-ok' : m.status === 'planned' ? 'stamp-cobalt' : 'stamp-muted'}">${m.status}</span></div>
+                <h1 class="display-h1" style="font-size:25px;margin-top:5px">${esc(m.label)}</h1>
+              </div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close meal detail">${ICONS.close}</button>
+            </div>
+            <div class="idx-tabs" style="margin-bottom:0">
+              ${['eaten','planned','skipped'].map(st => `<button type="button" class="idx-tab ${m.status === st ? 'active' : ''}" data-action="set-status" data-id="${m.id}" data-val="${st}">${st}</button>`).join('')}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--rule-hard)">
+              <div style="padding:10px;background:#141413;color:#faf9f5"><span class="kicker" style="color:rgba(255,255,255,0.7)">kcal</span><div class="serif tnum" style="font-size:22px;font-weight:700">${m.kcal}</div></div>
+              <div style="padding:10px;border-left:1px solid var(--rule-hard)"><span class="kicker" style="color:var(--protein)">P</span><div class="serif tnum" style="font-size:22px;font-weight:700">${m.p}g</div></div>
+              <div style="padding:10px;border-left:1px solid var(--rule-hard)"><span class="kicker" style="color:var(--carbs)">C</span><div class="serif tnum" style="font-size:22px;font-weight:700">${m.c}g</div></div>
+              <div style="padding:10px;border-left:1px solid var(--rule-hard)"><span class="kicker" style="color:var(--fat)">F</span><div class="serif tnum" style="font-size:22px;font-weight:700">${m.f}g</div></div>
+            </div>
+            <label class="field"><span class="field-lbl">Meal Group</span>
+              <select class="sel" data-action="move-group" data-id="${m.id}">
+                ${['Breakfast','Lunch','Dinner','Snacks'].map(g => `<option value="${g}" ${m.group === g ? 'selected' : ''}>${g}</option>`).join('')}
+              </select>
+            </label>
+            <div class="grid-2">
+              <button type="button" class="btn" data-nav="entry">Edit values</button>
+              <button type="button" class="btn" data-action="dup-meal" data-id="${m.id}">Duplicate</button>
+              <button type="button" class="btn" data-action="dup-meal" data-id="${m.id}">Copy to today</button>
+              <button type="button" class="btn btn-danger" data-action="del-meal" data-id="${m.id}">Delete</button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    library() {
+      return `
+        ${renderDayMasthead('02 / Plan', 'Food Library', false)}
+        ${renderPlanTabs('library')}
+        <div class="editorial-grid">
+          <div class="stack">
+            <div style="display:flex;gap:8px">
+              <input class="inp" type="search" placeholder="Filter foods, templates, and recipes…" aria-label="Filter library">
+              <button type="button" class="btn btn-ink" data-nav="search">Search</button>
+            </div>
+            <section class="ledger-group" style="margin-top:0">
+              <div class="ledger-group-head"><span class="ledger-group-name">Food Item Templates</span><button type="button" class="link-btn" style="min-height:24px" data-nav="templates">Manage</button></div>
+              ${state.templates.filter(t => t.kind === 'food').map(t => `
+                <div class="ledger-row">
+                  <div class="ledger-info"><span class="ledger-name">${esc(t.label)}</span><span class="ledger-sub"><span>P ${t.p}g</span><span>C ${t.c}g</span><span>F ${t.f}g</span></span></div>
+                  <button type="button" class="btn btn-cobalt btn-sm" data-action="apply-tpl" data-tid="${t.id}">Log</button>
+                </div>`).join('')}
+            </section>
+            <section class="ledger-group" style="margin-top:0">
+              <div class="ledger-group-head"><span class="ledger-group-name">Recipes (${state.recipes.length})</span><button type="button" class="link-btn" style="min-height:24px" data-nav="recipes">All</button></div>
+              ${state.recipes.map(r => {
+                const per = recipeTotals(r).per;
+                return `
+                  <div class="ledger-row">
+                    <button type="button" class="ledger-info" data-nav="edit"><span class="ledger-name">${esc(r.label)}</span><span class="ledger-sub"><span>${r.portions} portions</span><span>${per.kcal} kcal / portion</span></span></button>
+                    <button type="button" class="btn btn-sm" data-action="pick-recipe" data-rid="${r.id}">Log</button>
+                  </div>`;
+              }).join('')}
+            </section>
+          </div>
+          <aside class="band sticky-col stack">
+            <div class="band-head"><h2 class="band-title">Day Templates</h2><button type="button" class="link-btn" data-nav="planner">Planner</button></div>
+            ${state.templates.filter(t => t.kind === 'day').map(t => `
+              <div style="padding:11px;border:1px solid var(--rule);background:var(--paper)">
+                <div style="font-weight:700">${esc(t.label)}</div>
+                <div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:3px">${t.items} meals · P ${t.p} · C ${t.c} · F ${t.f}</div>
+                <button type="button" class="btn btn-sm btn-full" style="margin-top:8px" data-action="apply-tpl" data-tid="${t.id}">Apply as planned</button>
+              </div>`).join('')}
+          </aside>
+        </div>`;
+    },
+
+    templates() {
+      const list = state.templates.filter(t => state.templateFilter === 'all' || t.kind === state.templateFilter);
+      return `
+        ${renderDayMasthead('02 / Plan', 'Saved Meals & Days', false)}
+        ${renderPlanTabs('templates')}
+        <div class="editorial-grid">
+          <div class="stack">
+            <div class="idx-tabs" style="margin-bottom:0">
+              ${[['all','All'],['food','Food items'],['day','Full days']].map(([k, l]) => `<button type="button" class="idx-tab ${state.templateFilter === k ? 'active' : ''}" data-action="tpl-filter" data-val="${k}">${l}</button>`).join('')}
+            </div>
+            <div style="border:1.5px solid var(--rule-hard);background:var(--sheet)">
+              ${list.map(t => `
+                <div class="ledger-row">
+                  <div class="ledger-info">
+                    <span class="ledger-name">${esc(t.label)}</span>
+                    <span class="ledger-sub"><span class="stamp ${t.kind === 'day' ? 'stamp-cobalt' : 'stamp-muted'}">${t.kind}</span><span>P ${t.p} · C ${t.c} · F ${t.f}</span><span>${t.kcal} kcal</span></span>
+                  </div>
+                  <button type="button" class="btn btn-cobalt btn-sm" data-action="apply-tpl" data-tid="${t.id}">Apply</button>
+                </div>`).join('')}
+            </div>
+          </div>
+          <form class="band sticky-col stack" data-action="create-tpl">
+            <div class="band-head"><h2 class="band-title">New Template</h2></div>
+            <label class="field"><span class="field-lbl">Label</span><input class="inp" name="label" placeholder="e.g. Afternoon Cottage Cheese" required></label>
+            <div class="grid-2">
+              <label class="field"><span class="field-lbl">Protein (g)</span><input class="inp tnum" name="p" type="number" step="0.1" value="24"></label>
+              <label class="field"><span class="field-lbl">Carbs (g)</span><input class="inp tnum" name="c" type="number" step="0.1" value="6"></label>
+              <label class="field"><span class="field-lbl">Fat (g)</span><input class="inp tnum" name="f" type="number" step="0.1" value="4"></label>
+              <label class="field"><span class="field-lbl">Calories</span><input class="inp tnum" name="kcal" type="number" value="156"></label>
+            </div>
+            <button type="submit" class="btn btn-ink btn-full">Save template</button>
+          </form>
+        </div>`;
+    },
+
+    recipes() {
+      return `
+        ${renderDayMasthead('02 / Plan', 'Recipes', false)}
+        ${renderPlanTabs('recipes')}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span class="kicker">${state.recipes.length} batch recipes</span>
+          <button type="button" class="btn btn-cobalt btn-sm" data-nav="new">+ New recipe</button>
+        </div>
+        <div class="stack">
+          ${state.recipes.map(r => {
+            const { total, per } = recipeTotals(r);
+            return `
+              <article class="band">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+                  <div>
+                    <h2 class="serif" style="margin:0;font-size:21px">${esc(r.label)}</h2>
+                    <div class="mono" style="font-size:12px;color:var(--muted);margin-top:3px">${r.ingredients.length} ingredients · ${r.portions} portions · batch ${total.kcal} kcal</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="serif tnum" style="font-size:24px;font-weight:700">${per.kcal} kcal</div>
+                    <div class="kicker">per portion</div>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)">
+                  <div class="mono" style="font-size:12.5px">P ${per.p}g · C ${per.c}g · F ${per.f}g</div>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-sm" data-action="edit-recipe" data-rid="${r.id}">Edit</button>
+                    <button type="button" class="btn btn-cobalt btn-sm" data-action="pick-recipe" data-rid="${r.id}">Log portion</button>
+                  </div>
+                </div>
+              </article>`;
+          }).join('')}
+        </div>`;
+    },
+
+    new() {
+      return `
+        ${renderDayMasthead('Recipe Builder', 'New Recipe', false)}
+        ${renderPlanTabs('recipes')}
+        <div class="editorial-grid">
+          <div class="band stack">
+            <div class="grid-2">
+              <label class="field"><span class="field-lbl">Recipe Name</span><input class="inp" value="Roasted Chicken &amp; Root Mash"></label>
+              <label class="field"><span class="field-lbl">Portions (1–999)</span><input class="inp tnum" type="number" min="1" max="999" value="4"></label>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="kicker">Ingredients (2)</span>
+              <div class="btn-row"><button type="button" class="btn btn-sm" data-nav="scan">Scan</button><button type="button" class="btn btn-sm" data-nav="templates">Template</button></div>
+            </div>
+            <div style="border:1px solid var(--rule-hard)">
+              <div class="ledger-row"><div class="ledger-info"><span class="ledger-name">Chicken Thighs (skinless)</span><span class="ledger-sub"><span>640 g · P 128 · C 0 · F 42</span></span></div><strong class="serif tnum">890</strong></div>
+              <div class="ledger-row"><div class="ledger-info"><span class="ledger-name">Celeriac &amp; Potato Mash</span><span class="ledger-sub"><span>900 g · P 16 · C 148 · F 10</span></span></div><strong class="serif tnum">746</strong></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-cobalt" style="flex:1" data-action="save-recipe">Save recipe</button>
+              <button type="button" class="btn" data-nav="recipes">Cancel</button>
+            </div>
+          </div>
+          <aside class="band sticky-col" style="background:#141413;color:#faf9f5">
+            <div class="kicker" style="color:rgba(255,255,255,0.68)">Per Portion (÷ 4)</div>
+            <div class="serif tnum" style="font-size:36px;font-weight:700;margin-top:4px">409 kcal</div>
+            <div class="mono" style="margin-top:10px;font-size:13px">P 36.0g · C 37.0g · F 13.0g</div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.18);font-size:12px;color:rgba(255,255,255,0.72)">Batch total: 1,636 kcal</div>
+          </aside>
+        </div>`;
+    },
+
+    edit() {
+      const r = state.recipes.find(x => x.id === state.editRecipeId) || state.recipes[0];
+      const { total, per } = recipeTotals(r);
+      return `
+        ${renderDayMasthead('Recipe Builder', 'Edit Recipe', false)}
+        ${renderPlanTabs('recipes')}
+        <div class="editorial-grid">
+          <div class="band stack">
+            <div class="grid-2 bc-meta-grid">
+              <label class="field"><span class="field-lbl">Recipe Name</span><input class="inp" value="${esc(r.label)}" data-action="edit-rec-name"></label>
+              <label class="field"><span class="field-lbl">Portions (1–999)</span><input class="inp tnum" id="k-rec-portions" type="number" min="1" max="999" value="${r.portions}" data-action="edit-rec-portions"></label>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span class="kicker">Ingredients (${r.ingredients.length})</span>
+              <button type="button" class="btn btn-sm" data-action="add-ing">+ Add ingredient</button>
+            </div>
+            <div style="border:1.5px solid var(--rule-hard)">
+              ${r.ingredients.length ? r.ingredients.map(i => `
+                <div class="rec-ing-row" data-ing-row="${i.id}">
+                  <div class="ledger-info">
+                    <span class="ledger-name">${esc(i.name)}</span>
+                    <span class="ledger-sub" data-ing-macros="${i.id}"><span>P ${i.p} · C ${i.c} · F ${i.f}</span><strong class="tnum" style="color:var(--ink)">${i.kcal} kcal</strong></span>
+                  </div>
+                  <div class="rec-ing-controls">
+                    <label style="display:inline-flex;align-items:center;gap:4px">
+                      <span class="sr-only">${esc(i.name)} quantity in ${esc(i.unit)}</span>
+                      <input class="inp tnum rec-ing-qty" type="number" min="0" step="5" value="${i.qty}" data-action="edit-ing-qty" data-iid="${i.id}">
+                      <span class="mono" style="font-size:11.5px;color:var(--muted)">${esc(i.unit)}</span>
+                    </label>
+                    <button type="button" class="btn btn-danger btn-sm" style="padding:0 9px" data-action="remove-ing" data-iid="${i.id}" aria-label="Remove ${esc(i.name)}">Remove</button>
+                  </div>
+                </div>`).join('') : `<div style="padding:16px;text-align:center;font-size:13px;color:var(--muted)">No ingredients left. Add an ingredient to calculate serving macros.</div>`}
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-cobalt" style="flex:1" data-action="save-recipe">Save changes</button>
+              <button type="button" class="btn btn-danger" data-action="del-recipe">Delete</button>
+            </div>
+          </div>
+          <aside class="band sticky-col" id="k-rec-summary" style="background:#141413;color:#faf9f5">
+            <div class="kicker" style="color:rgba(255,255,255,0.68)" data-rec-servings>Per Portion (÷ ${r.portions} servings)</div>
+            <div class="serif tnum" style="font-size:36px;font-weight:700;margin-top:4px"><span data-rec-kcal>${per.kcal}</span> kcal</div>
+            <div class="mono" style="margin-top:10px;font-size:13px" data-rec-macros>P ${per.p}g · C ${per.c}g · F ${per.f}g</div>
+            <div style="margin-top:10px;font-size:12px;color:#7de0b7" data-rec-feedback role="status">${esc(state.recipeFeedback || `Live serving breakdown across ${r.ingredients.length} ingredients.`)}</div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.18);display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:12px;color:rgba(255,255,255,0.72)" data-rec-batch>Batch ${total.kcal} kcal</span>
+              <button type="button" class="btn btn-cobalt btn-sm" data-nav="portion">Log</button>
+            </div>
+          </aside>
+        </div>`;
+    },
+
+    portion() {
+      const r = state.recipes.find(x => x.id === state.portionRecipeId) || state.recipes[0];
+      const per = recipeTotals(r).per;
+      const m = state.portionScale;
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Log a recipe">
+            <div class="drawer-head">
+              <div><div class="kicker">Portion Scaler</div><h1 class="display-h1" style="font-size:25px">${esc(r.label)}</h1></div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close recipe logger">${ICONS.close}</button>
+            </div>
+            <label class="field"><span class="field-lbl">Recipe</span>
+              <select class="sel" data-action="change-rec">${state.recipes.map(x => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.label)} (${recipeTotals(x).per.kcal} kcal)</option>`).join('')}</select>
+            </label>
+            <div class="portion-stats-4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--rule-hard)">
+              <div style="padding:11px;background:#141413;color:#faf9f5"><span class="kicker" style="color:rgba(255,255,255,0.7)">${m}× kcal</span><div class="serif tnum" style="font-size:24px;font-weight:700">${Math.round(per.kcal * m)}</div></div>
+              <div style="padding:11px;background:var(--protein-wash);border-left:1px solid var(--rule-hard)"><span class="kicker" style="color:var(--protein)">Protein</span><div class="serif tnum" style="font-size:22px;font-weight:700">${+(per.p * m).toFixed(1)}g</div></div>
+              <div style="padding:11px;background:var(--carbs-wash);border-left:1px solid var(--rule-hard)"><span class="kicker" style="color:var(--carbs)">Carbs</span><div class="serif tnum" style="font-size:22px;font-weight:700">${+(per.c * m).toFixed(1)}g</div></div>
+              <div style="padding:11px;background:var(--fat-wash);border-left:1px solid var(--rule-hard)"><span class="kicker" style="color:var(--fat)">Fat</span><div class="serif tnum" style="font-size:22px;font-weight:700">${+(per.f * m).toFixed(1)}g</div></div>
+            </div>
+            <div class="field">
+              <div style="display:flex;justify-content:space-between"><label class="field-lbl" for="k-port">Portions</label><span class="mono" style="font-weight:700">${m}×</span></div>
+              <input id="k-port" type="range" min="0.5" max="3" step="0.25" value="${m}" data-action="portion-rng">
+              <div class="preset-5" style="margin-top:6px">${[0.5,1,1.25,1.5,2].map(v => `<button type="button" class="btn btn-sm ${m === v ? 'btn-ink' : ''}" data-action="set-portion" data-val="${v}">${v}×</button>`).join('')}</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-cobalt" style="flex:1" data-action="log-recipe">Add to ${DAY_FULL[DAYS[state.dayIndex]]}</button>
+              <button type="button" class="btn" data-nav="recipes">All recipes</button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    planner() {
+      const pl = sumMeals('planned');
+      return `
+        ${renderDayMasthead('02 / Plan', 'Day Planner', true)}
+        ${renderPlanTabs('planner')}
+        <div class="editorial-grid">
+          <div class="stack">
+            <div class="band">
+              <div class="band-head"><h2 class="band-title">${DAY_FULL[DAYS[state.dayIndex]]}</h2><button type="button" class="link-btn" data-nav="shopping">Shopping list</button></div>
+              <div class="mono" style="font-size:13px;margin-bottom:12px">${state.meals.length} entries · ${pl.kcal} planned kcal</div>
+              <form style="display:flex;gap:8px" data-action="save-day-tpl">
+                <input class="inp" name="label" placeholder="Name this day template…" aria-label="Day template name" required>
+                <button type="submit" class="btn btn-ink">Save day</button>
+              </form>
+            </div>
+            <div class="band">
+              <div class="band-head"><h2 class="band-title">Apply Day Template</h2><span class="kicker">Logs as planned</span></div>
+              ${state.templates.filter(t => t.kind === 'day').map(t => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)">
+                  <div><div style="font-weight:700">${esc(t.label)}</div><div class="mono" style="font-size:11.5px;color:var(--muted)">${t.items} items · P ${t.p} · C ${t.c} · F ${t.f}</div></div>
+                  <button type="button" class="btn btn-cobalt btn-sm" data-action="apply-tpl" data-tid="${t.id}">Apply</button>
+                </div>`).join('')}
+            </div>
+          </div>
+          <aside class="band sticky-col" style="background:var(--stone)">
+            <div class="kicker">Library Inventory</div>
+            <div class="grid-3" style="margin-top:10px">
+              <button type="button" class="band" style="padding:10px;text-align:left" data-nav="templates"><span class="kicker">Items</span><div class="serif tnum" style="font-size:24px;font-weight:700">2</div></button>
+              <button type="button" class="band" style="padding:10px;text-align:left" data-nav="recipes"><span class="kicker">Recipes</span><div class="serif tnum" style="font-size:24px;font-weight:700">${state.recipes.length}</div></button>
+              <button type="button" class="band" style="padding:10px;text-align:left" data-nav="planner"><span class="kicker">Days</span><div class="serif tnum" style="font-size:24px;font-weight:700">2</div></button>
+            </div>
+          </aside>
+        </div>`;
+    },
+
+    shopping() {
+      const items = [
+        { id: 's1', name: 'Fresh Salmon Fillet', qty: '640 g', days: 'Mon, Wed' },
+        { id: 's2', name: 'Baby Potatoes', qty: '900 g', days: 'Mon–Wed' },
+        { id: 's3', name: 'Icelandic Skyr 0%', qty: '1000 g', days: 'Mon–Thu' },
+        { id: 's4', name: 'Rye Sourdough Loaf', qty: '1 loaf', days: 'Mon–Wed' },
+        { id: 's5', name: 'Lean Beef Mince 5%', qty: '500 g', days: 'Mon, Tue' }
+      ];
+      return `
+        ${renderDayMasthead('02 / Plan', 'Shopping List', false)}
+        ${renderPlanTabs('shopping')}
+        <div class="band" style="margin-bottom:14px">
+          <div class="grid-2">
+            <label class="field"><span class="field-lbl">Start Date</span><input class="inp tnum" type="date" value="2026-12-14"></label>
+            <label class="field"><span class="field-lbl">End Date</span><input class="inp tnum" type="date" value="2026-12-17"></label>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <span class="mono" style="font-size:12px;color:var(--muted)">Dec 14 – Dec 17 · ${items.length} planned ingredients</span>
+            <button type="button" class="btn btn-ink btn-sm" data-action="copy-shop">Copy text</button>
+          </div>
+        </div>
+        <div style="border:1.5px solid var(--rule-hard);background:var(--sheet)">
+          ${items.map(it => {
+            const c = !!state.shoppingChecked[it.id];
+            return `
+              <div class="ledger-row ${c ? 'skipped' : ''}">
+                <button type="button" class="check-box ${c ? 'eaten' : ''}" data-action="toggle-shop" data-id="${it.id}" aria-label="Check ${esc(it.name)}">${c ? '✓' : ''}</button>
+                <div class="ledger-info"><span class="ledger-name">${esc(it.name)}</span><span class="ledger-sub"><span>${it.days}</span></span></div>
+                <span class="mono" style="font-weight:700">${it.qty}</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+    },
+
+    goals() {
+      const g = state.goals;
+      return `
+        ${renderDayMasthead('03 / Progress', 'Daily Goals', false)}
+        ${renderProgressTabs('goals')}
+        <div class="editorial-grid">
+          <form class="band stack" data-action="save-goals">
+            <div class="band-head"><h2 class="band-title">Saved Daily Targets</h2><button type="button" class="link-btn" data-nav="calculator">Calculator</button></div>
+            <div class="grid-2">
+              <label class="field"><span class="field-lbl">Calories (kcal)</span><input class="inp tnum" name="kcal" type="number" value="${g.kcal}"></label>
+              <label class="field"><span class="field-lbl" style="color:var(--protein)">Protein (g)</span><input class="inp tnum" name="p" type="number" step="0.1" value="${g.p}"></label>
+              <label class="field"><span class="field-lbl" style="color:var(--carbs)">Carbs (g)</span><input class="inp tnum" name="c" type="number" step="0.1" value="${g.c}"></label>
+              <label class="field"><span class="field-lbl" style="color:var(--fat)">Fat (g)</span><input class="inp tnum" name="f" type="number" step="0.1" value="${g.f}"></label>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cobalt" style="flex:1">Save targets</button>
+              <button type="button" class="btn" data-action="reset-goals">Reset</button>
+            </div>
+          </form>
+          <aside class="band sticky-col" style="background:#141413;color:#faf9f5">
+            <div class="kicker" style="color:rgba(255,255,255,0.68)">Macro Sum</div>
+            <div class="serif tnum" style="font-size:34px;font-weight:700;margin-top:4px">${g.p * 4 + g.c * 4 + g.f * 9} kcal</div>
+            <div style="display:flex;height:12px;margin:14px 0 8px;gap:2px">
+              <span style="flex:${g.p * 4};background:#25a277"></span>
+              <span style="flex:${g.c * 4};background:#e09026"></span>
+              <span style="flex:${g.f * 9};background:#d85a46"></span>
+            </div>
+            <div class="mono" style="font-size:11.5px;color:rgba(255,255,255,0.75)">Applied across Today Log, Beakers, and Rolling Averages.</div>
+          </aside>
+        </div>`;
+    },
+
+    calculator() {
+      const t = calcTargets();
+      return `
+        ${renderDayMasthead('03 / Progress', 'Macro Calculator', false)}
+        ${renderProgressTabs('calculator')}
+        <div class="editorial-grid">
+          <div class="band stack">
+            <div class="idx-tabs" style="margin-bottom:0">
+              <button type="button" class="idx-tab ${state.calc.sex === 'female' ? 'active' : ''}" data-action="calc-set" data-k="sex" data-v="female">Female</button>
+              <button type="button" class="idx-tab ${state.calc.sex === 'male' ? 'active' : ''}" data-action="calc-set" data-k="sex" data-v="male">Male</button>
+            </div>
+            <div class="grid-3">
+              <label class="field"><span class="field-lbl">Age</span><input class="inp tnum" type="number" value="${state.calc.age}" data-action="calc-inp" data-k="age"></label>
+              <label class="field"><span class="field-lbl">Height (cm)</span><input class="inp tnum" type="number" value="${state.calc.height}" data-action="calc-inp" data-k="height"></label>
+              <label class="field"><span class="field-lbl">Weight (kg)</span><input class="inp tnum" type="number" step="0.1" value="${state.calc.weight}" data-action="calc-inp" data-k="weight"></label>
+            </div>
+            <div class="field"><span class="field-lbl">Activity</span>
+              <div class="grid-2">
+                ${[['sedentary','Sedentary'],['light','Light (1–3d)'],['moderate','Moderate (3–5d)'],['active','Very active']].map(([id, l]) => `<button type="button" class="btn btn-sm ${state.calc.activity === id ? 'btn-ink' : ''}" data-action="calc-set" data-k="activity" data-v="${id}">${l}</button>`).join('')}
+              </div>
+            </div>
+            <div class="field"><span class="field-lbl">Goal Preset</span>
+              <div class="grid-2">
+                ${[['cut','Cut (-500)'],['lean_cut','Lean cut (-250)'],['maintain','Maintain (0)'],['lean_bulk','Lean bulk (+250)']].map(([id, l]) => `<button type="button" class="btn btn-sm ${state.calc.goal === id ? 'btn-cobalt' : ''}" data-action="calc-set" data-k="goal" data-v="${id}">${l}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div class="kicker">Calculated Result</div>
+            <div class="serif tnum" style="font-size:38px;font-weight:700">${t.kcal} kcal</div>
+            <div class="mono" style="font-size:12px;color:var(--ink-2)">BMR ${t.bmr} · TDEE ${t.tdee} · Δ ${t.adj > 0 ? '+' : ''}${t.adj}</div>
+            <div class="grid-3">
+              <div style="padding:9px;background:var(--protein-wash);border:1px solid var(--protein)"><span class="kicker" style="color:var(--protein)">P</span><div class="serif tnum" style="font-size:21px;font-weight:700">${t.p}g</div></div>
+              <div style="padding:9px;background:var(--carbs-wash);border:1px solid var(--carbs)"><span class="kicker" style="color:var(--carbs)">C</span><div class="serif tnum" style="font-size:21px;font-weight:700">${t.c}g</div></div>
+              <div style="padding:9px;background:var(--fat-wash);border:1px solid var(--fat)"><span class="kicker" style="color:var(--fat)">F</span><div class="serif tnum" style="font-size:21px;font-weight:700">${t.f}g</div></div>
+            </div>
+            <button type="button" class="btn btn-cobalt btn-full" data-action="apply-calc">Apply to daily targets</button>
+          </aside>
+        </div>`;
+    },
+
+    weight() {
+      const u = state.weightUnit;
+      const fmt = (kg) => u === 'lb' ? `${(kg * 2.20462).toFixed(1)} lb` : `${kg.toFixed(1)} kg`;
+      const pts = [...state.weights].reverse();
+      const coords = pts.map((p, i) => [24 + i * (312 / Math.max(1, pts.length - 1)), 114 - ((p.kg - 62.5) / 3.5) * 90, p]);
+      const poly = coords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+      const goalY = 114 - ((state.goalWeightKg - 62.5) / 3.5) * 90;
+      return `
+        ${renderDayMasthead('03 / Progress', 'Weight & Body Fat', false)}
+        ${renderProgressTabs('weight')}
+        <div class="editorial-grid">
+          <div class="stack">
+            <section class="band">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+                <div><div class="kicker">Latest · ${state.weights[0].date}</div><div class="serif tnum" style="font-size:36px;font-weight:700">${fmt(state.weights[0].kg)}</div><div class="mono" style="font-size:12px;color:var(--ok)">Body fat ${state.weights[0].bf}% · -0.7 kg in 10d</div></div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-sm" data-action="toggle-unit">${u}</button>
+                  <button type="button" class="btn btn-cobalt btn-sm" data-nav="weighin">+ Record</button>
+                </div>
+              </div>
+              <svg viewBox="0 0 360 138" width="100%" style="margin-top:14px;display:block;border-top:1px solid var(--rule);padding-top:8px" role="img" aria-label="Weight trend chart with dashed goal line">
+                <line x1="20" y1="${goalY.toFixed(1)}" x2="340" y2="${goalY.toFixed(1)}" stroke="#15664b" stroke-width="1.3" stroke-dasharray="5 3"/>
+                <text x="338" y="${(goalY - 5).toFixed(1)}" text-anchor="end" fill="#15664b" font-family="monospace" font-size="9.5" font-weight="700">GOAL ${fmt(state.goalWeightKg)}</text>
+                <polyline points="${poly}" fill="none" stroke="#1e4dd8" stroke-width="2.6"/>
+                ${coords.map(([x, y, p]) => `<rect x="${(x - 3.5).toFixed(1)}" y="${(y - 3.5).toFixed(1)}" width="7" height="7" fill="#141413"/><text x="${x.toFixed(1)}" y="132" text-anchor="middle" fill="#727068" font-family="monospace" font-size="9">${p.date.slice(5)}</text>`).join('')}
+              </svg>
+            </section>
+            <div style="border:1.5px solid var(--rule-hard);background:var(--sheet)">
+              ${state.weights.map(w => `
+                <div class="ledger-row">
+                  <div class="ledger-info"><span class="ledger-name tnum">${fmt(w.kg)}</span><span class="ledger-sub"><span>${w.date}</span><span>BF ${w.bf}%</span>${w.note ? `<span>${esc(w.note)}</span>` : ''}</span></div>
+                  <button type="button" class="btn btn-sm" data-nav="weighin">Edit</button>
+                </div>`).join('')}
+            </div>
+          </div>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div class="kicker">Goal Weight</div>
+            <label class="field"><span class="field-lbl">Target (${u})</span><input class="inp tnum" type="number" step="0.1" value="${u === 'lb' ? (state.goalWeightKg * 2.20462).toFixed(1) : state.goalWeightKg}"></label>
+            <button type="button" class="btn btn-ink btn-full" data-action="save-wgoal">Update goal</button>
+          </aside>
+        </div>`;
+    },
+
+    weighin() {
+      const dispVal = state.weightUnit === 'lb' ? (64.3 * 2.20462).toFixed(1) : '64.3';
+      return `
+        <div class="drawer-wrap">
+          <form class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Record weight" data-action="record-weight">
+            <div class="drawer-head">
+              <div><div class="kicker">Body Metrics</div><h1 class="display-h1" style="font-size:25px">Record Weight</h1></div>
+              <button type="button" class="sq-btn" data-nav="weight" aria-label="Close weigh-in">${ICONS.close}</button>
+            </div>
+            <svg viewBox="0 0 320 64" width="100%" style="border:1px solid var(--rule);background:var(--stone)" role="img" aria-label="Precision scale ruler graphic">
+              ${Array.from({length: 31}, (_, i) => `<line x1="${10 + i * 10}" y1="${i % 5 === 0 ? 12 : 24}" x2="${10 + i * 10}" y2="42" stroke="#141413" stroke-width="${i % 5 === 0 ? 1.8 : 1}"/>`).join('')}
+              <line x1="160" y1="6" x2="160" y2="54" stroke="#1e4dd8" stroke-width="2.5"/>
+              <text x="160" y="60" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1e4dd8">${dispVal} ${state.weightUnit.toUpperCase()}</text>
+            </svg>
+            <div class="grid-2">
+              <label class="field"><span class="field-lbl">Date</span><input class="inp tnum" name="date" type="date" value="2026-12-14"></label>
+              <label class="field"><span class="field-lbl">Weight (${state.weightUnit})</span><input class="inp tnum" name="kg" type="number" step="0.1" value="${dispVal}" required></label>
+            </div>
+            <label class="field"><span class="field-lbl">Body fat % (optional)</span><input class="inp tnum" name="bf" type="number" step="0.1" value="20.3"></label>
+            <label class="field"><span class="field-lbl">Note</span><input class="inp" name="note" placeholder="Morning fasted"></label>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cobalt" style="flex:1">Save weigh-in</button>
+              <button type="button" class="btn" data-nav="weight">Cancel</button>
+            </div>
+          </form>
+        </div>`;
+    },
+
+    summary() {
+      const periods = [
+        { lbl: 'Rolling 7 Days', days: '7/7 logged', kcal: 2268, p: 169, c: 242, f: 66, ok: '99%' },
+        { lbl: 'Rolling 30 Days', days: '28/30 logged', kcal: 2314, p: 165, c: 251, f: 69, ok: '96%' }
+      ];
+      return `
+        ${renderDayMasthead('03 / Progress', 'Summary', false)}
+        ${renderProgressTabs('summary')}
+        <div class="editorial-grid">
+          <div class="stack">
+            ${periods.map(p => `
+              <article class="band">
+                <div class="band-head"><div><div class="kicker">${p.lbl}</div><div class="serif tnum" style="font-size:30px;font-weight:700">${p.kcal} kcal/d</div></div><span class="stamp stamp-ok">${p.ok} target</span></div>
+                <div class="grid-3">
+                  <div style="padding:9px;background:var(--protein-wash)"><span class="kicker" style="color:var(--protein)">Protein</span><div class="serif tnum" style="font-size:20px;font-weight:700">${p.p}g</div></div>
+                  <div style="padding:9px;background:var(--carbs-wash)"><span class="kicker" style="color:var(--carbs)">Carbs</span><div class="serif tnum" style="font-size:20px;font-weight:700">${p.c}g</div></div>
+                  <div style="padding:9px;background:var(--fat-wash)"><span class="kicker" style="color:var(--fat)">Fat</span><div class="serif tnum" style="font-size:20px;font-weight:700">${p.f}g</div></div>
+                </div>
+                <div class="mono" style="margin-top:10px;font-size:11.5px;color:var(--muted)">${p.days} · Daily goal ${state.goals.kcal} kcal</div>
+              </article>`).join('')}
+          </div>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div class="kicker">Weekly Signal</div>
+            <div style="border-left:3px solid var(--ok);padding-left:10px">
+              <div style="font-weight:700">Protein steady at 169g/day</div>
+              <div style="font-size:12.5px;color:var(--ink-2)">Hit ≥ 90% of target on 7 straight days.</div>
+            </div>
+            <button type="button" class="btn btn-ink btn-full" data-nav="stats">Open historical insights</button>
+          </aside>
+        </div>`;
+    },
+
+    stats() {
+      const vals = [2210,2340,2190,2280,2390,2480,2250,2310,2180,2290,2330,2260,2410,2285];
+      const max = 2700;
+      const gY = 96 - (state.goals.kcal / max) * 86;
+      return `
+        ${renderDayMasthead('03 / Progress', 'Historical Insights', false)}
+        ${renderProgressTabs('stats')}
+        <div class="grid-4" style="margin-bottom:14px">
+          <div class="band"><span class="kicker">Streak</span><div class="serif tnum" style="font-size:28px;font-weight:700">21d</div></div>
+          <div class="band"><span class="kicker">Days Logged</span><div class="serif tnum" style="font-size:28px;font-weight:700">168</div></div>
+          <div class="band" style="background:var(--ok-wash)"><span class="kicker" style="color:var(--ok)">Hit Rate</span><div class="serif tnum" style="font-size:28px;font-weight:700">89%</div></div>
+          <div class="band" style="background:var(--protein-wash)"><span class="kicker" style="color:var(--protein)">Avg Protein</span><div class="serif tnum" style="font-size:28px;font-weight:700">168g</div></div>
+        </div>
+        <div class="editorial-grid">
+          <section class="band">
+            <div class="band-head"><h2 class="band-title">14-Day Intake Histogram</h2><span class="mono" style="font-size:11px">Goal ${state.goals.kcal}</span></div>
+            <svg viewBox="0 0 350 114" width="100%" style="display:block" role="img" aria-label="14 day calorie histogram">
+              <line x1="6" y1="${gY.toFixed(1)}" x2="344" y2="${gY.toFixed(1)}" stroke="#1e4dd8" stroke-width="1.3" stroke-dasharray="4 3"/>
+              ${vals.map((v, i) => {
+                const h = (v / max) * 86;
+                const ok = Math.abs(v - state.goals.kcal) <= 150;
+                return `<rect x="${10 + i * 24}" y="${(96 - h).toFixed(1)}" width="16" height="${h.toFixed(1)}" fill="${ok ? '#15664b' : '#141413'}"/>`;
+              }).join('')}
+              <line x1="6" y1="96" x2="344" y2="96" stroke="#141413" stroke-width="1.2"/>
+              <text x="10" y="109" font-family="monospace" font-size="9" fill="#727068">DEC 01</text>
+              <text x="340" y="109" text-anchor="end" font-family="monospace" font-size="9" fill="#727068">DEC 14</text>
+            </svg>
+          </section>
+          <section class="band">
+            <div class="band-head"><h2 class="band-title">Most Frequent Foods</h2></div>
+            ${[['Icelandic Skyr 0% + Lingonberry','24×','185 kcal'],['Rye Sourdough & Poached Eggs','19×','390 kcal'],['Nordic Salmon & Boiled Potatoes','11×','603 kcal']].map(([n, c, k]) => `
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--rule)">
+                <div><div style="font-weight:650;font-size:13.5px">${n}</div><div class="mono" style="font-size:11px;color:var(--muted)">${k}</div></div>
+                <span class="stamp stamp-muted">${c}</span>
+              </div>`).join('')}
+          </section>
+        </div>`;
+    },
+
+    gym() {
+      return `
+        ${renderDayMasthead('04 / Gym', 'Gym Schedule', true)}
+        <div class="idx-tabs">
+          <button type="button" class="idx-tab active" data-nav="gym">Schedule</button>
+          <button type="button" class="idx-tab" data-nav="buddies">Buddies &amp; Overlap (1)</button>
+        </div>
+        <div class="editorial-grid">
+          <div class="stack">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="kicker">Weekly &amp; One-Off Slots</span>
+              <button type="button" class="btn btn-cobalt btn-sm" data-nav="slot">+ Add slot</button>
+            </div>
+            ${state.gymSlots.map(s => `
+              <article class="band">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                  <div><h2 class="serif" style="margin:0;font-size:20px">${esc(s.title)}</h2><div class="mono" style="font-size:12px;color:var(--muted);margin-top:2px">${s.recurrence === 'once' ? `One-off · ${esc(s.date)}` : `Every ${s.weekday}`} · ${s.start}–${s.end}</div></div>
+                  <button type="button" class="stamp ${s.status === 'going' ? 'stamp-cobalt' : s.status === 'done' ? 'stamp-ok' : 'stamp-muted'}" data-action="cycle-gym" data-id="${s.id}">${s.status}</button>
+                </div>
+                <p style="margin:8px 0 0;font-size:13px;color:var(--ink-2)">${esc(s.desc)} <span style="color:var(--muted)">(only you see this)</span></p>
+                ${s.overlap.length ? `<div style="margin-top:8px;padding:7px 10px;background:var(--cobalt-wash);font-size:12px;font-weight:700;color:var(--cobalt)">Overlap: ${esc(s.overlap.join(', '))}</div>` : ''}
+                <div class="btn-row" style="margin-top:10px">
+                  <button type="button" class="btn btn-sm" data-nav="slot">Edit</button>
+                  <button type="button" class="btn btn-sm" data-action="cycle-gym" data-id="${s.id}">Cycle status</button>
+                </div>
+              </article>`).join('')}
+          </div>
+          <aside class="band sticky-col" style="background:var(--stone)">
+            <div class="kicker">Overlap Grid · Mon</div>
+            <svg viewBox="0 0 280 104" width="100%" style="margin-top:10px;display:block" role="img" aria-label="Gym schedule overlap grid">
+              <text x="6" y="16" font-family="monospace" font-size="9.5" fill="#727068">17:30</text>
+              <text x="128" y="16" font-family="monospace" font-size="9.5" fill="#727068">18:30</text>
+              <text x="242" y="16" font-family="monospace" font-size="9.5" fill="#727068">19:30</text>
+              <rect x="64" y="26" width="144" height="24" fill="#141413"/>
+              <text x="72" y="42" fill="#faf9f5" font-family="monospace" font-size="9.5" font-weight="700">YOU 18:00–19:15</text>
+              <rect x="92" y="58" width="148" height="24" fill="#1e4dd8"/>
+              <text x="100" y="74" fill="#ffffff" font-family="monospace" font-size="9.5" font-weight="700">FREJA 18:15–19:30</text>
+            </svg>
+          </aside>
+        </div>`;
+    },
+
+    slot() {
+      const isWeekly = state.slotRecurrence === 'weekly';
+      return `
+        <div class="drawer-wrap">
+          <form class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Session and recurrence" data-action="save-slot">
+            <div class="drawer-head">
+              <div><div class="kicker">Gym Session</div><h1 class="display-h1" style="font-size:25px">Session &amp; Recurrence</h1></div>
+              <button type="button" class="sq-btn" data-nav="gym" aria-label="Close slot form">${ICONS.close}</button>
+            </div>
+            <label class="field"><span class="field-lbl">Title</span><input class="inp" name="title" value="Strength A · Full Body" required></label>
+            <label class="field"><span class="field-lbl">Private Description (only you see this)</span><textarea class="txt" name="desc">Trap bar deadlift 4x6, overhead press 3x8, cable row</textarea></label>
+            <div class="field">
+              <span class="field-lbl">Recurrence</span>
+              <div class="idx-tabs" style="margin-bottom:0" role="tablist" aria-label="Slot recurrence">
+                <button type="button" role="tab" aria-selected="${isWeekly}" class="idx-tab ${isWeekly ? 'active' : ''}" data-action="slot-rec" data-val="weekly">Weekly</button>
+                <button type="button" role="tab" aria-selected="${!isWeekly}" class="idx-tab ${!isWeekly ? 'active' : ''}" data-action="slot-rec" data-val="once">One-off date</button>
+              </div>
+            </div>
+            ${isWeekly ? `
+              <div class="field">
+                <span class="field-lbl">Weekday (${state.slotWeekday})</span>
+                <div class="weekday-grid" role="radiogroup" aria-label="Weekday">
+                  ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<button type="button" class="weekday-btn ${state.slotWeekday === d ? 'active' : ''}" aria-pressed="${state.slotWeekday === d}" data-action="slot-weekday" data-val="${d}">${d}</button>`).join('')}
+                </div>
+              </div>` : `
+              <label class="field">
+                <span class="field-lbl">Session Date</span>
+                <input class="inp tnum" type="date" name="date" value="${esc(state.slotDate)}" data-action="slot-date" required>
+              </label>`}
+            <div class="grid-2">
+              <label class="field"><span class="field-lbl">Start</span><input class="inp tnum" name="start" type="time" value="18:00"></label>
+              <label class="field"><span class="field-lbl">End</span><input class="inp tnum" name="end" type="time" value="19:15"></label>
+            </div>
+            <p style="margin:0;font-size:12px;color:var(--muted)">Same-day slots only; overnight sessions are not supported.</p>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cobalt" style="flex:1">Save slot</button>
+              <button type="button" class="btn" data-nav="gym">Cancel</button>
+            </div>
+          </form>
+        </div>`;
+    },
+
+    buddies() {
+      return `
+        ${renderDayMasthead('04 / Gym', 'Buddies & Overlap', false)}
+        <div class="idx-tabs">
+          <button type="button" class="idx-tab" data-nav="gym">Schedule</button>
+          <button type="button" class="idx-tab active" data-nav="buddies">Buddies &amp; Overlap</button>
+        </div>
+        <div class="editorial-grid">
+          <div class="stack">
+            <div class="band" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div><span class="kicker">Your Friend Code</span><div class="mono" style="font-size:22px;font-weight:700;letter-spacing:0.14em;margin-top:3px">KL92-4FQA</div></div>
+              <button type="button" class="btn btn-sm" data-action="copy-code">Copy</button>
+            </div>
+            <div class="band">
+              <div class="band-head"><h2 class="band-title">Incoming Invites (1)</h2></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <div><strong>Maja Ekström</strong><div class="mono" style="font-size:11.5px;color:var(--muted)">maja.e@example.com</div></div>
+                <div class="btn-row"><button type="button" class="btn btn-cobalt btn-sm" data-action="accept-buddy">Accept</button><button type="button" class="btn btn-sm" data-action="decline-buddy">Decline</button></div>
+              </div>
+            </div>
+            <div style="border:1.5px solid var(--rule-hard);background:var(--sheet)">
+              <div class="ledger-row"><div class="ledger-info"><span class="ledger-name">Freja M.</span><span class="ledger-sub"><span style="color:var(--cobalt);font-weight:700">Today 18:15–19:30 · 60 min overlap</span></span></div><span class="stamp stamp-ok">Going</span></div>
+              <div class="ledger-row"><div class="ledger-info"><span class="ledger-name">Henrik S.</span><span class="ledger-sub"><span>Thu 07:00–07:45 · 45 min overlap</span></span></div><span class="stamp stamp-muted">Planned</span></div>
+            </div>
+          </div>
+          <form class="band sticky-col stack" data-action="invite-buddy">
+            <div class="band-head"><h2 class="band-title">Invite a Buddy</h2></div>
+            <label class="field"><span class="field-lbl">Email or Friend Code</span><input class="inp" placeholder="their@email.com or AB23-CD45" required></label>
+            <button type="submit" class="btn btn-cobalt btn-full">Send invite</button>
+          </form>
+        </div>`;
+    },
+
+    login() {
+      return `
+        <div style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center">
+          <div style="width:100%;max-width:440px;border:1.5px solid var(--rule-hard);background:var(--sheet);padding:26px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1.5px solid var(--rule-hard)">
+              <span class="wordmark">${ICONS.mark}<span class="wordmark-text">Macro Tracker</span></span>
+              <button type="button" class="btn btn-sm" data-action="cycle-theme">Theme</button>
+            </div>
+            <h1 class="display-h1" style="margin-top:20px;font-size:32px">Your food log</h1>
+            <p style="margin:12px 0 0;font-size:14px;color:var(--ink-2)">Sign in to log meals, save recipes and compare your weekly averages.</p>
+            <button type="button" class="btn btn-cobalt btn-full" style="margin-top:22px;min-height:48px" data-nav="callback">Continue with Google</button>
+            <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)">
+              <span>Sign in via Shoo</span>
+              <button type="button" class="link-btn" style="min-height:24px" data-nav="onboarding">Preview setup</button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    callback() {
+      return `
+        <div style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center">
+          <div style="width:100%;max-width:400px;border:1.5px solid var(--rule-hard);background:var(--sheet);padding:26px">
+            <div class="kicker">Macro Tracker</div>
+            <h1 class="display-h1" style="font-size:26px;margin-top:6px">Finishing sign-in…</h1>
+            <div style="height:6px;background:var(--stone);margin:16px 0;overflow:hidden"><div style="width:68%;height:100%;background:var(--cobalt)"></div></div>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2)">Opening today’s food log.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <button type="button" class="btn btn-cobalt" data-nav="home">Open Food Log</button>
+              <button type="button" class="btn" data-nav="login">Back to login</button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    onboarding() {
+      return `
+        <div style="max-width:660px;margin:0 auto" class="stack">
+          <div class="day-masthead">
+            <div><div class="kicker">Account Setup · ${esc(state.userEmail)}</div><h1 class="display-h1">Set Up Tracking</h1></div>
+            <button type="button" class="btn btn-sm" data-nav="empty">Skip</button>
+          </div>
+          <div class="band stack">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="kicker">01 · Weight Baseline</span><div class="btn-row"><button type="button" class="btn btn-sm ${state.weightUnit === 'kg' ? 'btn-ink' : ''}" data-action="set-unit" data-val="kg">kg</button><button type="button" class="btn btn-sm ${state.weightUnit === 'lb' ? 'btn-ink' : ''}" data-action="set-unit" data-val="lb">lb</button></div></div>
+            <div class="grid-2">
+              <label class="field"><span class="field-lbl">Current (${state.weightUnit})</span><input class="inp tnum" type="number" step="0.1" value="64.4"></label>
+              <label class="field"><span class="field-lbl">Goal (${state.weightUnit})</span><input class="inp tnum" type="number" step="0.1" value="63.0"></label>
+            </div>
+          </div>
+          <div class="band stack">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="kicker">02 · Daily Macro Targets</span><button type="button" class="link-btn" style="min-height:24px" data-nav="calculator">Calculate</button></div>
+            <div class="grid-4">
+              <label class="field"><span class="field-lbl">Calories</span><input class="inp tnum" type="number" value="2300"></label>
+              <label class="field"><span class="field-lbl">Protein</span><input class="inp tnum" type="number" value="170"></label>
+              <label class="field"><span class="field-lbl">Carbs</span><input class="inp tnum" type="number" value="250"></label>
+              <label class="field"><span class="field-lbl">Fat</span><input class="inp tnum" type="number" value="68"></label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-cobalt btn-full" style="min-height:48px" data-nav="empty">Start tracking</button>
+        </div>`;
+    },
+
+    profile() {
+      return `
+        <div class="drawer-wrap">
+          <div class="drawer-box stack" role="dialog" aria-modal="true" aria-label="Profile and appearance">
+            <div class="drawer-head">
+              <div><div class="kicker">Settings</div><h1 class="display-h1" style="font-size:25px">Profile &amp; Appearance</h1></div>
+              <button type="button" class="sq-btn" data-nav="home" aria-label="Close profile">${ICONS.close}</button>
+            </div>
+            <div>
+              <div class="kicker" style="margin-bottom:8px">Appearance Theme</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px">
+                ${THEMES.map(th => `
+                  <button type="button" style="padding:10px;border:1.5px solid ${state.theme === th.id ? 'var(--cobalt)' : 'var(--rule)'};background:var(--paper);text-align:left" data-action="set-theme" data-val="${th.id}">
+                    <div style="display:flex;gap:4px;margin-bottom:6px"><span style="width:16px;height:12px;background:${th.sw[0]}"></span><span style="width:16px;height:12px;background:${th.sw[1]};border:1px solid var(--rule-hard)"></span></div>
+                    <div style="font-size:12.5px;font-weight:700">${th.name}</div>
+                    <div style="font-size:10.5px;color:var(--muted)">${th.mode}</div>
+                  </button>`).join('')}
+              </div>
+            </div>
+            <div style="border:1.5px solid var(--rule-hard)">
+              <button type="button" class="ledger-row" style="width:100%" data-nav="library"><span class="ledger-info"><span class="ledger-name">Food Library</span></span>${ICONS.chevR}</button>
+              <button type="button" class="ledger-row" style="width:100%" data-nav="planner"><span class="ledger-info"><span class="ledger-name">Day Planner</span></span>${ICONS.chevR}</button>
+              <button type="button" class="ledger-row" style="width:100%" data-nav="tokens"><span class="ledger-info"><span class="ledger-name">API Access</span></span>${ICONS.chevR}</button>
+              <button type="button" class="ledger-row" style="width:100%" data-nav="docs"><span class="ledger-info"><span class="ledger-name">API Reference</span></span>${ICONS.chevR}</button>
+              <button type="button" class="ledger-row" style="width:100%" data-nav="admin"><span class="ledger-info"><span class="ledger-name">Admin Panel</span><span class="ledger-sub"><span>${state.adminRole}</span></span></span>${ICONS.chevR}</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)" class="mono">
+              <span>${esc(state.userEmail)}</span><span>v3.6.0</span>
+            </div>
+            <button type="button" class="btn btn-danger btn-full" data-nav="login">Sign out</button>
+          </div>
+        </div>`;
+    },
+
+    tokens() {
+      return `
+        ${renderDayMasthead('Settings / API', 'API Access', false)}
+        <div class="editorial-grid">
+          <div class="stack">
+            ${state.newTokenReveal ? `<div class="band" style="background:var(--ok-wash);border-color:var(--ok)"><span class="stamp stamp-ok">New token · shown once</span><div class="mono" style="margin-top:8px;word-break:break-all;font-size:13px;font-weight:700">${esc(state.newTokenReveal)}</div></div>` : ''}
+            <form class="band stack" data-action="create-token">
+              <div class="band-head"><h2 class="band-title">Personal Access Token</h2><button type="button" class="link-btn" data-nav="docs">API Docs</button></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm" data-action="tok-preset" data-val="Read-only dashboard">Read-only</button>
+                <button type="button" class="btn btn-sm" data-action="tok-preset" data-val="Shortcut logger">Shortcut logger</button>
+                <button type="button" class="btn btn-sm" data-action="tok-preset" data-val="Full automation">Full automation</button>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span class="field-lbl">Name</span><input class="inp" id="k-tok-name" name="name" placeholder="iOS Shortcut" required></label>
+                <label class="field"><span class="field-lbl">Expiration</span><select class="sel" name="expires"><option value="90">90 days</option><option value="never">Never</option></select></label>
+              </div>
+              <div class="field">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span class="field-lbl">Permissions (${state.tokenScopes.length}/${ALL_API_SCOPES.length} selected)</span>
+                  <span style="font-size:11px;color:var(--muted)">Least-privilege default</span>
+                </div>
+                <div class="scope-grid">
+                  ${ALL_API_SCOPES.map(s => {
+                    const checked = state.tokenScopes.includes(s);
+                    return `<label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid ${checked ? 'var(--cobalt)' : 'var(--rule)'};background:${checked ? 'var(--cobalt-wash)' : 'var(--paper)'}"><input type="checkbox" ${checked ? 'checked' : ''} data-action="toggle-scope" data-val="${s}"><span class="mono" style="font-size:12px">${s}</span></label>`;
+                  }).join('')}
+                </div>
+              </div>
+              <button type="submit" class="btn btn-cobalt btn-full">Create token</button>
+            </form>
+          </div>
+          <aside class="band sticky-col stack">
+            <div class="band-head"><h2 class="band-title">Active (${state.tokens.length})</h2></div>
+            ${state.tokens.map(t => `
+              <div style="padding:10px;border:1px solid var(--rule);background:var(--paper)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>${esc(t.name)}</strong><button type="button" class="btn btn-danger btn-sm" data-action="revoke-tok" data-id="${t.id}">Revoke</button></div>
+                <div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px">${t.prefix}•••• · ${t.lastUsed} · Exp ${t.expires}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">
+                  ${t.scopes.map(sc => `<span class="stamp stamp-muted mono" style="text-transform:none;letter-spacing:0;font-size:10.5px">${esc(sc)}</span>`).join('')}
+                </div>
+              </div>`).join('')}
+          </aside>
+        </div>`;
+    },
+
+    docs() {
+      const eps = [
+        ['GET','/api/v1/goals','read:goals'],['PATCH', '/api/v1/goals', 'write:goals, read:goals'],
+        ['GET','/api/v1/days/{date}','read:daily'],['POST','/api/v1/days/{date}/entries','write:daily'],
+        ['GET','/api/v1/foods/search','read:foods'],
+        ['GET','/api/v1/templates','read:templates'],['POST','/api/v1/templates/{id}/apply','read:templates, write:daily'],
+        ['GET','/api/v1/recipes','read:recipes'],
+        ['POST', '/api/v1/weight/entries','write:weight'],['GET','/api/v1/stats','read:stats, read:weight, read:goals'],
+        ['GET','/api/v1/sync/healthkit','read:daily'],['POST','/api/v1/sync/healthkit/ack','write:daily']
+      ];
+      return `
+        ${renderDayMasthead('Documentation', 'Macro Tracker API v1', false)}
+        <div class="stack">
+          <section class="band stack">
+            <div class="band-head"><h2 class="band-title">Authentication</h2><button type="button" class="link-btn" data-nav="tokens">Tokens</button></div>
+            <pre class="code-box">GET /api/v1/goals
+Authorization: Bearer $API_TOKEN</pre>
+            <p style="margin:0;font-size:13px;color:var(--ink-2)">Envelopes use <code>{ ok, data }</code> or <code>{ ok, error }</code>. Dates use <code>YYYY-MM-DD</code>. OpenAPI spec at <code>/api/v1/openapi.json</code>.</p>
+          </section>
+          <section class="band stack">
+            <div class="kicker">Permission Scopes (${ALL_API_SCOPES.length})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px">
+              ${ALL_API_SCOPES.map(s => `<span class="stamp stamp-muted mono" style="text-transform:none;letter-spacing:0;font-size:10.5px">${s}</span>`).join('')}
+            </div>
+          </section>
+          <div class="sheet-table-wrap m-cards-wrap">
+            <table class="swiss m-cards">
+              <thead><tr><th>Method</th><th>Path</th><th>Required Permission</th></tr></thead>
+              <tbody>${eps.map(([m, p, s]) => `<tr><td class="cell-method mono" style="font-weight:700;color:${m === 'GET' ? 'var(--ok)' : 'var(--cobalt)'}">${m}</td><td class="cell-full mono wrap-any">${p}</td><td class="cell-badge"><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end">${s.split(', ').map(sc => `<span class="stamp stamp-muted mono" style="text-transform:none;letter-spacing:0;font-size:10.5px">${sc}</span>`).join('')}</div></td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <p style="margin:0;font-size:12px;color:var(--muted)">Includes Templates and Apple Health (<code>/sync/healthkit</code>) operations.</p>
+        </div>`;
+    },
+
+    offline() {
+      return `
+        <div class="offline-strip" role="status">Offline — Changes may not be saved</div>
+        <div class="band" style="margin:14px 0;border-color:var(--danger);background:var(--danger-wash)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <span class="stamp stamp-danger">Network unreachable</span>
+              <h2 class="serif" style="margin:6px 0 3px;font-size:21px">Read-only cached day</h2>
+              <p style="margin:0;font-size:13px;color:var(--ink-2)">Viewing cached entries for Monday, 14 Dec. Reconnect to save new logs or scan barcodes.</p>
+            </div>
+            <button type="button" class="btn btn-ink btn-sm" data-nav="home">Retry</button>
+          </div>
+        </div>
+        ${renderMacroMatrix()}`;
+    },
+
+    empty() {
+      return `
+        ${renderDayMasthead('01 / Food Log', DAY_FULL[DAYS[state.dayIndex]], true)}
+        ${renderMacroMatrix({ empty: true })}
+        <section class="band" style="margin-top:16px;padding:28px 18px;text-align:center">
+          <div class="kicker">First Day · 0 Entries Logged</div>
+          <h2 class="serif" style="font-size:26px;margin:8px 0 6px">Ready when your first meal is</h2>
+          <p style="max-width:380px;margin:0 auto 18px;font-size:14px;color:var(--ink-2)">Scan a package barcode, take a photo estimate, or enter macros directly to fill today’s calorie ruler and beakers.</p>
+          <div class="btn-row" style="justify-content:center">
+            <button type="button" class="btn btn-cobalt" data-nav="add">Log first item</button>
+            <button type="button" class="btn" data-nav="scan">Scan barcode</button>
+            <button type="button" class="btn" data-nav="onboarding">Review setup</button>
+          </div>
+        </section>`;
+    },
+
+    /* ==================== ADMIN SCREENS ==================== */
+    admin() {
+      const isOwner = state.adminRole === 'owner';
+      return renderAdminHeader('admin', `
+        <div class="grid-4" style="margin-bottom:14px">
+          <div class="band"><span class="kicker">Total Users</span><div class="serif tnum" style="font-size:30px;font-weight:700">1,284</div><div class="mono" style="font-size:11px;color:var(--muted)">+42 / 7d</div></div>
+          <div class="band"><span class="kicker">Owners / Admins</span><div class="serif tnum" style="font-size:30px;font-weight:700">2 / 5</div><div class="mono" style="font-size:11px;color:var(--muted)">privileged</div></div>
+          <div class="band" style="background:var(--ok-wash)"><span class="kicker" style="color:var(--ok)">Active 7d</span><div class="serif tnum" style="font-size:30px;font-weight:700">618</div></div>
+          <div class="band"><span class="kicker">Barcodes</span><div class="serif tnum" style="font-size:30px;font-weight:700">4,912</div><div class="mono" style="font-size:11px;color:var(--muted)">38 soft deleted</div></div>
+        </div>
+        <div class="editorial-grid">
+          <div class="stack">
+            <section class="band">
+              <div class="band-head"><h2 class="band-title">User Health Signals</h2><button type="button" class="link-btn" data-nav="users">Directory</button></div>
+              <div class="grid-3">
+                <button type="button" style="padding:10px;border:1px solid var(--rule);text-align:left" data-nav="users"><span class="kicker">No goals</span><div class="serif tnum" style="font-size:24px;font-weight:700">47</div></button>
+                <button type="button" style="padding:10px;border:1px solid var(--rule);text-align:left" data-nav="users"><span class="kicker">Idle 14d</span><div class="serif tnum" style="font-size:24px;font-weight:700">119</div></button>
+                <button type="button" style="padding:10px;border:1px solid var(--cobalt);background:var(--cobalt-wash);text-align:left" data-nav="review"><span class="kicker" style="color:var(--cobalt)">Review queue</span><div class="serif tnum" style="font-size:24px;font-weight:700">14</div></button>
+              </div>
+            </section>
+            <div class="sheet-table-wrap m-cards-wrap">
+              <table class="swiss m-cards">
+                <thead><tr><th>Recent Barcode</th><th>Code</th><th>Source</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td class="cell-main"><button type="button" style="font-weight:700;text-decoration:underline;text-align:left" data-nav="barcode">Arla Kvarg 0.2%</button></td><td class="mono" data-lbl="Code">7310865084210</td><td data-lbl="Source">OFF</td><td class="cell-badge"><span class="stamp stamp-ok">Active</span></td></tr>
+                  <tr><td class="cell-main"><button type="button" style="font-weight:700;text-decoration:underline;text-align:left" data-nav="barcode">Pindakaas Crunch</button></td><td class="mono" data-lbl="Code">8712566041190</td><td data-lbl="Source">Custom</td><td class="cell-badge"><span class="stamp stamp-warn">Review</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div class="kicker">Privilege Boundary</div>
+            <p style="margin:0;font-size:13.5px">Signed in as <strong>${esc(state.userEmail)}</strong> (<span class="stamp stamp-cobalt">${state.adminRole}</span>).</p>
+            <p style="margin:0;font-size:13px;color:var(--ink-2)">Admins moderate barcodes and inspect user accounts. Owners additionally assign roles and inspect the full audit log.</p>
+            ${isOwner ? `<button type="button" class="btn btn-ink btn-sm btn-full" data-nav="audit">Open audit log</button>` : `<span class="stamp stamp-muted">Audit log: Owner only</span>`}
+          </aside>
+        </div>`);
+    },
+
+    users() {
+      const q = state.adminUsersQuery.trim().toLowerCase();
+      const list = [
+        { name: 'Astrid Holm', email: 'astrid.holm@example.com', role: 'owner', meals: 520, last: 'Today' },
+        { name: 'Freja Møller', email: 'freja.m@example.com', role: 'admin', meals: 310, last: 'Today' },
+        { name: 'Henrik Solberg', email: 'henrik.s@example.com', role: 'user', meals: 88, last: 'Yesterday' }
+      ].filter(u => (state.adminUsersFilter === 'all' || u.role === state.adminUsersFilter) && (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+      return renderAdminHeader('users', `
+        <div class="stack">
+          <label class="field">
+            <span class="sr-only">Search accounts by name or email</span>
+            <input class="inp" id="k-users-search" type="search" value="${esc(state.adminUsersQuery)}" placeholder="Search 1,284 accounts by name or email…" data-action="admin-users-search">
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div class="idx-tabs" style="margin-bottom:0">${['all','owner','admin','user'].map(r => `<button type="button" class="idx-tab ${state.adminUsersFilter === r ? 'active' : ''}" data-action="u-filter" data-val="${r}">${r}</button>`).join('')}</div>
+            <span class="mono" style="font-size:12px;color:var(--muted)">${list.length} matching</span>
+          </div>
+          <div class="sheet-table-wrap m-cards-wrap">
+            ${list.length ? `
+              <table class="swiss m-cards">
+                <thead><tr><th>User</th><th>Role</th><th>Meals</th><th>Last Login</th></tr></thead>
+                <tbody>${list.map(u => `<tr><td class="cell-main"><button type="button" style="font-weight:700;text-decoration:underline;text-align:left" data-nav="user">${esc(u.name)}</button><div class="mono wrap-any" style="font-size:12px;color:var(--ink-2)">${esc(u.email)}</div></td><td class="cell-badge"><span class="stamp ${u.role === 'owner' ? 'stamp-cobalt' : u.role === 'admin' ? 'stamp-ok' : 'stamp-muted'}">${u.role}</span></td><td class="tnum" data-lbl="Meals">${u.meals}</td><td data-lbl="Last login">${u.last}</td></tr>`).join('')}</tbody>
+              </table>` : `<div style="padding:18px;text-align:center;font-size:13px;color:var(--muted)">No accounts match “${esc(state.adminUsersQuery)}”.</div>`}
+          </div>
+        </div>`);
+    },
+
+    user() {
+      const isOwner = state.adminRole === 'owner';
+      const curRole = state.selectedUserRole;
+      const targetRole = state.pendingRoleTarget;
+      const roleChanged = targetRole !== curRole;
+      return renderAdminHeader('users', `
+        <div class="editorial-grid">
+          <div class="band stack">
+            <div class="band-head"><div style="min-width:0"><h2 class="band-title">Freja Møller</h2><div class="mono wrap-any" style="font-size:12px;color:var(--muted)">freja.m@example.com</div></div><span class="stamp ${curRole === 'owner' ? 'stamp-cobalt' : curRole === 'admin' ? 'stamp-ok' : 'stamp-muted'}">${curRole}</span></div>
+            <div class="grid-4">
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Meals</span><div class="serif tnum" style="font-size:22px;font-weight:700">310</div></div>
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Weights</span><div class="serif tnum" style="font-size:22px;font-weight:700">51</div></div>
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Recipes</span><div class="serif tnum" style="font-size:22px;font-weight:700">14</div></div>
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Barcodes</span><div class="serif tnum" style="font-size:22px;font-weight:700">9</div></div>
+            </div>
+            <div class="kicker">Recent Meals (Read-Only)</div>
+            <div style="border:1px solid var(--rule-hard)">
+              <div class="ledger-row"><div class="ledger-info"><span class="ledger-name">Skyr &amp; Granola</span><span class="ledger-sub"><span>2026-12-14 · 32P / 44C / 6F</span></span></div><strong class="serif tnum">358</strong></div>
+              <div class="ledger-row"><div class="ledger-info"><span class="ledger-name">Chicken Quinoa Bowl</span><span class="ledger-sub"><span>2026-12-13 · 48P / 61C / 13F</span></span></div><strong class="serif tnum">553</strong></div>
+            </div>
+          </div>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span class="kicker">Role Controls</span>
+              <span class="stamp stamp-cobalt">Owner only</span>
+            </div>
+            ${isOwner ? `
+              <label class="field"><span class="field-lbl">Account role</span>
+                <select class="sel" id="k-user-role-sel" data-action="select-user-role">
+                  <option value="user" ${targetRole === 'user' ? 'selected' : ''}>user</option>
+                  <option value="admin" ${targetRole === 'admin' ? 'selected' : ''}>admin</option>
+                  <option value="owner" ${targetRole === 'owner' ? 'selected' : ''}>owner</option>
+                </select>
+              </label>
+              <p style="margin:0;font-size:12.5px;color:var(--ink-2)">${ROLE_PRIVILEGES[targetRole]}</p>
+              ${state.roleConfirmOpen ? `
+                <div class="confirm-box stack" role="alertdialog" aria-label="Confirm role change">
+                  <div class="kicker" style="color:var(--cobalt)">Confirm Privilege Change</div>
+                  <p style="margin:0;font-size:12.5px;color:var(--ink)">Change <strong>Freja Møller</strong> from <strong class="mono">${curRole}</strong> to <strong class="mono">${targetRole}</strong>? This change is logged in the owner-only audit trail.</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-cobalt btn-sm" style="flex:1" data-action="confirm-role-change">Confirm ${targetRole}</button>
+                    <button type="button" class="btn btn-sm" data-action="cancel-role-confirm">Cancel</button>
+                  </div>
+                </div>
+              ` : `
+                <button type="button" class="btn btn-cobalt btn-full" data-action="open-role-confirm" ${roleChanged ? '' : 'disabled style="opacity:0.55;cursor:not-allowed"'}>${roleChanged ? `Review change (${curRole} → ${targetRole})` : 'Select a different role'}</button>
+              `}
+              <p style="margin:0;font-size:11.5px;color:var(--muted)">Owner confirmation is required before role privileges change.</p>
+            ` : `<p style="margin:0;font-size:13px;color:var(--ink-2)">Only Owner accounts may modify roles or confirm privilege changes.</p>`}
+          </aside>
+        </div>`);
+    },
+
+    barcodes() {
+      const q = state.adminBarcodeQuery.trim().toLowerCase();
+      const list = [
+        { name: 'Arla Kvarg Natural 0.2%', brand: 'Arla', code: '7310865084210', src: 'OFF', kcal: 64, st: 'active' },
+        { name: 'Pindakaas 100% Crunch', brand: 'Calvé', code: '8712566041190', src: 'Custom', kcal: 635, st: 'active' },
+        { name: 'Legacy Whey Bar', brand: 'FitCo', code: '5010292114021', src: 'Custom', kcal: 380, st: 'deleted' }
+      ].filter(b => (state.adminBarcodeFilter === 'all' || b.st === state.adminBarcodeFilter) && (!q || b.code.includes(q) || b.name.toLowerCase().includes(q) || b.brand.toLowerCase().includes(q)));
+      return renderAdminHeader('barcodes', `
+        <div class="stack">
+          <label class="field">
+            <span class="sr-only">Search barcodes by code, product, or brand</span>
+            <input class="inp mono" id="k-bc-search" type="search" value="${esc(state.adminBarcodeQuery)}" placeholder="Search by barcode digits, product, or brand…" data-action="admin-bc-search">
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div class="idx-tabs" style="margin-bottom:0">${['active','deleted','all'].map(f => `<button type="button" class="idx-tab ${state.adminBarcodeFilter === f ? 'active' : ''}" data-action="bc-filter" data-val="${f}">${f}</button>`).join('')}</div>
+            <button type="button" class="btn btn-cobalt btn-sm" data-nav="review">Review queue (14)</button>
+          </div>
+          <div class="sheet-table-wrap m-cards-wrap">
+            ${list.length ? `
+              <table class="swiss m-cards">
+                <thead><tr><th>Product</th><th>Barcode</th><th>Source</th><th>kcal/100g</th><th>Status</th></tr></thead>
+                <tbody>${list.map(b => `<tr><td class="cell-main"><button type="button" style="font-weight:700;text-decoration:underline;text-align:left" data-nav="barcode">${esc(b.name)}</button><div style="font-size:12px;color:var(--muted)">${esc(b.brand)}</div></td><td class="mono" data-lbl="Code">${b.code}</td><td data-lbl="Source">${b.src}</td><td class="tnum" data-lbl="kcal/100g">${b.kcal}</td><td class="cell-badge"><span class="stamp ${b.st === 'active' ? 'stamp-ok' : 'stamp-danger'}">${b.st}</span></td></tr>`).join('')}</tbody>
+              </table>` : `<div style="padding:18px;text-align:center;font-size:13px;color:var(--muted)">No barcodes match “${esc(state.adminBarcodeQuery)}”.</div>`}
+          </div>
+        </div>`);
+    },
+
+    barcode() {
+      return renderAdminHeader('barcodes', `
+        <div class="editorial-grid">
+          <form class="band stack" data-action="save-bc">
+            <div class="band-head"><div><h2 class="band-title">Pindakaas 100% Crunch</h2><div class="mono" style="font-size:12px;color:var(--muted)">8712566041190 · custom · 68% confidence</div></div><span class="stamp stamp-ok">Active</span></div>
+            <div class="grid-2 bc-meta-grid">
+              <label class="field"><span class="field-lbl">Barcode</span><input class="inp mono" value="8712566041190"></label>
+              <label class="field"><span class="field-lbl">Brand</span><input class="inp" value="Calvé"></label>
+              <label class="field"><span class="field-lbl">Name</span><input class="inp" value="Pindakaas 100% Crunch"></label>
+              <label class="field"><span class="field-lbl">Serving (g)</span><input class="inp tnum" type="number" value="15"></label>
+            </div>
+            <div class="kicker" style="margin-top:4px">Nutrition (per 100g)</div>
+            <div class="grid-4">
+              <label class="field"><span class="field-lbl">Protein (g)</span><input class="inp tnum" type="number" value="26"></label>
+              <label class="field"><span class="field-lbl">Carbs (g)</span><input class="inp tnum" type="number" value="11"></label>
+              <label class="field"><span class="field-lbl">Fat (g)</span><input class="inp tnum" type="number" value="53"></label>
+              <label class="field"><span class="field-lbl">Calories</span><input class="inp tnum" type="number" value="635"></label>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cobalt">Save changes</button>
+              <button type="button" class="btn btn-danger" data-action="del-bc">Soft delete</button>
+            </div>
+          </form>
+          <aside class="band sticky-col stack" style="background:var(--stone)">
+            <div class="kicker">Audit Metadata</div>
+            <div class="mono" style="font-size:12px;line-height:1.7">Source: custom<br>Confidence: 68%<br>Updated: Dec 12, 2026<br>Deleted: No</div>
+            <button type="button" class="btn btn-sm btn-full" data-nav="event">Inspect diff event</button>
+          </aside>
+        </div>`);
+    },
+
+    review() {
+      const q = [
+        ['Pindakaas 100% Crunch','8712566041190',['Low confidence','Missing serving size'],'68%','3 / 30d'],
+        ['Greek Yogurt 10%','5201051003204',['Duplicate name','Frequent revisions'],'74%','5 / 30d'],
+        ['Legacy Whey Bar','5010292114021',['Recently deleted'],'—','2 / 30d']
+      ];
+      return renderAdminHeader('review', `
+        <div class="sheet-table-wrap m-cards-wrap">
+          <table class="swiss m-cards">
+            <thead><tr><th>Product</th><th>Review Reasons</th><th>Confidence</th><th>Revisions</th></tr></thead>
+            <tbody>${q.map(([n, c, rs, cf, rv]) => `<tr><td class="cell-main"><button type="button" style="font-weight:700;text-decoration:underline;text-align:left" data-nav="barcode">${n}</button><div class="mono" style="font-size:11.5px;color:var(--muted)">${c}</div></td><td class="cell-full"><div style="display:flex;flex-wrap:wrap;gap:4px">${rs.map(r => `<span class="stamp stamp-warn">${r}</span>`).join('')}</div></td><td class="tnum" data-lbl="Confidence">${cf}</td><td class="mono" data-lbl="Revisions">${rv}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`);
+    },
+
+    benchmark() {
+      const rows = [
+        ['Salmon 170g','354 kcal / 34P','370 kcal (4.5%)','358 kcal (1.1%)','Candidate'],
+        ['Greek Yogurt 200g','128 kcal / 20P','145 kcal (13.3%)','132 kcal (3.1%)','Candidate'],
+        ['Rolled Oats 80g','303 kcal / 10P','295 kcal (2.6%)','318 kcal (5.0%)','Current']
+      ];
+      return renderAdminHeader('benchmark', `
+        <div class="editorial-grid">
+          <div class="stack">
+            <div class="band stack">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div><span class="kicker">Fixture Suite v3 · 18 Foods</span><div style="font-size:12.5px;color:var(--muted)">24h baseline cache active (0 baseline calls needed)</div></div>
+                <button type="button" class="btn btn-cobalt btn-sm" data-action="run-bench">${state.benchmarkRunning ? 'Running…' : 'Run candidate'}</button>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span class="field-lbl">Current Model</span><input class="inp mono" value="vision-prod-2.5" readonly></label>
+                <label class="field"><span class="field-lbl">Candidate Model</span><input class="inp mono" value="vision-next-3.0"></label>
+              </div>
+            </div>
+            <div class="sheet-table-wrap m-cards-wrap">
+              <table class="swiss m-cards">
+                <thead><tr><th>Fixture</th><th>Expected</th><th>Current</th><th>Candidate</th><th>Winner</th></tr></thead>
+                <tbody>${rows.map(([f, e, cu, ca, w]) => `<tr><td class="cell-main"><strong>${f}</strong></td><td class="mono" data-lbl="Expected">${e}</td><td class="mono" data-lbl="Current">${cu}</td><td class="mono" data-lbl="Candidate">${ca}</td><td class="cell-badge"><span class="stamp ${w === 'Candidate' ? 'stamp-ok' : 'stamp-muted'}">${w}</span></td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="band sticky-col stack" style="background:#141413;color:#faf9f5">
+            <div class="kicker" style="color:rgba(255,255,255,0.68)">Calorie Error Comparison</div>
+            <div><div class="mono" style="font-size:12px">Current: 9.4% MAE · 1.9s</div><div style="height:10px;background:rgba(255,255,255,0.16);margin-top:4px"><div style="width:68%;height:100%;background:#8c95a6"></div></div></div>
+            <div><div class="mono" style="font-size:12px;color:#7de0b7">Candidate: 5.1% MAE · 1.4s</div><div style="height:10px;background:rgba(255,255,255,0.16);margin-top:4px"><div style="width:36%;height:100%;background:#1e9f70"></div></div></div>
+          </aside>
+        </div>`);
+    },
+
+    audit() {
+      if (state.adminRole !== 'owner') {
+        return renderAdminHeader('audit', `
+          <div class="band" style="padding:28px;text-align:center">
+            <span class="stamp stamp-danger">Owner only</span>
+            <h2 class="serif" style="font-size:24px;margin:10px 0 6px">Audit feed requires Owner role</h2>
+            <p style="margin:0 auto 14px;max-width:380px;color:var(--ink-2)">Admins inspect users and moderate barcodes; privileged audit trails are restricted to Owners.</p>
+            <button type="button" class="btn btn-cobalt btn-sm" data-action="toggle-role">Switch preview to Owner</button>
+          </div>`);
+      }
+      const evs = [
+        ['barcode.updated','freja.m@example.com','admin','food_product 8712566041190','Dec 14, 08:52'],
+        ['user.role_changed','astrid.holm@example.com','owner','user freja.m@example.com','Dec 12, 19:14'],
+        ['barcode.soft_deleted','freja.m@example.com','admin','food_product 5010292114021','Dec 10, 14:20']
+      ];
+      return renderAdminHeader('audit', `
+        <div class="stack">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h2 class="band-title">Owner-Only Audit Log</h2>
+            <span class="stamp stamp-cobalt">Owner only</span>
+          </div>
+          <div class="sheet-table-wrap m-cards-wrap">
+            <table class="swiss m-cards">
+              <thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>Timestamp</th></tr></thead>
+              <tbody>${evs.map(([a, ac, r, t, w]) => `<tr><td class="cell-main"><button type="button" class="mono" style="font-weight:700;text-decoration:underline;text-align:left" data-nav="event">${a}</button></td><td class="cell-full" data-lbl="Actor"><span class="wrap-any">${ac}</span> <span class="stamp stamp-muted">${r}</span></td><td class="cell-full mono wrap-any" style="font-size:11.5px" data-lbl="Target">${t}</td><td class="cell-badge mono" style="font-size:11.5px;color:var(--muted)">${w}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>`);
+    },
+
+    event() {
+      return renderAdminHeader('audit', `
+        <div class="stack">
+          <div><button type="button" class="btn btn-sm" data-nav="audit">${ICONS.chevL} Back to audit</button></div>
+          <div class="band stack">
+            <div class="band-head"><div><span class="kicker">Owner-Only Event</span><h2 class="mono" style="margin:4px 0 0;font-size:20px">barcode.updated</h2></div><span class="stamp stamp-ok">Admin actor</span></div>
+            <div class="grid-4 event-meta-grid">
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Actor</span><div class="wrap-any" style="font-weight:700;font-size:13px;margin-top:2px">freja.m@example.com</div></div>
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Target</span><div class="mono wrap-any" style="font-size:12px;margin-top:2px">food_product 8712566041190</div></div>
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">When</span><div class="mono" style="font-size:12px;margin-top:2px">Dec 14, 08:52 UTC</div></div>
+              <div style="padding:9px;border:1px solid var(--rule)"><span class="kicker">Role</span><div class="mono" style="font-size:12px;margin-top:2px">admin</div></div>
+            </div>
+          </div>
+          <div class="sheet-table-wrap m-cards-wrap">
+            <table class="swiss m-cards">
+              <thead><tr><th>Changed Field</th><th>Before</th><th>After</th></tr></thead>
+              <tbody>
+                <tr><td class="cell-main mono" style="font-weight:700">servingWeightG</td><td class="mono" style="color:var(--danger)" data-lbl="Before">null</td><td class="mono" style="color:var(--ok);font-weight:700" data-lbl="After">15</td></tr>
+                <tr><td class="cell-main mono" style="font-weight:700">proteinPer100</td><td class="mono" style="color:var(--danger)" data-lbl="Before">24.0</td><td class="mono" style="color:var(--ok);font-weight:700" data-lbl="After">26.0</td></tr>
+                <tr><td class="cell-main mono" style="font-weight:700">caloriesPer100</td><td class="mono" style="color:var(--danger)" data-lbl="Before">618</td><td class="mono" style="color:var(--ok);font-weight:700" data-lbl="After">635</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`);
+    }
+  };
+
+  function render() {
+    document.documentElement.dataset.theme = state.theme === 'klara' ? '' : state.theme;
+    document.documentElement.dataset.mode = THEMES.find(t => t.id === state.theme).mode.toLowerCase();
+    const screen = SCREENS[state.screen] ? state.screen : 'home';
+    document.body.dataset.screen = screen;
+    const standalone = isStandalone(screen) || ['add','search','scan','product','photo','meal','portion','weighin','slot','profile'].includes(screen);
+    const hideBar = standalone || isAdmin(screen);
+    document.getElementById('app').innerHTML = `
+      <div class="shell">
+        ${standalone ? '' : renderDesktopMasthead()}
+        ${standalone || screen === 'offline' ? '' : renderMobileHead()}
+        <main class="page-main ${hideBar ? 'no-bar' : ''}">
+          ${SCREENS[screen]()}
+        </main>
+        ${hideBar ? '' : renderBottomBar()}
+      </div>`;
+  }
+
+  function showScreen(id) {
+    state.screen = SCREENS[id] ? id : 'home';
+    const r = document.getElementById('toast-root');
+    if (r) r.innerHTML = '';
+    render();
+    window.scrollTo(0, 0);
+  }
+  window.showScreen = showScreen;
+
+  document.addEventListener('click', (e) => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) { e.preventDefault(); showScreen(nav.dataset.nav); return; }
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const a = el.dataset.action;
+
+    if (a === 'prev-day') { state.dayIndex = Math.max(0, state.dayIndex - 1); render(); }
+    else if (a === 'next-day') { state.dayIndex = Math.min(DAYS.length - 1, state.dayIndex + 1); render(); }
+    else if (a === 'today-day') { state.dayIndex = 1; render(); }
+    else if (a === 'cycle-status') {
+      const m = state.meals.find(x => x.id === el.dataset.id);
+      if (m) { m.status = m.status === 'planned' ? 'eaten' : m.status === 'eaten' ? 'skipped' : 'planned'; toast(`${m.label}: ${m.status}`); render(); }
+    } else if (a === 'mark-eaten') {
+      const m = state.meals.find(x => x.id === el.dataset.id);
+      if (m) { m.status = 'eaten'; toast(`Marked eaten: ${m.label}`); render(); }
+    } else if (a === 'open-meal') { state.selectedMealId = el.dataset.id; showScreen('meal'); }
+    else if (a === 'set-status') {
+      const m = state.meals.find(x => x.id === el.dataset.id);
+      if (m) { m.status = el.dataset.val; toast(`Status updated: ${m.status}`); render(); }
+    } else if (a === 'dup-meal') {
+      const m = state.meals.find(x => x.id === el.dataset.id);
+      if (m) { state.meals.push({ ...m, id: 'm' + Date.now(), status: 'eaten' }); toast(`Copied ${m.label}`); showScreen('home'); }
+    } else if (a === 'del-meal') {
+      state.meals = state.meals.filter(x => x.id !== el.dataset.id); toast('Entry removed'); showScreen('home');
+    } else if (a === 'quick-add') {
+      const q = state.quickPicks.find(x => x.id === el.dataset.qid);
+      if (q) { state.meals.push({ id: 'm' + Date.now(), group: 'Snacks', label: q.label, qty: 1, unit: 'serving', p: q.p, c: q.c, f: q.f, kcal: q.kcal, status: 'eaten' }); toast(`Logged ${q.label}`); showScreen('home'); }
+    } else if (a === 'copy-history') {
+      state.meals.push({ id: 'm' + Date.now(), group: 'Lunch', label: el.dataset.label, qty: 1, unit: 'serving', p: +el.dataset.p, c: +el.dataset.c, f: +el.dataset.f, kcal: +el.dataset.kcal, status: 'eaten' });
+      toast(`Copied ${el.dataset.label}`); showScreen('home');
+    } else if (a === 'sim-found') { state.productNotFound = false; showScreen('product'); }
+    else if (a === 'sim-missing') { state.productNotFound = true; showScreen('product'); }
+    else if (a === 'toggle-missing') { state.productNotFound = !state.productNotFound; render(); }
+    else if (a === 'set-grams') { state.productGrams = Number(el.dataset.val); render(); }
+    else if (a === 'log-product') {
+      const g = state.productGrams;
+      state.meals.push({ id: 'm' + Date.now(), group: 'Snacks', label: 'Arla Kvarg Natural 0.2%', qty: g, unit: 'g', p: +(12 * g / 100).toFixed(1), c: +(3.5 * g / 100).toFixed(1), f: +(0.2 * g / 100).toFixed(1), kcal: Math.round(64 * g / 100), status: 'eaten' });
+      toast(`Logged ${g}g Arla Kvarg`); showScreen('home');
+    } else if (a === 'save-custom-product') { state.productNotFound = false; toast('Product added to catalogue'); render(); }
+    else if (a === 'save-tpl-toast') { toast('Saved to templates'); }
+    else if (a === 'photo-stage') { state.photoStage = el.dataset.val; render(); }
+    else if (a === 'log-photo') {
+      state.meals.push({ id: 'm' + Date.now(), group: 'Dinner', label: 'Nordic Salmon & Dill Potatoes', qty: 1, unit: 'serving', p: 46, c: 61, f: 19, kcal: 605, status: 'eaten' });
+      toast('Logged photo estimate (605 kcal)'); showScreen('home');
+    } else if (a === 'tpl-filter') { state.templateFilter = el.dataset.val; render(); }
+    else if (a === 'apply-tpl') {
+      const t = state.templates.find(x => x.id === el.dataset.tid);
+      if (t) { state.meals.push({ id: 'm' + Date.now(), group: 'Lunch', label: t.label, qty: 1, unit: 'serving', p: t.p, c: t.c, f: t.f, kcal: t.kcal, status: t.kind === 'day' ? 'planned' : 'eaten' }); toast(`Applied ${t.label}`); showScreen('home'); }
+    } else if (a === 'edit-recipe') {
+      state.editRecipeId = el.dataset.rid;
+      state.recipeFeedback = '';
+      showScreen('edit');
+    } else if (a === 'remove-ing') {
+      const r = state.recipes.find(x => x.id === state.editRecipeId) || state.recipes[0];
+      const rem = r.ingredients.find(i => i.id === el.dataset.iid);
+      r.ingredients = r.ingredients.filter(i => i.id !== el.dataset.iid);
+      const per = recipeTotals(r).per;
+      state.recipeFeedback = rem ? `Removed ${rem.name} → ${per.kcal} kcal / serving.` : '';
+      toast(rem ? `Removed ${rem.name} (${per.kcal} kcal/serving)` : 'Ingredient removed');
+      render();
+    } else if (a === 'add-ing') {
+      const r = state.recipes.find(x => x.id === state.editRecipeId) || state.recipes[0];
+      r.ingredients.push({ id: 'ri' + Date.now(), name: 'Steamed Asparagus', qty: 180, unit: 'g', p: 4.0, c: 7.0, f: 0.4, kcal: 36, baseQty: 180, baseP: 4.0, baseC: 7.0, baseF: 0.4, baseKcal: 36 });
+      const per = recipeTotals(r).per;
+      state.recipeFeedback = `Added Steamed Asparagus (180g) → ${per.kcal} kcal / serving.`;
+      toast(`Added ingredient (${per.kcal} kcal/serving)`);
+      render();
+    } else if (a === 'pick-recipe') { state.portionRecipeId = el.dataset.rid; showScreen('portion'); }
+    else if (a === 'set-portion') { state.portionScale = Number(el.dataset.val); render(); }
+    else if (a === 'log-recipe') {
+      const r = state.recipes.find(x => x.id === state.portionRecipeId) || state.recipes[0];
+      const per = recipeTotals(r).per; const m = state.portionScale;
+      state.meals.push({ id: 'm' + Date.now(), group: 'Dinner', label: `${r.label} (${m}×)`, qty: m, unit: 'serving', p: +(per.p * m).toFixed(1), c: +(per.c * m).toFixed(1), f: +(per.f * m).toFixed(1), kcal: Math.round(per.kcal * m), status: 'eaten' });
+      toast(`Logged ${m}× ${r.label}`); showScreen('home');
+    } else if (a === 'save-recipe') { toast('Recipe saved'); showScreen('recipes'); }
+    else if (a === 'del-recipe') { toast('Recipe deleted'); showScreen('recipes'); }
+    else if (a === 'toggle-shop') { state.shoppingChecked[el.dataset.id] = !state.shoppingChecked[el.dataset.id]; render(); }
+    else if (a === 'copy-shop') { toast('Shopping list copied'); }
+    else if (a === 'reset-goals') { state.goals = { kcal: 2100, p: 160, c: 230, f: 62 }; toast('Goals reset'); render(); }
+    else if (a === 'calc-set') { state.calc[el.dataset.k] = el.dataset.v; render(); }
+    else if (a === 'apply-calc') { const t = calcTargets(); state.goals = { kcal: t.kcal, p: t.p, c: t.c, f: t.f }; toast(`Applied ${t.kcal} kcal`); showScreen('goals'); }
+    else if (a === 'toggle-unit') { state.weightUnit = state.weightUnit === 'kg' ? 'lb' : 'kg'; render(); }
+    else if (a === 'set-unit') { state.weightUnit = el.dataset.val; render(); }
+    else if (a === 'save-wgoal') { toast('Goal weight saved'); }
+    else if (a === 'cycle-gym') {
+      const s = state.gymSlots.find(x => x.id === el.dataset.id);
+      if (s) { const o = ['planned','going','done','skipped']; s.status = o[(o.indexOf(s.status) + 1) % o.length]; toast(`${s.title}: ${s.status}`); render(); }
+    } else if (a === 'slot-rec') { state.slotRecurrence = el.dataset.val; render(); }
+    else if (a === 'slot-weekday') { state.slotWeekday = el.dataset.val; render(); }
+    else if (a === 'copy-code') { toast('Friend code KL92-4FQA copied'); }
+    else if (a === 'accept-buddy') { toast('Accepted Maja Ekström'); }
+    else if (a === 'decline-buddy') { toast('Declined invite'); }
+    else if (a === 'set-theme') { state.theme = el.dataset.val; render(); }
+    else if (a === 'cycle-theme') { const i = THEMES.findIndex(t => t.id === state.theme); state.theme = THEMES[(i + 1) % THEMES.length].id; render(); }
+    else if (a === 'tok-preset') {
+      const preset = el.dataset.val;
+      if (TOKEN_PRESETS[preset]) state.tokenScopes = [...TOKEN_PRESETS[preset]];
+      render();
+      const inp = document.getElementById('k-tok-name');
+      if (inp) inp.value = preset;
+      toast(`Preset: ${preset} (${state.tokenScopes.length} scopes)`);
+    } else if (a === 'revoke-tok') { state.tokens = state.tokens.filter(t => t.id !== el.dataset.id); toast('Token revoked'); render(); }
+    else if (a === 'toggle-role') { state.adminRole = state.adminRole === 'owner' ? 'admin' : 'owner'; state.roleConfirmOpen = false; toast(`Role preview: ${state.adminRole}`); render(); }
+    else if (a === 'u-filter') { state.adminUsersFilter = el.dataset.val; render(); }
+    else if (a === 'bc-filter') { state.adminBarcodeFilter = el.dataset.val; render(); }
+    else if (a === 'open-role-confirm') {
+      if (state.adminRole === 'owner' && state.pendingRoleTarget !== state.selectedUserRole) {
+        state.roleConfirmOpen = true;
+        render();
+      }
+    } else if (a === 'cancel-role-confirm') { state.roleConfirmOpen = false; render(); }
+    else if (a === 'confirm-role-change') {
+      if (state.adminRole === 'owner') {
+        state.selectedUserRole = state.pendingRoleTarget;
+        state.roleConfirmOpen = false;
+        toast(`Role updated to ${state.selectedUserRole} & audited`);
+        render();
+      }
+    } else if (a === 'del-bc') { toast('Barcode soft deleted'); showScreen('barcodes'); }
+    else if (a === 'run-bench') { state.benchmarkRunning = true; render(); setTimeout(() => { state.benchmarkRunning = false; toast('Candidate run complete: 5.1% MAE'); render(); }, 600); }
+  });
+
+  function syncEditRecipeLive(r, msg) {
+    const { total, per } = recipeTotals(r);
+    state.recipeFeedback = msg;
+    const sum = document.getElementById('k-rec-summary');
+    if (!sum) return;
+    const set = (sel, txt) => { const n = sum.querySelector(sel); if (n) n.textContent = txt; };
+    set('[data-rec-servings]', `Per Portion (÷ ${r.portions} servings)`);
+    set('[data-rec-kcal]', `${per.kcal}`);
+    set('[data-rec-macros]', `P ${per.p}g · C ${per.c}g · F ${per.f}g`);
+    set('[data-rec-batch]', `Batch ${total.kcal} kcal`);
+    set('[data-rec-feedback]', msg);
+  }
+
+  document.addEventListener('input', (e) => {
+    const t = e.target; const a = t.dataset.action;
+    if (a === 'search-input') {
+      state.searchQuery = t.value; const pos = t.selectionStart; render();
+      const el = document.getElementById('k-search'); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    } else if (a === 'admin-users-search') {
+      state.adminUsersQuery = t.value; const pos = t.selectionStart; render();
+      const el = document.getElementById('k-users-search'); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    } else if (a === 'admin-bc-search') {
+      state.adminBarcodeQuery = t.value; const pos = t.selectionStart; render();
+      const el = document.getElementById('k-bc-search'); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    } else if (a === 'edit-rec-name') {
+      const r = state.recipes.find(x => x.id === state.editRecipeId) || state.recipes[0];
+      r.label = t.value;
+    } else if (a === 'edit-rec-portions') {
+      const r = state.recipes.find(x => x.id === state.editRecipeId) || state.recipes[0];
+      const v = Math.max(1, Math.min(999, Math.round(Number(t.value) || 1)));
+      r.portions = v;
+      const { per } = recipeTotals(r);
+      syncEditRecipeLive(r, `Yield ${v} servings → ${per.kcal} kcal · ${per.p}g P per serving.`);
+    } else if (a === 'edit-ing-qty') {
+      const r = state.recipes.find(x => x.id === state.editRecipeId) || state.recipes[0];
+      const ing = r.ingredients.find(i => i.id === t.dataset.iid);
+      if (ing) {
+        const q = Math.max(0, Number(t.value) || 0);
+        const ratio = ing.baseQty > 0 ? q / ing.baseQty : 0;
+        ing.qty = q;
+        ing.p = +(ing.baseP * ratio).toFixed(1);
+        ing.c = +(ing.baseC * ratio).toFixed(1);
+        ing.f = +(ing.baseF * ratio).toFixed(1);
+        ing.kcal = Math.round(ing.baseKcal * ratio);
+        const macroEl = document.querySelector(`[data-ing-macros="${ing.id}"]`);
+        if (macroEl) macroEl.innerHTML = `<span>P ${ing.p} · C ${ing.c} · F ${ing.f}</span><strong class="tnum" style="color:var(--ink)">${ing.kcal} kcal</strong>`;
+        const { per } = recipeTotals(r);
+        syncEditRecipeLive(r, `${ing.name} set to ${q}${ing.unit} → ${per.kcal} kcal / serving.`);
+      }
+    } else if (a === 'slot-date') { state.slotDate = t.value; }
+    else if (a === 'prod-grams') { state.productGrams = Number(t.value); render(); }
+    else if (a === 'portion-rng') { state.portionScale = Number(t.value); render(); }
+    else if (a === 'calc-inp') { const v = Number(t.value); if (v > 0) { state.calc[t.dataset.k] = v; render(); } }
+  });
+
+  document.addEventListener('change', (e) => {
+    const t = e.target; const a = t.dataset.action;
+    if (a === 'move-group') { const m = state.meals.find(x => x.id === t.dataset.id); if (m) { m.group = t.value; toast(`Moved to ${t.value}`); render(); } }
+    else if (a === 'change-rec') { state.portionRecipeId = t.value; render(); }
+    else if (a === 'toggle-scope') {
+      const sc = t.dataset.val;
+      if (t.checked && !state.tokenScopes.includes(sc)) state.tokenScopes.push(sc);
+      if (!t.checked) state.tokenScopes = state.tokenScopes.filter(x => x !== sc);
+      render();
+    } else if (a === 'select-user-role') {
+      state.pendingRoleTarget = t.value;
+      state.roleConfirmOpen = false;
+      render();
+    } else if (a === 'slot-date') { state.slotDate = t.value; }
+  });
+
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest('form[data-action]');
+    if (!f) return;
+    e.preventDefault();
+    const a = f.dataset.action; const fd = new FormData(f);
+    if (a === 'save-entry') {
+      state.meals.push({ id: 'm' + Date.now(), group: fd.get('group') || 'Lunch', label: fd.get('label') || 'Item', qty: Number(fd.get('qty')) || 1, unit: fd.get('unit') || 'serving', p: Number(fd.get('p')) || 0, c: Number(fd.get('c')) || 0, f: Number(fd.get('f')) || 0, kcal: Number(fd.get('kcal')) || 0, status: fd.get('status') || 'eaten' });
+      toast('Entry saved'); showScreen('home');
+    } else if (a === 'manual-barcode') { state.productNotFound = false; showScreen('product'); }
+    else if (a === 'create-tpl') {
+      state.templates.unshift({ id: 't' + Date.now(), kind: 'food', label: fd.get('label'), items: 1, p: Number(fd.get('p')) || 0, c: Number(fd.get('c')) || 0, f: Number(fd.get('f')) || 0, kcal: Number(fd.get('kcal')) || 0 });
+      toast('Template saved'); render();
+    } else if (a === 'save-day-tpl') {
+      const tot = sumMeals(); state.templates.push({ id: 't' + Date.now(), kind: 'day', label: fd.get('label'), items: state.meals.length, p: tot.p, c: tot.c, f: tot.f, kcal: tot.kcal });
+      toast('Day template saved'); render();
+    } else if (a === 'save-goals') {
+      state.goals = { kcal: Number(fd.get('kcal')) || 2300, p: Number(fd.get('p')) || 170, c: Number(fd.get('c')) || 250, f: Number(fd.get('f')) || 68 };
+      toast('Daily goals updated'); render();
+    } else if (a === 'record-weight') {
+      state.weights.unshift({ id: 'w' + Date.now(), date: fd.get('date') || '2026-12-14', kg: Number(fd.get('kg')) || 64.3, bf: Number(fd.get('bf')) || 20.3, note: fd.get('note') || '' });
+      toast('Weigh-in saved'); showScreen('weight');
+    } else if (a === 'save-slot') {
+      const isOnce = state.slotRecurrence === 'once';
+      const dateVal = fd.get('date') || state.slotDate;
+      state.gymSlots.unshift({
+        id: 'g' + Date.now(),
+        title: fd.get('title') || 'Gym Session',
+        desc: fd.get('desc') || '',
+        recurrence: state.slotRecurrence,
+        weekday: state.slotWeekday,
+        date: dateVal,
+        start: fd.get('start') || '18:00',
+        end: fd.get('end') || '19:15',
+        status: 'planned',
+        overlap: []
+      });
+      toast(isOnce ? `Saved one-off slot (${dateVal})` : `Saved weekly slot (${state.slotWeekday})`);
+      showScreen('gym');
+    } else if (a === 'invite-buddy') { toast('Buddy invite sent'); f.reset(); }
+    else if (a === 'create-token') {
+      const scopes = state.tokenScopes.length ? [...state.tokenScopes] : ['read:daily'];
+      state.newTokenReveal = 'DEMO ONLY ? no access';
+      state.tokens.unshift({ id: 'tok' + Date.now(), name: fd.get('name') || 'Token', prefix: 'demo_49d1', scopes, lastUsed: 'Never', expires: fd.get('expires') === 'never' ? 'Never' : 'Mar 14, 2027' });
+      toast('Token created'); render();
+    } else if (a === 'save-bc') { toast('Barcode changes saved'); }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h === 'login' || h === 'home') showScreen(h);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ['add','search','scan','product','photo','meal','portion','weighin','slot','profile'].includes(state.screen)) {
+      showScreen(state.screen === 'weighin' ? 'weight' : state.screen === 'slot' ? 'gym' : 'home');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

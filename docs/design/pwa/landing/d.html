@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="klara">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Macro Tracker — Klara</title>
+<style>
+:root {
+  --inset-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  --inset-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
+  --inset-side: var(--safe-side, env(safe-area-inset-left, 0px));
+
+  --paper: #faf9f5;
+  --sheet: #ffffff;
+  --stone: #eeebe2;
+  --ink: #141413;
+  --ink-2: #44433e;
+  --muted: #66645c;
+  --rule: #d6d2c6;
+  --rule-hard: #141413;
+
+  --slab-bg: #141413;
+  --slab-ink: #faf9f5;
+  --slab-muted: #c2bfb6;
+
+  --cobalt: #1e4dd8;
+  --cobalt-ink: #ffffff;
+  --cobalt-wash: #e8eefc;
+
+  --protein: #146349;
+  --protein-wash: #d8efe6;
+  --protein-plan: #ebf7f2;
+  --carbs: #a35e08;
+  --carbs-wash: #f9ebd0;
+  --carbs-plan: #fdf5e7;
+  --fat: #ad3928;
+  --fat-wash: #f8e0db;
+  --fat-plan: #fcefeb;
+
+  --ok: #146349;
+  --ok-wash: #d8efe6;
+
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+:root[data-theme="mint"] {
+  --paper: #f3faf6;
+  --sheet: #ffffff;
+  --stone: #e3f2ea;
+  --cobalt: #156e48;
+  --cobalt-wash: #daf1e5;
+}
+
+:root[data-theme="nord"] {
+  --paper: #191d24;
+  --sheet: #212630;
+  --stone: #2b313e;
+  --ink: #f0f2f5;
+  --ink-2: #c5ccd6;
+  --muted: #98a2b3;
+  --rule: #3a4354;
+  --rule-hard: #d8dee9;
+  --slab-bg: #0f1218;
+  --slab-ink: #f0f2f5;
+  --slab-muted: #a6b0c0;
+  --cobalt: #6aa9d8;
+  --cobalt-ink: #0f141b;
+  --cobalt-wash: rgba(106, 169, 216, 0.16);
+  --protein: #70dcba;
+  --protein-wash: rgba(34, 152, 114, 0.28);
+  --protein-plan: rgba(34, 152, 114, 0.14);
+  --carbs: #ffc276;
+  --carbs-wash: rgba(204, 126, 28, 0.26);
+  --carbs-plan: rgba(204, 126, 28, 0.13);
+  --fat: #ff9586;
+  --fat-wash: rgba(196, 76, 58, 0.26);
+  --fat-plan: rgba(196, 76, 58, 0.13);
+  --ok: #70dcba;
+  --ok-wash: rgba(34, 152, 114, 0.22);
+}
+
+:root[data-theme="ember"] {
+  --paper: #181413;
+  --sheet: #211c1a;
+  --stone: #2d2623;
+  --ink: #f5efe8;
+  --ink-2: #d2c8bc;
+  --muted: #a3998d;
+  --rule: #423934;
+  --rule-hard: #e8ded2;
+  --slab-bg: #0e0b0a;
+  --slab-ink: #f5efe8;
+  --slab-muted: #b5aba0;
+  --cobalt: #e87743;
+  --cobalt-ink: #120e0d;
+  --cobalt-wash: rgba(232, 119, 67, 0.18);
+  --protein: #72ddb9;
+  --protein-wash: rgba(38, 158, 118, 0.26);
+  --protein-plan: rgba(38, 158, 118, 0.13);
+  --carbs: #ffbe6b;
+  --carbs-wash: rgba(214, 134, 34, 0.25);
+  --carbs-plan: rgba(214, 134, 34, 0.12);
+  --fat: #ff9885;
+  --fat-wash: rgba(202, 82, 62, 0.25);
+  --fat-plan: rgba(202, 82, 62, 0.12);
+  --ok: #72ddb9;
+  --ok-wash: rgba(38, 158, 118, 0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.serif { font-family: var(--font-serif); }
+.mono { font-family: var(--font-mono); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.skip-link {
+  position: fixed;
+  left: calc(16px + var(--inset-side));
+  top: -80px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--rule-hard);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.skip-link:focus { top: calc(10px + var(--inset-top)); }
+
+.frame {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: calc(14px + var(--inset-side));
+  padding-right: calc(14px + var(--inset-side));
+}
+
+/* Swiss Editorial Masthead */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--rule-hard);
+  padding-top: var(--inset-top);
+}
+
+.masthead-inner {
+  min-height: 58px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.wordmark-text {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.edition-stamp {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-left: 10px;
+  border-left: 1px solid var(--rule-hard);
+}
+
+.m-nav {
+  display: none;
+  align-items: stretch;
+}
+
+.m-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+  border-bottom: 3px solid transparent;
+}
+.m-nav-link:hover { color: var(--ink); border-bottom-color: var(--cobalt); }
+.m-nav-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+
+.m-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  flex-shrink: 0;
+}
+
+/* Sharp Architectural Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.btn:hover { background: var(--stone); }
+
+.btn-cobalt {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+.btn-cobalt:hover { filter: brightness(1.08); background: var(--cobalt); }
+
+.btn-ink {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.btn-ink:hover { opacity: 0.9; background: var(--ink); }
+
+.btn-slab-ghost {
+  background: transparent;
+  border: 1.5px solid rgba(250, 249, 245, 0.55);
+  color: var(--slab-ink);
+}
+.btn-slab-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
+.btn-compact {
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+main {
+  padding-top: 18px;
+  padding-bottom: calc(36px + var(--inset-bottom));
+}
+
+.section-block { margin-top: 38px; }
+
+.kicker {
+  font-size: 10.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+/* HERO BROADSHEET COVER */
+.cover-sheet {
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+}
+
+.cover-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1.5px solid var(--rule-hard);
+}
+
+.cover-headline-cell {
+  padding: 14px 14px 12px;
+}
+
+.cover-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cover-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 6.8vw, 56px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cover-cta-cell {
+  padding: 12px 14px;
+  border-top: 1px solid var(--rule-hard);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cover-lead {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.46;
+  color: var(--ink-2);
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cover-facts {
+  display: none;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* MONUMENTAL TACTILE COLOR-BLOCKED MACRO MATRIX */
+.macro-matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kcal-slab {
+  background: var(--slab-bg);
+  color: var(--slab-ink);
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kcal-slab-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kcal-hero-num {
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 9vw, 60px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  margin-top: 4px;
+}
+
+.ruler-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ruler-bar {
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.ruler-planned {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.45) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  transition: width 220ms ease;
+}
+
+.ruler-eaten {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--cobalt);
+  transition: width 220ms ease;
+}
+
+.ruler-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--slab-muted);
+}
+
+.kcal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: var(--slab-muted);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.kcal-foot strong { color: var(--slab-ink); }
+
+/* Three Towering Color-Blocked Nutrient Beakers */
+.beaker-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1.5px solid var(--rule-hard);
+}
+
+.beaker {
+  position: relative;
+  padding: 14px 10px 12px 14px;
+  border-right: 1px solid var(--rule-hard);
+  min-height: 158px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.beaker:last-child { border-right: 0; }
+
+.beaker-plan-fill,
+.beaker-eaten-fill,
+.beaker-edge-bar {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+  transition: height 240ms ease;
+}
+
+.beaker-plan-fill {
+  left: 0; right: 0;
+  z-index: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(20, 20, 19, 0.05) 5px,
+    rgba(20, 20, 19, 0.05) 6.5px
+  );
+}
+
+.beaker-eaten-fill {
+  left: 0; right: 0;
+  z-index: 1;
+}
+
+.beaker-edge-bar {
+  left: 0;
+  width: 5px;
+  z-index: 2;
+}
+
+.beaker-scale-ticks {
+  position: absolute;
+  right: 6px;
+  top: 14px;
+  bottom: 14px;
+  width: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.beaker-scale-ticks span {
+  display: block;
+  height: 1px;
+  background: var(--rule-hard);
+  opacity: 0.24;
+}
+
+.beaker-top, .beaker-bottom {
+  position: relative;
+  z-index: 3;
+}
+
+.beaker-name {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.beaker-num {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 8px;
+  letter-spacing: -0.03em;
+}
+.beaker-num small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.beaker-bottom {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Zero-Depth Interactive Strip fused to Matrix */
+.hero-cmd-strip {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1.5px solid var(--rule-hard);
+  background: var(--paper);
+}
+
+.cmd-cell {
+  flex: 1 1 135px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  transition: background 110ms ease, color 110ms ease;
+}
+.cmd-cell:hover { background: var(--cobalt-wash); color: var(--cobalt); }
+.cmd-cell.accent { background: var(--cobalt); color: var(--cobalt-ink); border-right-color: var(--cobalt); }
+.cmd-cell.accent:hover { filter: brightness(1.08); background: var(--cobalt); color: var(--cobalt-ink); }
+.cmd-cell-meta { font-family: var(--font-mono); font-size: 11px; opacity: 0.8; }
+
+/* Numbered Section Mastheads */
+.sec-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--rule-hard);
+  margin-bottom: 18px;
+}
+
+.sec-h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 4.5vw, 34px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.sec-dek {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+
+/* SECTION 01: Ruled Ledger + Macro Composition Sheet */
+.ledger-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ledger-group {
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  margin-bottom: 14px;
+}
+.ledger-group:last-child { margin-bottom: 0; }
+
+.ledger-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 13px;
+  background: var(--stone);
+  border-bottom: 1px solid var(--rule-hard);
+}
+
+.ledger-group-name {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--rule);
+  min-height: 56px;
+}
+.ledger-row:last-child { border-bottom: 0; }
+.ledger-row.planned { background: var(--cobalt-wash); }
+.ledger-row.skipped { opacity: 0.58; }
+
+.check-hit {
+  width: 44px;
+  height: 44px;
+  margin: -8px 0 -8px -8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.check-sq {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.check-sq.eaten { background: var(--ok); border-color: var(--ok); color: #fff; }
+:root[data-theme="nord"] .check-sq.eaten,
+:root[data-theme="ember"] .check-sq.eaten { color: #0f1218; }
+.check-sq.planned { border-style: dashed; border-color: var(--cobalt); color: var(--cobalt); }
+
+.ledger-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ledger-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 680;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ledger-row.skipped .ledger-name { text-decoration: line-through; }
+
+.ledger-sub {
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ledger-right {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.ledger-kcal {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  font-size: 9.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+.stamp-eaten { color: var(--ok); background: var(--ok-wash); }
+.stamp-planned { color: var(--cobalt); background: var(--cobalt-wash); }
+.stamp-skipped { color: var(--ink-2); background: var(--stone); border-color: var(--rule); }
+
+/* Right Companion: Composition Sheet */
+.composition-box {
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prop-bar {
+  height: 20px;
+  display: flex;
+  border: 1.5px solid var(--rule-hard);
+  overflow: hidden;
+  background: var(--stone);
+}
+
+.prop-seg {
+  height: 100%;
+  transition: width 220ms ease;
+}
+
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.comp-table th,
+.comp-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.comp-table th {
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.comp-table td.num, .comp-table th.num { text-align: right; font-family: var(--font-mono); }
+.comp-table tr:last-child td { border-bottom: 0; }
+
+.rule-note {
+  padding: 12px;
+  background: var(--stone);
+  border-left: 4px solid var(--cobalt);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* SECTION 02: Precision Input Specimens */
+.specimen-shell {
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+}
+
+.idx-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1.5px solid var(--rule-hard);
+  background: var(--paper);
+}
+
+.idx-tab {
+  min-height: 48px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--rule-hard);
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.idx-tab:last-child { border-right: 0; }
+.idx-tab:hover { background: var(--stone); color: var(--ink); }
+.idx-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.specimen-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.specimen-visual {
+  padding: 20px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-hard);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.specimen-controls {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.color-strip-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1.5px solid var(--rule-hard);
+}
+
+.cs-cell {
+  padding: 10px;
+  border-right: 1px solid var(--rule-hard);
+  border-bottom: 1px solid var(--rule-hard);
+}
+.cs-cell:nth-child(2n) { border-right: 0; }
+.cs-cell:nth-last-child(-n+2) { border-bottom: 0; }
+
+.cs-lbl {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.cs-val {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.stamp-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stamp-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.stamp-btn:hover { background: var(--stone); }
+.stamp-btn.active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+
+.swiss-range {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--cobalt);
+  cursor: pointer;
+}
+
+/* SECTION 03: Continuity Broadsheet Tri-Column Table */
+.tri-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1.5px solid var(--rule-hard);
+  background: var(--sheet);
+}
+
+.tri-col {
+  padding: 18px 16px;
+  border-bottom: 1.5px solid var(--rule-hard);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.tri-col:last-child { border-bottom: 0; }
+
+.tri-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tri-title {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.unit-seg {
+  display: inline-flex;
+  border: 1.5px solid var(--rule-hard);
+}
+
+.unit-seg button {
+  min-width: 44px;
+  min-height: 40px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 10px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.unit-seg button + button { border-left: 1px solid var(--rule-hard); }
+.unit-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.print-diagram {
+  border: 1px solid var(--rule-hard);
+  background: var(--paper);
+  padding: 10px;
+}
+
+.shop-sheet {
+  border-top: 1px solid var(--rule-hard);
+}
+
+.shop-row {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.shop-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-box {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--rule-hard);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.shop-row[aria-pressed="true"] .shop-box {
+  background: var(--ink);
+  color: var(--paper);
+}
+.shop-row[aria-pressed="true"] .shop-lbl {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.code-strip {
+  border: 1px solid var(--rule-hard);
+  background: var(--slab-bg);
+  color: var(--slab-ink);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+/* SECTION 04: Appearance Bar + Closing Colophon */
+.finish-bar {
+  border: 1.5px solid var(--rule-hard);
+  border-bottom: 0;
+  background: var(--sheet);
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch-sq {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--rule-hard);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch-sq[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.swatch-chip {
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  flex-shrink: 0;
+}
+
+.colophon-slab {
+  background: var(--slab-bg);
+  color: var(--slab-ink);
+  border: 1.5px solid var(--rule-hard);
+  padding: 26px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.colophon-h2 {
+  margin: 6px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 4.8vw, 40px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.colophon-sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--slab-muted);
+  max-width: 48ch;
+}
+
+.footer-rule {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.footer-links a:hover { color: var(--cobalt); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + var(--inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--slab-bg);
+  color: var(--slab-ink);
+  border: 1.5px solid var(--rule-hard);
+  padding: 10px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.toast.show { opacity: 1; }
+
+/* Responsive Breakpoints */
+@media (min-width: 640px) {
+  .edition-stamp { display: inline-block; }
+  .cover-headline-cell { padding: 26px 24px 22px; }
+  .cover-meta-line { padding-bottom: 12px; margin-bottom: 14px; }
+  .cover-cta-cell { padding: 22px 24px; gap: 14px; }
+  .cover-lead { font-size: 14.5px; line-height: 1.55; }
+  .cover-facts { display: flex; }
+  .kcal-slab { padding: 18px 16px 16px; gap: 14px; }
+  .color-strip-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cs-cell { border-bottom: 0; border-right: 1px solid var(--rule-hard); }
+  .cs-cell:nth-child(2n) { border-right: 1px solid var(--rule-hard); }
+  .cs-cell:last-child { border-right: 0; }
+}
+
+@media (min-width: 960px) {
+  .m-nav { display: flex; }
+  .cover-top {
+    grid-template-columns: 1.22fr 0.78fr;
+  }
+  .cover-headline-cell { padding: 30px 30px 26px; }
+  .cover-cta-cell {
+    border-top: 0;
+    border-left: 1.5px solid var(--rule-hard);
+    padding: 28px 26px;
+  }
+  .macro-matrix {
+    grid-template-columns: 1.08fr 1fr;
+  }
+  .kcal-slab { padding: 22px 26px 20px; }
+  .beaker-row {
+    border-top: 0;
+    border-left: 1.5px solid var(--rule-hard);
+  }
+  .beaker { min-height: 204px; padding: 16px 14px 14px 18px; }
+  .ledger-spread {
+    grid-template-columns: 1.32fr 0.68fr;
+    gap: 24px;
+  }
+  .composition-box {
+    position: sticky;
+    top: calc(74px + var(--inset-top));
+  }
+  .specimen-body {
+    grid-template-columns: 1.02fr 0.98fr;
+  }
+  .specimen-visual {
+    border-bottom: 0;
+    border-right: 1.5px solid var(--rule-hard);
+    padding: 24px 26px;
+  }
+  .specimen-controls { padding: 24px 26px; }
+  .tri-table {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tri-col {
+    border-bottom: 0;
+    border-right: 1.5px solid var(--rule-hard);
+    padding: 22px 20px;
+  }
+  .tri-col:last-child { border-right: 0; }
+  .colophon-slab { padding: 34px 32px; }
+}
+
+@media (max-width: 359px) {
+  main { padding-top: 10px; }
+  .wordmark-text { font-size: 16px; }
+  .btn { padding: 0 11px; font-size: 11px; }
+  .btn-compact { padding: 0 9px; font-size: 10.5px; }
+  .cover-title { font-size: 24px; }
+  .cover-lead { font-size: 12.8px; line-height: 1.4; }
+  .kcal-hero-num { font-size: 36px; }
+  .beaker { padding: 10px 7px 10px 10px; min-height: 132px; }
+  .beaker-num { font-size: 21px; }
+  .beaker-bottom { font-size: 10px; }
+  .idx-tab { font-size: 10px; padding: 8px 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body data-screen="landing">
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="masthead">
+  <div class="frame masthead-inner">
+    <a class="wordmark" href="#top" aria-label="Macro Tracker home">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="22" height="22" stroke="currentColor" stroke-width="2"/>
+        <rect x="5" y="12" width="4" height="7" fill="currentColor"/>
+        <rect x="10" y="7" width="4" height="12" fill="var(--cobalt)"/>
+        <rect x="15" y="10" width="4" height="9" fill="currentColor"/>
+      </svg>
+      <span class="wordmark-text">Macro Tracker</span>
+      <span class="edition-stamp">No. 01 · Klara</span>
+    </a>
+
+    <nav class="m-nav" aria-label="Sections">
+      <a class="m-nav-link" href="#sec-ledger"><span class="m-nav-num">01</span><span>Ledger</span></a>
+      <a class="m-nav-link" href="#sec-specimens"><span class="m-nav-num">02</span><span>Logging</span></a>
+      <a class="m-nav-link" href="#sec-continuity"><span class="m-nav-num">03</span><span>Continuity</span></a>
+    </nav>
+
+    <div class="m-actions">
+      <a class="btn btn-compact" href="../d.html#login">Sign in</a>
+      <a class="btn btn-cobalt btn-compact" href="../d.html#login">Start</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="frame">
+  <!-- BROADSHEET COVER + MONUMENTAL COLOR-BLOCKED NUTRIENT MATRIX -->
+  <section id="top" class="cover-sheet" aria-labelledby="cover-heading">
+    <div class="cover-top">
+      <div class="cover-headline-cell">
+        <div class="cover-meta-line">
+          <span class="kicker">Personal Daily Food Log · Mon, 14 Dec</span>
+          <span class="mono" style="font-size:11px;color:var(--cobalt);font-weight:700">GOAL 2,300 KCAL</span>
+        </div>
+        <h1 id="cover-heading" class="cover-title">What’s left for dinner?</h1>
+      </div>
+
+      <div class="cover-cta-cell">
+        <p class="cover-lead">Track calories and macros as you eat. Try marking dinner as eaten to see how tonight’s plan fits your day.</p>
+        <div class="cta-row">
+          <a class="btn btn-cobalt" href="../d.html#login">Sign in with Google</a>
+          <a class="btn" href="../d.html#home">Full demo</a>
+        </div>
+        <div class="cover-facts">
+          <span>Sample day</span>
+          <span>·</span>
+          <span>Editable meals</span>
+          <span>·</span>
+          <span>Live totals</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Color-Blocked Macro Matrix -->
+    <div class="macro-matrix" aria-live="polite" aria-label="Interactive daily macro matrix">
+      <div class="kcal-slab" id="kcal-slab"></div>
+      <div class="beaker-row" id="beaker-row"></div>
+    </div>
+
+    <!-- Zero-Depth Interactive Command Strip -->
+    <div class="hero-cmd-strip" aria-label="Try live logging actions">
+      <button type="button" class="cmd-cell" data-quick="q1">
+        <span>+ Skyr 0% 250g</span><span class="cmd-cell-meta">156 kcal</span>
+      </button>
+      <button type="button" class="cmd-cell" data-quick="q2">
+        <span>+ Rye + 2 Eggs</span><span class="cmd-cell-meta">283 kcal</span>
+      </button>
+      <button type="button" class="cmd-cell" data-quick="q3">
+        <span>+ Whey Scoop</span><span class="cmd-cell-meta">121 kcal</span>
+      </button>
+      <button type="button" class="cmd-cell accent" id="toggle-dinner-btn" data-toggle-dinner="true">
+        <span id="toggle-dinner-label">Mark dinner eaten</span><span class="cmd-cell-meta">606 kcal</span>
+      </button>
+      <button type="button" class="cmd-cell" id="reset-ledger-btn" hidden>
+        <span>Reset ledger</span><span class="cmd-cell-meta">↺</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 01 / DAILY LEDGER -->
+  <section id="sec-ledger" class="section-block" aria-labelledby="ledger-heading">
+    <div class="sec-masthead">
+      <div>
+        <div class="kicker">01 / Daily Ledger</div>
+        <h2 id="ledger-heading" class="sec-h2">Change a meal. See the difference.</h2>
+      </div>
+      <p class="sec-dek">Tap a square to cycle through eaten, planned and skipped. Stripes show the meals you’ve planned. Only eaten food counts toward the total.</p>
+    </div>
+
+    <div class="ledger-spread">
+      <div id="live-ledger"></div>
+      <aside class="composition-box" id="composition-sheet" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- 02 / PRECISION INPUT SPECIMENS -->
+  <section id="sec-specimens" class="section-block" aria-labelledby="specimens-heading">
+    <div class="sec-masthead">
+      <div>
+        <div class="kicker">02 / Logging</div>
+        <h2 id="specimens-heading" class="sec-h2">Three ways to log lunch.</h2>
+      </div>
+      <p class="sec-dek">Scan a package, check a photo estimate or divide a batch into servings. Review the numbers before you log.</p>
+    </div>
+
+    <div class="specimen-shell">
+      <div class="idx-tabs" role="tablist" aria-label="Input method specimen">
+        <button type="button" role="tab" class="idx-tab" data-spec="scan" aria-selected="true"><span>A · Barcode 100g</span></button>
+        <button type="button" role="tab" class="idx-tab" data-spec="photo" aria-selected="false"><span>B · Photo Clarify</span></button>
+        <button type="button" role="tab" class="idx-tab" data-spec="recipe" aria-selected="false"><span>C · Recipe Yield</span></button>
+      </div>
+      <div class="specimen-body" id="specimen-body"></div>
+    </div>
+  </section>
+
+  <!-- 03 / CONTINUITY ACROSS THE WEEK -->
+  <section id="sec-continuity" class="section-block" aria-labelledby="continuity-heading">
+    <div class="sec-masthead">
+      <div>
+        <div class="kicker">03 / This week</div>
+        <h2 id="continuity-heading" class="sec-h2">Plan meals and gym sessions.</h2>
+      </div>
+      <p class="sec-dek">Check your weight trend, shop for the week and see when a friend can train with you.</p>
+    </div>
+
+    <div class="tri-table">
+      <!-- 03.A Weight -->
+      <article class="tri-col">
+        <div>
+          <div class="tri-head">
+            <div>
+              <div class="kicker">03.A · Weight &amp; Body Fat</div>
+              <h3 class="tri-title">Trend vs. latest</h3>
+            </div>
+            <div class="unit-seg" role="group" aria-label="Weight units">
+              <button type="button" data-unit="kg" aria-pressed="true">KG</button>
+              <button type="button" data-unit="lb" aria-pressed="false">LB</button>
+            </div>
+          </div>
+          <div class="print-diagram" style="margin-top:12px" id="klara-weight-svg"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2)" id="klara-weight-meta"></div>
+      </article>
+
+      <!-- 03.B Planner & Shopping -->
+      <article class="tri-col">
+        <div>
+          <div class="kicker">03.B · Day Planner &amp; Shop</div>
+          <h3 class="tri-title">One shopping list</h3>
+          <p style="margin:6px 0 12px;font-size:13.5px;color:var(--ink-2)">Save full-day templates, apply them to upcoming days, and check off combined recipe ingredients at the shop.</p>
+          <div class="shop-sheet" role="group" aria-label="Sample shopping list">
+            <button type="button" class="shop-row" data-shop="0" aria-pressed="true">
+              <span class="shop-row-left"><span class="shop-box" aria-hidden="true">✓</span><span class="shop-lbl">Fresh Salmon Fillet</span></span>
+              <span class="mono" style="font-size:11.5px;color:var(--muted)">640 g</span>
+            </button>
+            <button type="button" class="shop-row" data-shop="1" aria-pressed="false">
+              <span class="shop-row-left"><span class="shop-box" aria-hidden="true"></span><span class="shop-lbl">Baby Potatoes</span></span>
+              <span class="mono" style="font-size:11.5px;color:var(--muted)">900 g</span>
+            </button>
+            <button type="button" class="shop-row" data-shop="2" aria-pressed="false">
+              <span class="shop-row-left"><span class="shop-box" aria-hidden="true"></span><span class="shop-lbl">Icelandic Skyr 0%</span></span>
+              <span class="mono" style="font-size:11.5px;color:var(--muted)">750 g</span>
+            </button>
+          </div>
+        </div>
+        <div class="mono" style="font-size:11px;color:var(--muted)">Range: Mon 14 Dec – Wed 16 Dec · Copy plain text</div>
+      </article>
+
+      <!-- 03.C Gym Overlap & API -->
+      <article class="tri-col">
+        <div>
+          <div class="kicker">03.C · Gym &amp; Personal API</div>
+          <h3 class="tri-title">When can we train?</h3>
+          <div class="print-diagram" style="margin-top:12px">
+            <svg viewBox="0 0 280 104" width="100%" role="img" aria-label="Strength A 18:00 to 19:15 overlaps 60 minutes with Freja M. 18:15 to 19:30">
+              <g font-family="ui-monospace, monospace" font-size="9" fill="currentColor" opacity="0.62">
+                <text x="8" y="14">17:30</text><text x="80" y="14">18:15</text><text x="164" y="14">19:00</text><text x="236" y="14">19:45</text>
+              </g>
+              <g stroke="currentColor" stroke-opacity="0.16" stroke-width="1">
+                <line x1="18" y1="20" x2="18" y2="96"/><line x1="92" y1="20" x2="92" y2="96"/><line x1="176" y1="20" x2="176" y2="96"/><line x1="252" y1="20" x2="252" y2="96"/>
+              </g>
+              <!-- Overlap zone 18:15 - 19:15 -->
+              <rect x="92" y="22" width="110" height="72" fill="var(--cobalt-wash)" stroke="var(--cobalt)" stroke-dasharray="3 3"/>
+              <rect x="64" y="28" width="138" height="24" fill="var(--ink)"/>
+              <text x="72" y="43" fill="var(--paper)" font-size="10" font-weight="700">You · Strength A</text>
+              <rect x="92" y="60" width="144" height="24" fill="var(--cobalt)"/>
+              <text x="100" y="75" fill="var(--cobalt-ink)" font-size="10" font-weight="700">Freja M. · 60m overlap</text>
+            </svg>
+          </div>
+          <div class="code-strip" style="margin-top:10px">
+            GET /api/v1/daily?date=2026-12-14<br>
+            <span style="opacity:0.75">Scope: read:daily, write:daily · Apple Health</span>
+          </div>
+        </div>
+        <div class="mono" style="font-size:11px;color:var(--muted)">Friend code: KL92-4FQA · Workout notes stay private</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 / PAPER & INK FINISHES + COLOPHON -->
+  <section class="section-block" aria-labelledby="closing-heading">
+    <div class="finish-bar">
+      <div>
+        <div class="kicker">04 / Paper &amp; Ink Finishes</div>
+        <div style="font-size:13.5px;color:var(--ink-2);margin-top:2px">Preview four of the 13 built-in themes live on this sheet.</div>
+      </div>
+      <div class="swatch-row" role="group" aria-label="Preview color theme">
+        <button type="button" class="swatch-sq" data-set-theme="klara" aria-pressed="true">
+          <span class="swatch-chip" style="background:#faf9f5;border-color:#1e4dd8"></span>Klara Paper
+        </button>
+        <button type="button" class="swatch-sq" data-set-theme="mint" aria-pressed="false">
+          <span class="swatch-chip" style="background:#daf1e5;border-color:#156e48"></span>Mint
+        </button>
+        <button type="button" class="swatch-sq" data-set-theme="nord" aria-pressed="false">
+          <span class="swatch-chip" style="background:#191d24;border-color:#6aa9d8"></span>Nord
+        </button>
+        <button type="button" class="swatch-sq" data-set-theme="ember" aria-pressed="false">
+          <span class="swatch-chip" style="background:#181413;border-color:#e87743"></span>Ember
+        </button>
+      </div>
+    </div>
+
+    <div class="colophon-slab">
+      <div>
+        <div class="kicker" style="color:var(--slab-muted)">Ready when you are</div>
+        <h2 id="closing-heading" class="colophon-h2">Open today's sheet and log in seconds.</h2>
+        <p class="colophon-sub">Sign in with Google to start your own log, or explore the sample day first.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-cobalt" href="../d.html#login">Continue with Google</a>
+        <a class="btn btn-slab-ghost" href="../d.html#home">Explore full prototype</a>
+      </div>
+    </div>
+
+    <footer class="footer-rule">
+      <span>MACRO TRACKER · KLARA EDITION · SAMPLE DAY DATA SHOWN FOR DEMONSTRATION</span>
+      <div class="footer-links">
+        <a href="../d.html#home">Full Demo</a>
+        <a href="../d.html#login">Sign In</a>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const GOALS = { kcal: 2300, p: 170, c: 250, f: 68 };
+
+  const INITIAL_MEALS = [
+    { id: 'm1', group: 'Breakfast', label: 'Rye Sourdough & Poached Eggs', qty: '2 piece', p: 24, c: 42, f: 14, kcal: 390, status: 'eaten' },
+    { id: 'm2', group: 'Breakfast', label: 'Icelandic Skyr 0% + Lingonberry', qty: '250 g', p: 28, c: 16, f: 1, kcal: 185, status: 'eaten' },
+    { id: 'm3', group: 'Lunch', label: 'Nordic Salmon & Boiled Potatoes', qty: '1 serving', p: 46, c: 62, f: 19, kcal: 603, status: 'eaten' },
+    { id: 'm4', group: 'Lunch', label: 'Crisp Cucumber & Dill Salad', qty: '140 g', p: 2, c: 8, f: 4, kcal: 76, status: 'eaten' },
+    { id: 'm5', group: 'Dinner', label: 'Lean Beef Meatballs & Mash', qty: '1 serving', p: 45, c: 66, f: 18, kcal: 606, status: 'planned' },
+    { id: 'm6', group: 'Snacks', label: 'Whey Isolate & Banana', qty: '1 serving', p: 27, c: 28, f: 1, kcal: 229, status: 'planned' },
+    { id: 'm7', group: 'Snacks', label: 'Cardamom Bun (Half)', qty: '45 g', p: 4, c: 24, f: 8, kcal: 184, status: 'skipped' }
+  ];
+
+  const QUICK = {
+    q1: { group: 'Snacks', label: 'Skyr 0% 250g', qty: '250 g', p: 28, c: 10, f: 0.5, kcal: 156, status: 'eaten' },
+    q2: { group: 'Breakfast', label: 'Rye Toast + 2 Eggs', qty: '1 plate', p: 18, c: 28, f: 11, kcal: 283, status: 'eaten' },
+    q3: { group: 'Snacks', label: 'Whey Isolate Scoop', qty: '30 g', p: 26, c: 2, f: 1, kcal: 121, status: 'eaten' }
+  };
+
+  const state = {
+    meals: INITIAL_MEALS.map(m => ({ ...m })),
+    modified: false,
+    specTab: 'scan',
+    scanGrams: 175,
+    photoClarified: true,
+    recipeScale: 1,
+    weightUnit: 'kg'
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function sumMeals(status) {
+    return state.meals.filter(m => m.status === status).reduce((a, m) => ({
+      p: +(a.p + m.p).toFixed(1),
+      c: +(a.c + m.c).toFixed(1),
+      f: +(a.f + m.f).toFixed(1),
+      kcal: Math.round(a.kcal + m.kcal)
+    }), { p: 0, c: 0, f: 0, kcal: 0 });
+  }
+
+  function renderMatrix() {
+    const e = sumMeals('eaten');
+    const pl = sumMeals('planned');
+    const rem = Math.max(0, GOALS.kcal - e.kcal);
+    const afterPlan = GOALS.kcal - e.kcal - pl.kcal;
+    const ePct = Math.min(100, (e.kcal / GOALS.kcal) * 100);
+    const pPct = Math.min(100, ((e.kcal + pl.kcal) / GOALS.kcal) * 100);
+
+    document.getElementById('kcal-slab').innerHTML = `
+      <div class="kcal-slab-top">
+        <div>
+          <div class="kicker" style="color:var(--slab-muted)">Calories Remaining</div>
+          <div class="kcal-hero-num tnum">${rem.toLocaleString('en-US')}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="kicker" style="color:var(--slab-muted)">Daily Target</div>
+          <div class="mono" style="font-size:17px;font-weight:700;margin-top:4px">${GOALS.kcal.toLocaleString('en-US')} kcal</div>
+          <div class="mono" style="font-size:11px;color:var(--slab-muted);margin-top:2px">${Math.round(ePct)}% eaten</div>
+        </div>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-bar" role="img" aria-label="${e.kcal} calories eaten and ${pl.kcal} planned out of ${GOALS.kcal}">
+          <div class="ruler-planned" style="width:${pPct.toFixed(1)}%"></div>
+          <div class="ruler-eaten" style="width:${ePct.toFixed(1)}%"></div>
+        </div>
+        <div class="ruler-ticks">
+          <span>0</span><span>25%</span><span>50%</span><span>75%</span><span>${GOALS.kcal}</span>
+        </div>
+      </div>
+      <div class="kcal-foot tnum">
+        <span><strong>${e.kcal.toLocaleString('en-US')}</strong> eaten</span>
+        <span><strong>+${pl.kcal.toLocaleString('en-US')}</strong> planned</span>
+        <span><strong>${Math.abs(afterPlan)}</strong> kcal ${afterPlan >= 0 ? 'left after plans' : 'over after plans'}</span>
+      </div>`;
+
+    const beakers = [
+      { k: 'Protein', e: e.p, pl: pl.p, g: GOALS.p, col: 'var(--protein)', wash: 'var(--protein-wash)', plan: 'var(--protein-plan)' },
+      { k: 'Carbs', e: e.c, pl: pl.c, g: GOALS.c, col: 'var(--carbs)', wash: 'var(--carbs-wash)', plan: 'var(--carbs-plan)' },
+      { k: 'Fat', e: e.f, pl: pl.f, g: GOALS.f, col: 'var(--fat)', wash: 'var(--fat-wash)', plan: 'var(--fat-plan)' }
+    ];
+
+    document.getElementById('beaker-row').innerHTML = beakers.map(b => {
+      const eH = Math.min(100, Math.round((b.e / b.g) * 100));
+      const pH = Math.min(100, Math.round(((b.e + b.pl) / b.g) * 100));
+      return `
+        <div class="beaker">
+          <div class="beaker-plan-fill" style="height:${pH}%;background-color:${b.plan}"></div>
+          <div class="beaker-eaten-fill" style="height:${eH}%;background-color:${b.wash}"></div>
+          <div class="beaker-edge-bar" style="height:${eH}%;background:${b.col}"></div>
+          <div class="beaker-scale-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="beaker-top">
+            <div class="beaker-name" style="color:${b.col}">${b.k}</div>
+            <div class="beaker-num tnum">${Math.round(b.e)}<small>g</small></div>
+          </div>
+          <div class="beaker-bottom tnum">
+            <span>/ ${b.g}g (${eH}%)</span>
+            <span>${b.pl > 0 ? `+${Math.round(b.pl)}g planned` : `${Math.max(0, Math.round(b.g - b.e))}g left`}</span>
+          </div>
+        </div>`;
+    }).join('');
+
+    const dinner = state.meals.find(m => m.id === 'm5');
+    const dinnerLbl = document.getElementById('toggle-dinner-label');
+    if (dinner && dinnerLbl) {
+      dinnerLbl.textContent = dinner.status === 'eaten' ? 'Revert dinner to plan' : 'Mark dinner eaten';
+    }
+    document.getElementById('reset-ledger-btn').hidden = !state.modified;
+  }
+
+  function renderLedger() {
+    const groups = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+    document.getElementById('live-ledger').innerHTML = groups.map(grp => {
+      const items = state.meals.filter(m => m.group === grp);
+      const subKcal = items.filter(i => i.status !== 'skipped').reduce((s, i) => s + i.kcal, 0);
+      return `
+        <section class="ledger-group">
+          <div class="ledger-group-head">
+            <h3 class="ledger-group-name" style="margin:0">${grp}</h3>
+            <span class="mono" style="font-size:12px;font-weight:700">${subKcal} kcal</span>
+          </div>
+          ${items.map(m => `
+            <div class="ledger-row ${m.status}">
+              <button type="button" class="check-hit" data-cycle="${m.id}" aria-label="Change ${esc(m.label)} from ${m.status}">
+                <span class="check-sq ${m.status}">${m.status === 'eaten' ? '✓' : m.status === 'planned' ? '·' : '–'}</span>
+              </button>
+              <div class="ledger-info">
+                <span class="ledger-name">${esc(m.label)}</span>
+                <span class="ledger-sub tnum">
+                  <span>${esc(m.qty)}</span>
+                  <span style="color:var(--protein);font-weight:700">P ${m.p}g</span>
+                  <span style="color:var(--carbs);font-weight:700">C ${m.c}g</span>
+                  <span style="color:var(--fat);font-weight:700">F ${m.f}g</span>
+                </span>
+              </div>
+              <div class="ledger-right tnum">
+                <span class="ledger-kcal">${m.kcal}</span>
+                <button type="button" class="stamp stamp-${m.status}" data-cycle="${m.id}" aria-label="${esc(m.label)} is ${m.status}. Mark ${m.status === 'eaten' ? 'planned' : 'eaten'}">${m.status === 'planned' ? 'Mark eaten' : m.status}</button>
+              </div>
+            </div>`).join('')}
+        </section>`;
+    }).join('');
+
+    // Companion Composition Sheet
+    const e = sumMeals('eaten');
+    const pl = sumMeals('planned');
+    const sk = sumMeals('skipped');
+    const pK = Math.round(e.p * 4), cK = Math.round(e.c * 4), fK = Math.round(e.f * 9);
+    const totK = Math.max(1, pK + cK + fK);
+    const pShare = Math.round((pK / totK) * 100);
+    const cShare = Math.round((cK / totK) * 100);
+    const fShare = Math.max(0, 100 - pShare - cShare);
+
+    document.getElementById('composition-sheet').innerHTML = `
+      <div>
+        <div class="kicker">Live Energy Split (Eaten)</div>
+        <div class="serif tnum" style="font-size:24px;font-weight:700;margin-top:4px">${e.kcal.toLocaleString('en-US')} kcal eaten</div>
+      </div>
+      <div>
+        <div class="prop-bar" role="img" aria-label="Energy split: ${pShare}% protein, ${cShare}% carbs, ${fShare}% fat">
+          <div class="prop-seg" style="width:${pShare}%;background:var(--protein)"></div>
+          <div class="prop-seg" style="width:${cShare}%;background:var(--carbs)"></div>
+          <div class="prop-seg" style="width:${fShare}%;background:var(--fat)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-family:var(--font-mono);font-size:11px;font-weight:700">
+          <span style="color:var(--protein)">P ${pShare}%</span>
+          <span style="color:var(--carbs)">C ${cShare}%</span>
+          <span style="color:var(--fat)">F ${fShare}%</span>
+        </div>
+      </div>
+      <table class="comp-table">
+        <thead>
+          <tr><th>Status</th><th class="num">P / C / F</th><th class="num">Kcal</th></tr>
+        </thead>
+        <tbody class="tnum">
+          <tr><td><strong>Eaten</strong></td><td class="num">${Math.round(e.p)} / ${Math.round(e.c)} / ${Math.round(e.f)}</td><td class="num"><strong>${e.kcal}</strong></td></tr>
+          <tr><td style="color:var(--cobalt)"><strong>Planned</strong></td><td class="num">+${Math.round(pl.p)} / +${Math.round(pl.c)} / +${Math.round(pl.f)}</td><td class="num" style="color:var(--cobalt)">+${pl.kcal}</td></tr>
+          <tr><td style="color:var(--muted)">Skipped</td><td class="num">${Math.round(sk.p)} / ${Math.round(sk.c)} / ${Math.round(sk.f)}</td><td class="num" style="color:var(--muted)">${sk.kcal}</td></tr>
+        </tbody>
+      </table>
+      <div class="rule-note">
+        <strong>Invariant:</strong> Planned and skipped entries never inflate eaten totals. Projected intake (${(e.kcal + pl.kcal).toLocaleString('en-US')} kcal) stays visually distinct in every beaker.
+      </div>
+      <div style="border-top:1px solid var(--rule);padding-top:12px;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2)">
+        <span>7-DAY ROLLING AVG</span>
+        <strong style="color:var(--ok)">2,240 KCAL · 97%</strong>
+      </div>`;
+  }
+
+  function updateScanLiveValues() {
+    const g = state.scanGrams;
+    const kcal = Math.round(64 * g / 100);
+    const p = +(12 * g / 100).toFixed(1);
+    const c = +(3.5 * g / 100).toFixed(1);
+    const f = +(0.2 * g / 100).toFixed(1);
+    const needleX = 24 + ((g - 50) / 300) * 232;
+
+    const gOut = document.getElementById('scan-g-readout');
+    if (gOut) gOut.textContent = `${g} g`;
+    const needle = document.getElementById('scale-needle');
+    if (needle) needle.setAttribute('transform', `translate(${needleX.toFixed(1)} 0)`);
+    const vK = document.getElementById('scan-kcal'); if (vK) vK.textContent = kcal;
+    const vP = document.getElementById('scan-p'); if (vP) vP.textContent = `${p}g`;
+    const vC = document.getElementById('scan-c'); if (vC) vC.textContent = `${c}g`;
+    const vF = document.getElementById('scan-f'); if (vF) vF.textContent = `${f}g`;
+    const addBtn = document.getElementById('scan-add-btn');
+    if (addBtn) addBtn.textContent = `+ Add ${g}g to live ledger (${kcal} kcal)`;
+
+    document.querySelectorAll('[data-scan-preset]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.scanPreset) === g);
+    });
+  }
+
+  function renderSpecimen() {
+    document.querySelectorAll('.idx-tab').forEach(b => {
+      b.setAttribute('aria-selected', String(b.dataset.spec === state.specTab));
+    });
+    const body = document.getElementById('specimen-body');
+
+    if (state.specTab === 'scan') {
+      const g = state.scanGrams;
+      const kcal = Math.round(64 * g / 100);
+      const p = +(12 * g / 100).toFixed(1);
+      const c = +(3.5 * g / 100).toFixed(1);
+      const f = +(0.2 * g / 100).toFixed(1);
+      const needleX = 24 + ((g - 50) / 300) * 232;
+
+      body.innerHTML = `
+        <div class="specimen-visual">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="kicker">Optical Barcode &amp; Scale</span>
+            <span class="mono" style="font-size:11px;color:var(--cobalt);font-weight:700">EAN 7310865084210</span>
+          </div>
+          <svg viewBox="0 0 280 148" width="100%" role="img" aria-label="Swiss technical barcode frame and precision gram ruler">
+            <!-- Technical viewfinder -->
+            <rect x="12" y="8" width="256" height="72" fill="var(--sheet)" stroke="var(--rule-hard)" stroke-width="1.4"/>
+            <path d="M24 28V18h14M256 28V18h-14M24 60v10h14M256 60v10h-14" fill="none" stroke="var(--cobalt)" stroke-width="2.4"/>
+            <g fill="currentColor">
+              <rect x="64" y="22" width="3" height="36"/><rect x="70" y="22" width="6" height="36"/><rect x="80" y="22" width="2" height="36"/>
+              <rect x="86" y="22" width="5" height="36"/><rect x="96" y="22" width="3" height="36"/><rect x="103" y="22" width="7" height="36"/>
+              <rect x="115" y="22" width="2" height="36"/><rect x="122" y="22" width="5" height="36"/><rect x="132" y="22" width="3" height="36"/>
+              <rect x="139" y="22" width="6" height="36"/><rect x="150" y="22" width="2" height="36"/><rect x="156" y="22" width="5" height="36"/>
+              <rect x="166" y="22" width="6" height="36"/><rect x="177" y="22" width="3" height="36"/><rect x="184" y="22" width="5" height="36"/>
+              <rect x="194" y="22" width="2" height="36"/><rect x="200" y="22" width="6" height="36"/><rect x="211" y="22" width="4" height="36"/>
+            </g>
+            <line x1="38" y1="40" x2="242" y2="40" stroke="var(--cobalt)" stroke-width="1.6"/>
+            <!-- Precision scale ruler -->
+            <rect x="12" y="92" width="256" height="46" fill="var(--sheet)" stroke="var(--rule-hard)" stroke-width="1.4"/>
+            <g stroke="currentColor" stroke-opacity="0.45">
+              ${Array.from({ length: 31 }, (_, i) => {
+                const x = 24 + (i * 232 / 30);
+                const h = i % 5 === 0 ? 15 : 8;
+                return `<line x1="${x.toFixed(1)}" y1="92" x2="${x.toFixed(1)}" y2="${92 + h}" stroke-width="${i % 5 === 0 ? 1.4 : 0.9}"/>`;
+              }).join('')}
+            </g>
+            <g font-family="ui-monospace, monospace" font-size="9" fill="currentColor" opacity="0.7">
+              <text x="24" y="131">50g</text><text x="101" y="131">150g</text><text x="179" y="131">250g</text><text x="256" y="131" text-anchor="end">350g</text>
+            </g>
+            <g id="scale-needle" transform="translate(${needleX.toFixed(1)} 0)">
+              <line x1="0" y1="92" x2="0" y2="122" stroke="var(--cobalt)" stroke-width="2.5"/>
+              <polygon points="-5,92 5,92 0,100" fill="var(--cobalt)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="specimen-controls">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+              <div>
+                <div class="kicker">Matched Per-100g Product</div>
+                <h3 class="serif" style="margin:3px 0 0;font-size:22px">Arla Kvarg Natural 0.2%</h3>
+              </div>
+              <strong id="scan-g-readout" class="mono" style="font-size:18px;color:var(--cobalt)">${g} g</strong>
+            </div>
+            <label for="klara-scan-slider" style="display:block;margin-top:10px;font-size:12px;color:var(--muted)">Slide portion weight (50g – 350g)</label>
+            <input id="klara-scan-slider" class="swiss-range" type="range" min="50" max="350" step="5" value="${g}">
+            <div class="stamp-btn-row">
+              ${[100, 175, 250, 300].map(v => `<button type="button" class="stamp-btn ${g === v ? 'active' : ''}" data-scan-preset="${v}">${v}G</button>`).join('')}
+            </div>
+          </div>
+          <div class="color-strip-4 tnum">
+            <div class="cs-cell" style="background:var(--slab-bg);color:var(--slab-ink)"><span class="cs-lbl" style="color:var(--slab-muted)">Kcal</span><span class="cs-val" id="scan-kcal">${kcal}</span></div>
+            <div class="cs-cell" style="background:var(--protein-wash)"><span class="cs-lbl" style="color:var(--protein)">Protein</span><span class="cs-val" id="scan-p">${p}g</span></div>
+            <div class="cs-cell" style="background:var(--carbs-wash)"><span class="cs-lbl" style="color:var(--carbs)">Carbs</span><span class="cs-val" id="scan-c">${c}g</span></div>
+            <div class="cs-cell" style="background:var(--fat-wash)"><span class="cs-lbl" style="color:var(--fat)">Fat</span><span class="cs-val" id="scan-f">${f}g</span></div>
+          </div>
+          <button type="button" id="scan-add-btn" class="btn btn-cobalt" style="width:100%" data-log-spec="scan">+ Add ${g}g to live ledger (${kcal} kcal)</button>
+        </div>`;
+    } else if (state.specTab === 'photo') {
+      const clar = state.photoClarified;
+      const vals = clar ? { kcal: 603, p: 46, c: 62, f: 19 } : { kcal: 548, p: 44, c: 58, f: 15 };
+      body.innerHTML = `
+        <div class="specimen-visual">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="kicker">Overhead Plate Schematic</span>
+            <span class="mono" style="font-size:11px;color:var(--cobalt);font-weight:700">${clar ? 'CLARIFIED' : 'PASS 01'}</span>
+          </div>
+          <svg viewBox="0 0 280 148" width="100%" role="img" aria-label="Architectural overhead diagram of Nordic salmon, boiled potatoes, and dill yogurt sauce">
+            <rect x="8" y="8" width="264" height="132" fill="var(--sheet)" stroke="var(--rule-hard)" stroke-width="1.3"/>
+            <circle cx="136" cy="74" r="46" fill="var(--paper)" stroke="var(--rule-hard)" stroke-width="1.5"/>
+            <!-- Salmon block -->
+            <rect x="116" y="48" width="46" height="24" fill="var(--fat-wash)" stroke="var(--fat)" stroke-width="1.6"/>
+            <!-- Potatoes -->
+            <circle cx="114" cy="90" r="10" fill="var(--carbs-wash)" stroke="var(--carbs)" stroke-width="1.4"/>
+            <circle cx="133" cy="96" r="9" fill="var(--carbs-wash)" stroke="var(--carbs)" stroke-width="1.4"/>
+            <circle cx="151" cy="89" r="9" fill="var(--carbs-wash)" stroke="var(--carbs)" stroke-width="1.4"/>
+            <!-- Dill sauce -->
+            <circle cx="163" cy="68" r="7" fill="var(--protein-wash)" stroke="var(--protein)" stroke-width="1.4"/>
+            <!-- Leader lines -->
+            <g stroke="var(--cobalt)" stroke-width="1.3" fill="none">
+              <path d="M138 48L178 24H260"/><path d="M114 96L74 122H18"/><path d="M168 68L202 88H260"/>
+            </g>
+            <g font-family="ui-monospace, monospace" font-size="9.5" fill="currentColor" font-weight="700">
+              <text x="260" y="20" text-anchor="end">01 SALMON 160G</text>
+              <text x="18" y="117">02 POTATOES 225G</text>
+              <text x="260" y="83" text-anchor="end" fill="var(--cobalt)">${clar ? '03 DILL SAUCE + OIL' : '03 DILL SAUCE'}</text>
+            </g>
+          </svg>
+        </div>
+        <div class="specimen-controls">
+          <div>
+            <div class="kicker">Two-Step Photo Estimate</div>
+            <h3 class="serif" style="margin:3px 0 0;font-size:22px">Nordic Salmon &amp; Dill Potatoes</h3>
+            <p style="margin:8px 0 12px;font-size:13.5px;color:var(--ink-2)">
+              ${clar ? 'Clarification note applied: "Pan-seared with 1 tsp rapeseed oil, 50g skimmed yogurt dill sauce."' : 'Initial photo pass before confirming cooking fat and sauce weight.'}
+            </p>
+            <div class="stamp-btn-row">
+              <button type="button" class="stamp-btn ${!clar ? 'active' : ''}" data-photo-mode="raw">Initial pass</button>
+              <button type="button" class="stamp-btn ${clar ? 'active' : ''}" data-photo-mode="clarified">With clarification</button>
+            </div>
+          </div>
+          <div class="color-strip-4 tnum">
+            <div class="cs-cell" style="background:var(--slab-bg);color:var(--slab-ink)"><span class="cs-lbl" style="color:var(--slab-muted)">Kcal</span><span class="cs-val">${vals.kcal}</span></div>
+            <div class="cs-cell" style="background:var(--protein-wash)"><span class="cs-lbl" style="color:var(--protein)">Protein</span><span class="cs-val">${vals.p}g</span></div>
+            <div class="cs-cell" style="background:var(--carbs-wash)"><span class="cs-lbl" style="color:var(--carbs)">Carbs</span><span class="cs-val">${vals.c}g</span></div>
+            <div class="cs-cell" style="background:var(--fat-wash)"><span class="cs-lbl" style="color:var(--fat)">Fat</span><span class="cs-val">${vals.f}g</span></div>
+          </div>
+          <button type="button" class="btn btn-cobalt" style="width:100%" data-log-spec="photo">+ Log photo estimate (${vals.kcal} kcal)</button>
+        </div>`;
+    } else {
+      const s = state.recipeScale;
+      const kcal = Math.round(498 * s);
+      const p = +(40 * s).toFixed(1);
+      const c = +(43.5 * s).toFixed(1);
+      const f = +(18.3 * s).toFixed(1);
+      body.innerHTML = `
+        <div class="specimen-visual">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="kicker">Batch Recipe · Yields 4</span>
+            <span class="mono" style="font-size:11px;color:var(--cobalt);font-weight:700">${s}× PORTION</span>
+          </div>
+          <table class="comp-table" style="background:var(--sheet);border:1.5px solid var(--rule-hard)">
+            <thead>
+              <tr><th style="padding-left:10px">Ingredient</th><th class="num">Batch</th><th class="num" style="padding-right:10px">${s}× Share</th></tr>
+            </thead>
+            <tbody class="tnum">
+              <tr><td style="padding-left:10px">Fresh Salmon Fillet</td><td class="num">640 g</td><td class="num" style="padding-right:10px;font-weight:700">${Math.round(160 * s)} g</td></tr>
+              <tr><td style="padding-left:10px">Baby Potatoes</td><td class="num">900 g</td><td class="num" style="padding-right:10px;font-weight:700">${Math.round(225 * s)} g</td></tr>
+              <tr><td style="padding-left:10px">Yogurt Dill Sauce</td><td class="num">200 g</td><td class="num" style="padding-right:10px;font-weight:700">${Math.round(50 * s)} g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="specimen-controls">
+          <div>
+            <div class="kicker">Scale Saved Batch</div>
+            <h3 class="serif" style="margin:3px 0 0;font-size:22px">Nordic Salmon &amp; Dill Potatoes</h3>
+            <p style="margin:8px 0 12px;font-size:13.5px;color:var(--ink-2)">Build once with raw batch weights, set the portion yield, and log exact fractions on any day.</p>
+            <div class="stamp-btn-row">
+              ${[0.5, 1, 1.25, 1.5].map(v => `<button type="button" class="stamp-btn ${s === v ? 'active' : ''}" data-recipe-scale="${v}">${v}×</button>`).join('')}
+            </div>
+          </div>
+          <div class="color-strip-4 tnum">
+            <div class="cs-cell" style="background:var(--slab-bg);color:var(--slab-ink)"><span class="cs-lbl" style="color:var(--slab-muted)">Kcal</span><span class="cs-val">${kcal}</span></div>
+            <div class="cs-cell" style="background:var(--protein-wash)"><span class="cs-lbl" style="color:var(--protein)">Protein</span><span class="cs-val">${p}g</span></div>
+            <div class="cs-cell" style="background:var(--carbs-wash)"><span class="cs-lbl" style="color:var(--carbs)">Carbs</span><span class="cs-val">${c}g</span></div>
+            <div class="cs-cell" style="background:var(--fat-wash)"><span class="cs-lbl" style="color:var(--fat)">Fat</span><span class="cs-val">${f}g</span></div>
+          </div>
+          <button type="button" class="btn btn-cobalt" style="width:100%" data-log-spec="recipe">+ Log ${s}× recipe portion (${kcal} kcal)</button>
+        </div>`;
+    }
+  }
+
+  function renderWeight() {
+    const kg = state.weightUnit === 'kg';
+    const conv = v => kg ? v.toFixed(1) : (v * 2.20462).toFixed(1);
+    const unit = kg ? 'kg' : 'lb';
+    const latest = conv(64.4);
+    const goal = conv(63.0);
+    document.querySelectorAll('.unit-seg button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.unit === state.weightUnit));
+    });
+    document.getElementById('klara-weight-svg').innerHTML = `
+      <svg viewBox="0 0 280 118" width="100%" role="img" aria-label="Weight moving from ${conv(65.1)} to ${latest} ${unit} toward ${goal} ${unit} goal">
+        <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+          <line x1="16" y1="24" x2="264" y2="24"/><line x1="16" y1="56" x2="264" y2="56"/><line x1="16" y1="88" x2="264" y2="88"/>
+        </g>
+        <line x1="16" y1="94" x2="264" y2="94" stroke="var(--cobalt)" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="262" y="88" text-anchor="end" fill="var(--cobalt)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">GOAL ${goal} ${unit.toUpperCase()}</text>
+        <polyline points="24,26 102,42 180,58 256,70" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="20" y="22" width="8" height="8" fill="var(--sheet)" stroke="currentColor" stroke-width="2"/>
+        <rect x="98" y="38" width="8" height="8" fill="var(--sheet)" stroke="currentColor" stroke-width="2"/>
+        <rect x="176" y="54" width="8" height="8" fill="var(--sheet)" stroke="currentColor" stroke-width="2"/>
+        <rect x="251" y="65" width="10" height="10" fill="var(--cobalt)"/>
+        <g font-family="ui-monospace, monospace" font-size="9.5" fill="currentColor">
+          <text x="24" y="16">${conv(65.1)}</text>
+          <text x="258" y="57" text-anchor="end" font-weight="700">${latest} ${unit}</text>
+          <text x="24" y="112" opacity="0.65">04 DEC</text>
+          <text x="140" y="112" text-anchor="middle" opacity="0.65">08 DEC</text>
+          <text x="256" y="112" text-anchor="end" opacity="0.65">14 DEC</text>
+        </g>
+      </svg>`;
+    document.getElementById('klara-weight-meta').innerHTML = `
+      <span>LATEST ${latest} ${unit.toUpperCase()} · 20.4% BF</span>
+      <span style="color:var(--ok);font-weight:700">${kg ? '-0.7 KG' : '-1.5 LB'} / 10D</span>`;
+  }
+
+  function addMeal(item) {
+    state.meals.push({ id: 'k' + Date.now().toString(36), ...item });
+    state.modified = true;
+    renderMatrix();
+    renderLedger();
+    showToast(`Logged ${item.label} (+${item.kcal} kcal)`);
+  }
+
+  document.addEventListener('click', e => {
+    const cyc = e.target.closest('[data-cycle]');
+    if (cyc) {
+      const m = state.meals.find(x => x.id === cyc.dataset.cycle);
+      if (m) {
+        const order = ['eaten', 'planned', 'skipped'];
+        const stamp = cyc.classList.contains('stamp');
+        m.status = stamp ? (m.status === 'eaten' ? 'planned' : 'eaten')
+                         : order[(order.indexOf(m.status) + 1) % order.length];
+        state.modified = true;
+        renderMatrix();
+        renderLedger();
+        document.querySelector(`.${stamp ? 'stamp' : 'check-hit'}[data-cycle="${m.id}"]`)?.focus({preventScroll:true});
+        showToast(`${m.label} → ${m.status}`);
+      }
+      return;
+    }
+
+    const qBtn = e.target.closest('[data-quick]');
+    if (qBtn) {
+      const q = QUICK[qBtn.dataset.quick];
+      if (q) addMeal(q);
+      return;
+    }
+
+    if (e.target.closest('[data-toggle-dinner]')) {
+      const d = state.meals.find(m => m.id === 'm5');
+      if (d) {
+        d.status = d.status === 'eaten' ? 'planned' : 'eaten';
+        state.modified = true;
+        renderMatrix();
+        renderLedger();
+        showToast(d.status === 'eaten' ? 'Dinner marked eaten (+606 kcal)' : 'Dinner returned to planned');
+      }
+      return;
+    }
+
+    if (e.target.closest('#reset-ledger-btn')) {
+      state.meals = INITIAL_MEALS.map(m => ({ ...m }));
+      state.modified = false;
+      renderMatrix();
+      renderLedger();
+      showToast('Sample ledger restored');
+      return;
+    }
+
+    const sp = e.target.closest('[data-spec]');
+    if (sp) {
+      state.specTab = sp.dataset.spec;
+      renderSpecimen();
+      return;
+    }
+
+    const scP = e.target.closest('[data-scan-preset]');
+    if (scP) {
+      state.scanGrams = Number(scP.dataset.scanPreset);
+      const sl = document.getElementById('klara-scan-slider');
+      if (sl) sl.value = String(state.scanGrams);
+      updateScanLiveValues();
+      return;
+    }
+
+    const phM = e.target.closest('[data-photo-mode]');
+    if (phM) {
+      state.photoClarified = phM.dataset.photoMode === 'clarified';
+      renderSpecimen();
+      return;
+    }
+
+    const rS = e.target.closest('[data-recipe-scale]');
+    if (rS) {
+      state.recipeScale = Number(rS.dataset.recipeScale);
+      renderSpecimen();
+      return;
+    }
+
+    const logS = e.target.closest('[data-log-spec]');
+    if (logS) {
+      const kind = logS.dataset.logSpec;
+      if (kind === 'scan') {
+        const g = state.scanGrams;
+        addMeal({ group: 'Snacks', label: 'Arla Kvarg Natural 0.2%', qty: `${g} g`, p: +(12 * g / 100).toFixed(1), c: +(3.5 * g / 100).toFixed(1), f: +(0.2 * g / 100).toFixed(1), kcal: Math.round(64 * g / 100), status: 'eaten' });
+      } else if (kind === 'photo') {
+        const clar = state.photoClarified;
+        addMeal({ group: 'Dinner', label: clar ? 'Salmon & Potatoes (Clarified)' : 'Salmon & Potatoes (Photo Est.)', qty: '1 plate', p: clar ? 46 : 44, c: clar ? 62 : 58, f: clar ? 19 : 15, kcal: clar ? 603 : 548, status: 'eaten' });
+      } else {
+        const s = state.recipeScale;
+        addMeal({ group: 'Dinner', label: `Nordic Salmon & Dill (${s}×)`, qty: `${s} portion`, p: +(40 * s).toFixed(1), c: +(43.5 * s).toFixed(1), f: +(18.3 * s).toFixed(1), kcal: Math.round(498 * s), status: 'eaten' });
+      }
+      return;
+    }
+
+    const uBtn = e.target.closest('[data-unit]');
+    if (uBtn) {
+      state.weightUnit = uBtn.dataset.unit;
+      renderWeight();
+      return;
+    }
+
+    const sh = e.target.closest('[data-shop]');
+    if (sh) {
+      const next = sh.getAttribute('aria-pressed') !== 'true';
+      sh.setAttribute('aria-pressed', String(next));
+      sh.querySelector('.shop-box').textContent = next ? '✓' : '';
+      return;
+    }
+
+    const th = e.target.closest('[data-set-theme]');
+    if (th) {
+      const val = th.dataset.setTheme;
+      document.documentElement.setAttribute('data-theme', val);
+      document.querySelectorAll('[data-set-theme]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.setTheme === val));
+      });
+      showToast(`Finish: ${val.toUpperCase()}`);
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'klara-scan-slider') {
+      state.scanGrams = Number(e.target.value);
+      updateScanLiveValues();
+    }
+  });
+
+  renderMatrix();
+  renderLedger();
+  renderSpecimen();
+  renderWeight();
+})();
+</script>
+</body>
+</html>

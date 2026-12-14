@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sandstone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Macro Tracker — Meridian</title>
+<style>
+:root {
+  --inset-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  --inset-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
+  --inset-side: var(--safe-side, env(safe-area-inset-left, 0px));
+
+  --bg: #f4f1ea;
+  --bg-elev: #fbf9f4;
+  --bg-subtle: #eae5da;
+  --ink: #171614;
+  --ink-2: #4c4841;
+  --ink-muted: #666057;
+  --line: rgba(23, 22, 20, 0.10);
+  --line-strong: rgba(23, 22, 20, 0.19);
+
+  --stage-bg: #14171c;
+  --stage-elev: #1d222a;
+  --stage-elev-2: #242b35;
+  --stage-line: rgba(255, 255, 255, 0.11);
+  --stage-ink: #f6f4ef;
+  --stage-muted: #a4adbc;
+
+  --accent: #c94e2b;
+  --accent-bright: #ff7a4d;
+  --accent-soft: rgba(201, 78, 43, 0.12);
+  --protein: #1f8765;
+  --protein-bright: #34c294;
+  --carbs: #c26b1b;
+  --carbs-bright: #f29a44;
+  --fat: #3664be;
+  --fat-bright: #6797f0;
+  --ok: #1d7f54;
+  --ok-soft: rgba(29, 127, 84, 0.13);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+}
+
+:root[data-theme="ember"] {
+  --bg: #161414;
+  --bg-elev: #201d1c;
+  --bg-subtle: #2b2624;
+  --ink: #f4efe8;
+  --ink-2: #cfc6ba;
+  --ink-muted: #a2988b;
+  --line: rgba(255, 245, 232, 0.11);
+  --line-strong: rgba(255, 245, 232, 0.22);
+  --stage-bg: #0d0b0b;
+  --stage-elev: #1a1615;
+  --stage-elev-2: #241e1d;
+  --accent: #e87a45;
+  --accent-bright: #ff9460;
+  --accent-soft: rgba(232, 122, 69, 0.18);
+  --protein: #34c294;
+  --carbs: #f29a44;
+  --fat: #6797f0;
+  --ok: #34c294;
+}
+
+:root[data-theme="ocean"] {
+  --bg: #0f1926;
+  --bg-elev: #162436;
+  --bg-subtle: #1e3148;
+  --ink: #ecf4fc;
+  --ink-2: #bad0e4;
+  --ink-muted: #8ea9c4;
+  --line: rgba(210, 235, 255, 0.12);
+  --line-strong: rgba(210, 235, 255, 0.22);
+  --stage-bg: #08101a;
+  --stage-elev: #122031;
+  --stage-elev-2: #192c43;
+  --accent: #38b2c9;
+  --accent-bright: #5ad0e6;
+  --accent-soft: rgba(56, 178, 201, 0.18);
+  --protein: #46cfa2;
+  --carbs: #f0a452;
+  --fat: #74a6ff;
+  --ok: #46cfa2;
+}
+
+:root[data-theme="forest"] {
+  --bg: #111b14;
+  --bg-elev: #19271d;
+  --bg-subtle: #223527;
+  --ink: #edf4ee;
+  --ink-2: #bfd1c2;
+  --ink-muted: #93ab98;
+  --line: rgba(220, 245, 224, 0.12);
+  --line-strong: rgba(220, 245, 224, 0.22);
+  --stage-bg: #0a110c;
+  --stage-elev: #132017;
+  --stage-elev-2: #1b2d21;
+  --accent: #5db373;
+  --accent-bright: #7bd291;
+  --accent-soft: rgba(93, 179, 115, 0.18);
+  --protein: #5ad09b;
+  --carbs: #e9a34c;
+  --fat: #7ca8f8;
+  --ok: #5ad09b;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+
+.skip-link {
+  position: fixed;
+  left: calc(16px + var(--inset-side));
+  top: -80px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  font-weight: 700;
+  font-size: 13px;
+  transition: top 140ms ease;
+}
+.skip-link:focus { top: calc(12px + var(--inset-top)); }
+
+/* Shell */
+.page-shell {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: calc(16px + var(--inset-side));
+  padding-right: calc(16px + var(--inset-side));
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: calc(10px + var(--inset-top));
+  padding-bottom: 10px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding-right: 4px;
+}
+
+.brand svg { flex-shrink: 0; }
+
+.brand-name {
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  display: none;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-left: 10px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background 140ms ease, color 140ms ease;
+}
+.nav-link:hover { background: var(--bg-subtle); color: var(--ink); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 120ms ease, background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+.btn:active { transform: scale(0.98); }
+
+.header-signin { display: none; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+:root[data-theme="ember"] .btn-primary,
+:root[data-theme="ocean"] .btn-primary,
+:root[data-theme="forest"] .btn-primary {
+  color: #101419;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+
+.btn-ghost {
+  background: var(--bg-elev);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+.btn-ghost:hover { background: var(--bg-subtle); }
+
+.btn-stage-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--stage-ink);
+}
+.btn-stage-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+.btn-compact {
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* Main flow */
+main {
+  padding-top: 16px;
+  padding-bottom: calc(36px + var(--inset-bottom));
+}
+
+.section-gap { margin-top: 36px; }
+
+/* Hero Obsidian Observatory */
+.hero-observatory {
+  position: relative;
+  border-radius: var(--radius-xl);
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  padding: 16px 14px 14px;
+}
+
+.hero-sky-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 72% at var(--sky-x, 52%) 4%, var(--sky-glow, rgba(255, 122, 77, 0.24)), transparent 72%),
+    radial-gradient(45% 55% at 88% 95%, rgba(37, 150, 114, 0.14), transparent 70%);
+  transition: background 320ms ease;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--stage-muted);
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  flex-shrink: 0;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(26px, 6.4vw, 54px);
+  font-weight: 760;
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+  color: var(--stage-ink);
+}
+
+.hero-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: #c5ccd8;
+  max-width: 44ch;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hero-meta-strip {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stage-line);
+  font-size: 12px;
+  color: var(--stage-muted);
+}
+
+.hero-meta-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Interactive Circadian Instrument */
+.instrument-panel {
+  background: var(--stage-elev);
+  border: 1px solid var(--stage-line);
+  border-radius: 26px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Dawn to Dusk Horizon Rail */
+.circadian-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.circadian-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stage-muted);
+}
+
+.circadian-phase {
+  color: var(--accent-bright);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.horizon-svg-wrap {
+  width: 100%;
+  height: 54px;
+}
+
+.time-stops {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.time-stop {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--stage-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.time-stop:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--stage-ink);
+}
+
+.time-stop[aria-pressed="true"] {
+  background: rgba(255, 122, 77, 0.16);
+  border-color: rgba(255, 122, 77, 0.55);
+  color: var(--stage-ink);
+}
+
+.ts-hour {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ts-name {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Center Stage: Dial + Illustrated Meal */
+.instrument-core {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dial-card {
+  background: rgba(10, 12, 16, 0.55);
+  border: 1px solid var(--stage-line);
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dial-svg-holder {
+  width: 100%;
+  max-width: 224px;
+  margin: 0 auto;
+}
+
+.vials-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.vial-box {
+  background: var(--stage-elev-2);
+  border: 1px solid var(--stage-line);
+  border-radius: 13px;
+  padding: 8px 8px 9px;
+  min-width: 0;
+}
+
+.vial-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--stage-muted);
+}
+
+.vial-num {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--stage-ink);
+}
+
+.vial-num small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--stage-muted);
+}
+
+.vial-track {
+  margin-top: 6px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.11);
+  position: relative;
+  overflow: hidden;
+}
+
+.vial-plan, .vial-eaten {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  border-radius: 99px;
+  transition: width 240ms ease;
+}
+.vial-plan { opacity: 0.34; }
+
+/* Illustrated Meal Spotlight */
+.dish-card {
+  background: rgba(10, 12, 16, 0.55);
+  border: 1px solid var(--stage-line);
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dish-art-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.18));
+  padding: 8px;
+  min-height: 148px;
+}
+
+.dish-art-frame svg {
+  width: 100%;
+  max-width: 196px;
+  height: auto;
+  display: block;
+}
+
+.dish-info-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dish-time-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+
+.dish-title {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 720;
+  line-height: 1.25;
+  color: var(--stage-ink);
+}
+
+.dish-macros {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--stage-muted);
+}
+
+.dish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--stage-line);
+}
+
+.status-pill-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--stage-line);
+  background: var(--stage-elev-2);
+  color: var(--stage-ink);
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.status-pill-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.status-pill-btn.is-eaten { background: rgba(52, 194, 148, 0.18); border-color: rgba(52, 194, 148, 0.55); color: #8be6c6; }
+.status-pill-btn.is-planned { background: rgba(255, 122, 77, 0.18); border-color: rgba(255, 122, 77, 0.55); color: #ffab8e; }
+.status-pill-btn.is-skipped { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: var(--stage-muted); }
+
+.quick-add-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stage-line);
+}
+
+.quick-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--stage-muted);
+  margin-right: 4px;
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--stage-ink);
+  font-size: 12px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.chip-btn:hover { background: rgba(255, 122, 77, 0.2); border-color: rgba(255, 122, 77, 0.5); }
+
+.reset-link {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent-bright);
+  border-radius: 10px;
+}
+.reset-link:hover { background: rgba(255, 255, 255, 0.07); }
+
+/* Section Headers */
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sec-kicker {
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+
+.sec-title {
+  margin: 4px 0 0;
+  font-size: clamp(23px, 4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.sec-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 44ch;
+}
+
+/* Split Interactive Timeline + Logging Workbench */
+.workspace-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Meridian Vertical Timeline */
+.timeline-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 18px 16px;
+}
+
+.timeline-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.timeline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tl-cluster {
+  position: relative;
+  padding-left: 22px;
+}
+
+.tl-cluster::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 22px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--line-strong);
+}
+
+.tl-cluster:last-child::before { display: none; }
+
+.tl-dot {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-elev);
+  border: 2.5px solid var(--accent);
+}
+.tl-dot.done { background: var(--ok); border-color: var(--ok); }
+.tl-dot.gym { background: var(--fat); border-color: var(--fat); }
+
+.tl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tl-head-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tl-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.tl-group {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+}
+
+.tl-kcal {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.entry-stack {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.entry-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  min-height: 58px;
+  transition: background 120ms ease;
+}
+.entry-row:last-child { border-bottom: 0; }
+.entry-row.active-focus { background: var(--accent-soft); }
+.entry-row.skipped { opacity: 0.6; }
+
+.ring-btn {
+  width: 44px;
+  height: 44px;
+  margin: -6px 0 -6px -6px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ring-visual {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.ring-visual.eaten { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ring-visual.planned { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+.ring-visual.skipped { border-color: var(--ink-muted); color: var(--ink-muted); }
+
+.entry-body {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 4px 0;
+}
+
+.entry-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-row.skipped .entry-name { text-decoration: line-through; }
+
+.entry-macros {
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.m-p { color: var(--protein); font-weight: 650; }
+.m-c { color: var(--carbs); font-weight: 650; }
+.m-f { color: var(--fat); font-weight: 650; }
+
+.entry-end {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.entry-kcal { font-size: 14px; font-weight: 720; }
+
+.entry-tag {
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ok);
+}
+.entry-tag.planned { color: var(--accent); }
+.entry-tag.skipped { color: var(--ink-muted); }
+
+.gym-inline {
+  background: linear-gradient(135deg, rgba(54, 100, 190, 0.11), rgba(31, 135, 101, 0.09));
+  border: 1px solid rgba(54, 100, 190, 0.25);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.gym-inline.active-focus {
+  border-color: var(--fat);
+  box-shadow: 0 0 0 2px rgba(54, 100, 190, 0.2);
+}
+
+/* Logging Workbench */
+.workbench-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seg-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--bg-subtle);
+}
+
+.seg-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 680;
+  color: var(--ink-2);
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.seg-btn[aria-selected="true"] {
+  background: var(--bg-elev);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.wb-stage {
+  border-radius: 20px;
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wb-svg-wrap {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto 12px;
+}
+
+.wb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.range-input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--accent-bright);
+  cursor: pointer;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-pill {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.preset-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+:root[data-theme="ember"] .preset-pill.active,
+:root[data-theme="ocean"] .preset-pill.active,
+:root[data-theme="forest"] .preset-pill.active {
+  color: #101419;
+}
+
+.macro-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.macro-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.macro-cell-lbl {
+  display: block;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.macro-cell-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 760;
+}
+
+/* Connected Day Ribbon (3 bespoke visual bands) */
+.connected-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.surface-panel {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 730;
+  letter-spacing: -0.02em;
+}
+
+.unit-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+}
+
+.unit-btn {
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.unit-btn[aria-pressed="true"] {
+  background: var(--bg-elev);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+}
+
+.dark-chart-box {
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  border-radius: 18px;
+  padding: 12px;
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shop-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.shop-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shop-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.shop-item[aria-pressed="true"] .shop-check {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.shop-item[aria-pressed="true"] .shop-name {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.api-pill {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Theme strip + Closing Horizon */
+.closing-stage {
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  border-radius: var(--radius-xl);
+  padding: 24px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.theme-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--stage-line);
+}
+
+.swatch-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--stage-line);
+  background: var(--stage-elev);
+  color: var(--stage-ink);
+  font-size: 13px;
+  font-weight: 640;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch-btn[aria-pressed="true"] {
+  border-color: var(--accent-bright);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.closing-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.closing-title {
+  margin: 0;
+  font-size: clamp(24px, 4.5vw, 36px);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.closing-sub {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  color: var(--stage-muted);
+  max-width: 46ch;
+}
+
+.site-footer {
+  margin-top: 22px;
+  padding: 14px 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.footer-links a:hover { color: var(--accent); }
+
+.live-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + var(--inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--stage-bg);
+  color: var(--stage-ink);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.live-toast.show { opacity: 1; }
+
+/* Responsive Breakpoints */
+@media (min-width: 420px) {
+  .header-signin { display: inline-flex; }
+}
+
+@media (min-width: 640px) {
+  .brand-tag { display: inline-block; }
+  .hero-observatory { padding: 26px 24px 24px; }
+  .hero-copy { gap: 14px; }
+  .hero-lead { font-size: 15px; line-height: 1.56; }
+  .hero-meta-strip { display: flex; }
+  .instrument-core { grid-template-columns: 1.04fr 0.96fr; }
+}
+
+@media (min-width: 960px) {
+  .nav-links { display: flex; }
+  .hero-observatory { padding: 34px 36px 32px; }
+  .hero-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    gap: 36px;
+  }
+  .workspace-split {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 24px;
+  }
+  .workbench-card {
+    position: sticky;
+    top: calc(78px + var(--inset-top));
+  }
+  .connected-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .closing-stage { padding: 32px 36px; }
+}
+
+@media (max-width: 359px) {
+  main { padding-top: 10px; }
+  .hero-observatory { padding: 14px 12px; border-radius: 22px; }
+  .hero-title { font-size: 24px; }
+  .hero-lead { font-size: 13px; line-height: 1.42; }
+  .instrument-panel { padding: 10px; border-radius: 18px; gap: 10px; }
+  .horizon-svg-wrap { height: 42px; }
+  .btn { padding: 0 12px; font-size: 12.5px; }
+  .vial-num { font-size: 13.5px; }
+  .macro-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .time-stops { gap: 3px; }
+  .ts-name { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body data-screen="landing">
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="page-shell header-inner">
+    <a class="brand" href="#top" aria-label="Macro Tracker home">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="9" fill="#d95d39"/>
+        <path d="M7.5 19.5A7.5 7.5 0 1 1 20.5 19.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="14" cy="14" r="2.6" fill="#fff"/>
+        <path d="M14 14l4.2-4.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">Macro Tracker</span>
+      <span class="brand-tag">Meridian</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Page sections">
+      <a class="nav-link" href="#timeline-demo">Day timeline</a>
+      <a class="nav-link" href="#logging-tools">Fast logging</a>
+      <a class="nav-link" href="#connected-day">Progress &amp; gym</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-compact header-signin" href="../c.html#login">Sign in</a>
+      <a class="btn btn-primary btn-compact" href="../c.html#login">Start logging</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="page-shell">
+  <!-- HERO: Dawn-to-Dusk Obsidian Observatory -->
+  <section id="top" class="hero-observatory" aria-labelledby="hero-heading">
+    <div class="hero-sky-glow" id="hero-sky-glow" aria-hidden="true"></div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Daily food log · Mon, 14 Dec</span>
+        </div>
+        <h1 id="hero-heading" class="hero-title">Your day in meals, from dawn to dusk.</h1>
+        <p class="hero-lead">Log breakfast, plan dinner and see what’s left for lunch. Try the sample day below.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="../c.html#login">Sign in with Google</a>
+          <a class="btn btn-stage-ghost" href="../c.html#home">Full app demo</a>
+        </div>
+        <div class="hero-meta-strip">
+          <span>No sign-in to try it</span>
+          <span>Barcode, photo &amp; recipes</span>
+          <span>Gym schedule</span>
+        </div>
+      </div>
+
+      <!-- Live Interactive Meridian Instrument -->
+      <div class="instrument-panel" aria-label="Interactive dawn-to-dusk meal timeline preview">
+        <div class="circadian-bar">
+          <div class="circadian-head">
+            <span>Pick a time</span>
+            <span class="circadian-phase" id="phase-readout">12:50 · Midday</span>
+          </div>
+          <div class="horizon-svg-wrap" id="horizon-svg"></div>
+          <div class="time-stops" role="group" aria-label="Moments in today's timeline">
+            <button type="button" class="time-stop" data-moment="m1" aria-pressed="false">
+              <span class="ts-hour">07:40</span><span class="ts-name">Dawn</span>
+            </button>
+            <button type="button" class="time-stop" data-moment="m3" aria-pressed="true">
+              <span class="ts-hour">12:50</span><span class="ts-name">Midday</span>
+            </button>
+            <button type="button" class="time-stop" data-moment="gym" aria-pressed="false">
+              <span class="ts-hour">17:30</span><span class="ts-name">Gym</span>
+            </button>
+            <button type="button" class="time-stop" data-moment="m5" aria-pressed="false">
+              <span class="ts-hour">19:15</span><span class="ts-name">Dusk</span>
+            </button>
+            <button type="button" class="time-stop" data-moment="m6" aria-pressed="false">
+              <span class="ts-hour">21:00</span><span class="ts-name">Night</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="instrument-core">
+          <!-- Live Obsidian Calorie Arc + Macro Vials -->
+          <div class="dial-card" aria-live="polite">
+            <div class="dial-svg-holder" id="hero-dial"></div>
+            <div class="vials-row" id="hero-vials"></div>
+          </div>
+
+          <!-- Original Illustrated Meal Spotlight -->
+          <div class="dish-card" id="dish-spotlight"></div>
+        </div>
+
+        <div class="quick-add-strip" aria-label="Try one-tap quick picks">
+          <span class="quick-label">Quick log</span>
+          <button type="button" class="chip-btn" data-quick="q1">+ Skyr 0% · 170</button>
+          <button type="button" class="chip-btn" data-quick="q2">+ Whey Scoop · 125</button>
+          <button type="button" class="chip-btn" data-quick="q3">+ Banana · 105</button>
+          <button type="button" class="reset-link" id="reset-day-btn" hidden>Reset day</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Interactive Live Timeline + Logging Workbench -->
+  <section id="timeline-demo" class="section-gap" aria-labelledby="timeline-heading">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Meal planning</div>
+        <h2 id="timeline-heading" class="sec-title">What if you skip the shake?</h2>
+      </div>
+      <p class="sec-note">Tap a circle to mark a meal as eaten, planned or skipped. Only eaten meals count toward your total.</p>
+    </div>
+
+    <div class="workspace-split">
+      <!-- Live Synchronized Timeline -->
+      <div class="timeline-card">
+        <div class="timeline-top">
+          <strong style="font-size:15px">Monday, 14 Dec · Meal Timeline</strong>
+          <div class="timeline-summary tnum" id="timeline-totals"></div>
+        </div>
+        <div class="timeline-list" id="live-timeline"></div>
+      </div>
+
+      <!-- Three Real Logging Instruments -->
+      <div id="logging-tools" class="workbench-card" aria-label="Interactive logging tools preview">
+        <div>
+          <div class="sec-kicker">Three ways in</div>
+          <h3 style="margin:4px 0 0;font-size:20px;font-weight:740;letter-spacing:-0.02em">Scan, photograph, or portion a batch.</h3>
+        </div>
+        <div class="seg-bar" role="tablist" aria-label="Logging method">
+          <button type="button" role="tab" class="seg-btn" data-wb="scan" aria-selected="true">Barcode</button>
+          <button type="button" role="tab" class="seg-btn" data-wb="photo" aria-selected="false">Photo</button>
+          <button type="button" role="tab" class="seg-btn" data-wb="recipe" aria-selected="false">Recipe</button>
+        </div>
+        <div id="workbench-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Connected Day (Weight, Gym Overlap, Planner & API) -->
+  <section id="connected-day" class="section-gap" aria-labelledby="connected-heading">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Beyond today's calories</div>
+        <h2 id="connected-heading" class="sec-title">A week of meals and workouts.</h2>
+      </div>
+      <p class="sec-note">Compare 7-day and 30-day averages, plan a gym session or turn the week’s meals into a shopping list.</p>
+    </div>
+
+    <div class="connected-grid">
+      <!-- 1. Weight Trend -->
+      <article class="surface-panel">
+        <div>
+          <div class="panel-head">
+            <div>
+              <div class="sec-kicker">Weight &amp; body fat</div>
+              <h3 class="panel-title">Trend over noise</h3>
+            </div>
+            <div class="unit-switch" role="group" aria-label="Weight unit">
+              <button type="button" class="unit-btn" data-unit="kg" aria-pressed="true">kg</button>
+              <button type="button" class="unit-btn" data-unit="lb" aria-pressed="false">lb</button>
+            </div>
+          </div>
+          <div class="dark-chart-box" style="margin-top:12px" id="weight-chart-box"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink-2)" class="tnum">
+          <span id="weight-caption"><strong>78.2 kg</strong> latest · 13.8% body fat</span>
+          <span style="color:var(--ok);font-weight:700" id="weight-delta">-1.2 kg / 14d</span>
+        </div>
+      </article>
+
+      <!-- 2. Gym Overlap -->
+      <article class="surface-panel">
+        <div>
+          <div class="sec-kicker">Gym schedule</div>
+          <h3 class="panel-title">Find a time to train together</h3>
+          <p style="margin:6px 0 12px;font-size:13.5px;color:var(--ink-2)">Schedule one-off or weekly sessions and share a friend code. Buddies see when you overlap — never your private training notes.</p>
+          <div class="dark-chart-box" aria-label="Gym overlap timeline 17:00 to 19:30">
+            <svg viewBox="0 0 300 128" width="100%" role="img" aria-label="Upper Push Pull from 17:30 to 18:45 overlaps 60 minutes with Emma K. and Lucas V.">
+              <g font-family="ui-monospace, monospace" font-size="9.5" fill="#9aa3b2">
+                <text x="8" y="16">17:00</text>
+                <text x="100" y="16">18:00</text>
+                <text x="192" y="16">19:00</text>
+                <text x="260" y="16">19:30</text>
+              </g>
+              <g stroke="rgba(255,255,255,0.1)" stroke-width="1">
+                <line x1="18" y1="22" x2="18" y2="116"/>
+                <line x1="110" y1="22" x2="110" y2="116"/>
+                <line x1="202" y1="22" x2="202" y2="116"/>
+                <line x1="274" y1="22" x2="274" y2="116"/>
+              </g>
+              <!-- Overlap highlight band 17:45 - 18:45 -->
+              <rect x="87" y="24" width="92" height="90" rx="8" fill="rgba(52,194,148,0.14)" stroke="rgba(52,194,148,0.4)" stroke-dasharray="3 3"/>
+              <!-- You -->
+              <rect x="52" y="30" width="127" height="22" rx="7" fill="#d95d39"/>
+              <text x="61" y="44" fill="#fff" font-size="10" font-weight="700">You · 17:30–18:45</text>
+              <!-- Emma -->
+              <rect x="87" y="59" width="128" height="22" rx="7" fill="#259672"/>
+              <text x="96" y="73" fill="#fff" font-size="10" font-weight="700">Emma K. · 60m overlap</text>
+              <!-- Lucas -->
+              <rect x="52" y="88" width="112" height="22" rx="7" fill="#4272cf"/>
+              <text x="61" y="102" fill="#fff" font-size="10" font-weight="700">Lucas V. · 60m</text>
+            </svg>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-muted)">Weekly Mon/Wed/Fri · Private note: <span style="color:var(--ink-2)">Incline DB press 4×8</span></div>
+      </article>
+
+      <!-- 3. Planner, Shopping & API v1 -->
+      <article class="surface-panel">
+        <div>
+          <div class="sec-kicker">Planner, shopping &amp; API</div>
+          <h3 class="panel-title">One list for the week</h3>
+          <p style="margin:6px 0 12px;font-size:13.5px;color:var(--ink-2)">Repeat a day’s meals and check off the combined quantities as you shop.</p>
+          <div class="shop-list" role="group" aria-label="Sample shopping list">
+            <button type="button" class="shop-item" data-shop="0" aria-pressed="true">
+              <span class="shop-left"><span class="shop-check" aria-hidden="true">✓</span><span class="shop-name">Atlantic Salmon Fillet</span></span>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted)">640 g</span>
+            </button>
+            <button type="button" class="shop-item" data-shop="1" aria-pressed="false">
+              <span class="shop-left"><span class="shop-check" aria-hidden="true"></span><span class="shop-name">Icelandic Skyr 0%</span></span>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted)">700 g</span>
+            </button>
+            <button type="button" class="shop-item" data-shop="2" aria-pressed="false">
+              <span class="shop-left"><span class="shop-check" aria-hidden="true"></span><span class="shop-name">Jasmine Rice (dry)</span></span>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted)">320 g</span>
+            </button>
+          </div>
+        </div>
+        <div class="api-pill">
+          <span class="mono" style="font-weight:700;color:var(--ink)">GET /api/v1/days/2026-12-14</span>
+          <span>Scoped tokens · Apple Health sync</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Appearance & Closing Horizon -->
+  <section class="section-gap" aria-labelledby="closing-heading">
+    <div class="closing-stage">
+      <div class="theme-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span>12 built-in themes</span></div>
+          <div style="font-size:14px;color:var(--stage-muted);margin-top:4px">Preview four Meridian finishes right here.</div>
+        </div>
+        <div class="swatch-group" role="group" aria-label="Preview color theme">
+          <button type="button" class="swatch-btn" data-set-theme="sandstone" aria-pressed="true">
+            <span class="swatch-dot" style="background:#d95d39"></span>Sandstone
+          </button>
+          <button type="button" class="swatch-btn" data-set-theme="ember" aria-pressed="false">
+            <span class="swatch-dot" style="background:#e87a45"></span>Ember
+          </button>
+          <button type="button" class="swatch-btn" data-set-theme="ocean" aria-pressed="false">
+            <span class="swatch-dot" style="background:#38b2c9"></span>Ocean
+          </button>
+          <button type="button" class="swatch-btn" data-set-theme="forest" aria-pressed="false">
+            <span class="swatch-dot" style="background:#5db373"></span>Forest
+          </button>
+        </div>
+      </div>
+
+      <div class="closing-main">
+        <div>
+          <h2 id="closing-heading" class="closing-title">Open your log and know where the day stands.</h2>
+          <p class="closing-sub">Sign in with Google to keep your own log, or keep exploring the sample day.</p>
+        </div>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="../c.html#login">Continue with Google</a>
+          <a class="btn btn-stage-ghost" href="../c.html#home">Open full prototype</a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>Macro Tracker · Meridian · Sample numbers shown for demonstration</span>
+      <div class="footer-links">
+        <a href="../c.html#home">Interactive demo</a>
+        <a href="../c.html#login">Sign in</a>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<div id="live-toast" class="live-toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const GOALS = { kcal: 2450, p: 185, c: 265, f: 72 };
+
+  const INITIAL_MEALS = [
+    { id: 'm1', group: 'Breakfast', time: '07:40', phase: 'Dawn', skyX: '18%', glow: 'rgba(242,154,68,0.28)', label: 'Skyr 0% & Blueberry Oats', qty: '320 g', p: 36, c: 58, f: 6, kcal: 430, status: 'eaten', art: 'skyr' },
+    { id: 'm2', group: 'Breakfast', time: '07:55', phase: 'Dawn', skyX: '22%', glow: 'rgba(242,154,68,0.24)', label: 'Double Espresso + Oat Milk', qty: '180 ml', p: 2, c: 11, f: 3, kcal: 79, status: 'eaten', art: 'skyr' },
+    { id: 'm3', group: 'Lunch', time: '12:50', phase: 'Midday', skyX: '48%', glow: 'rgba(255,122,77,0.26)', label: 'Grilled Chicken Rice Bowl', qty: '1 serving', p: 54, c: 76, f: 14, kcal: 646, status: 'eaten', art: 'chicken' },
+    { id: 'm4', group: 'Lunch', time: '13:10', phase: 'Midday', skyX: '52%', glow: 'rgba(255,122,77,0.22)', label: 'Crunchy Sea-Salt Edamame', qty: '80 g', p: 10, c: 7, f: 4, kcal: 104, status: 'eaten', art: 'chicken' },
+    { id: 'm5', group: 'Dinner', time: '19:15', phase: 'Dusk', skyX: '78%', glow: 'rgba(217,93,57,0.32)', label: 'Miso Glazed Salmon & Jasmine Rice', qty: '1 serving', p: 44, c: 68, f: 22, kcal: 646, status: 'planned', art: 'salmon' },
+    { id: 'm6', group: 'Snacks', time: '21:00', phase: 'Night', skyX: '90%', glow: 'rgba(66,114,207,0.28)', label: 'Casein Whey + Banana Shake', qty: '1 serving', p: 34, c: 29, f: 3, kcal: 279, status: 'planned', art: 'shake' },
+    { id: 'm7', group: 'Snacks', time: '15:30', phase: 'Afternoon', skyX: '64%', glow: 'rgba(219,124,38,0.22)', label: 'Dark Chocolate Almonds', qty: '30 g', p: 4, c: 12, f: 11, kcal: 163, status: 'skipped', art: 'shake' }
+  ];
+
+  const QUICK_PICKS = {
+    q1: { group: 'Snacks', time: '15:45', label: 'Skyr 0% Bowl', qty: '250 g', p: 28, c: 12, f: 1, kcal: 170, status: 'eaten', art: 'skyr' },
+    q2: { group: 'Snacks', time: '18:55', label: 'Whey Isolate Scoop', qty: '32 g', p: 27, c: 2, f: 1, kcal: 125, status: 'eaten', art: 'shake' },
+    q3: { group: 'Snacks', time: '16:50', label: 'Medium Banana', qty: '1 piece', p: 1, c: 27, f: 0, kcal: 105, status: 'eaten', art: 'shake' }
+  };
+
+  const MOMENTS = {
+    m1: { idx: 0, time: '07:40', phase: 'Dawn', skyX: '16%', glow: 'rgba(242,154,68,0.28)' },
+    m3: { idx: 1, time: '12:50', phase: 'Midday', skyX: '44%', glow: 'rgba(255,122,77,0.26)' },
+    gym: { idx: 2, time: '17:30', phase: 'Training', skyX: '64%', glow: 'rgba(66,114,207,0.28)' },
+    m5: { idx: 3, time: '19:15', phase: 'Dusk', skyX: '80%', glow: 'rgba(217,93,57,0.32)' },
+    m6: { idx: 4, time: '21:00', phase: 'Night', skyX: '92%', glow: 'rgba(103,151,240,0.26)' }
+  };
+
+  const state = {
+    meals: INITIAL_MEALS.map(m => ({ ...m })),
+    moment: 'm3',
+    modified: false,
+    wbTab: 'scan',
+    scanGrams: 185,
+    photoClarified: true,
+    recipeScale: 1.25,
+    weightUnit: 'kg'
+  };
+
+  // Original art-directed SVG meal illustrations
+  const DISH_ART = {
+    skyr: `<svg viewBox="0 0 200 140" role="img" aria-label="Illustrated ceramic bowl of skyr, blueberries, and toasted oats">
+      <ellipse cx="100" cy="118" rx="68" ry="12" fill="rgba(0,0,0,0.38)"/>
+      <path d="M36 74c0 30 28 46 64 46s64-16 64-46H36z" fill="#3a3632"/>
+      <ellipse cx="100" cy="74" rx="64" ry="28" fill="#ede7dc" stroke="#d8cfc0" stroke-width="2.5"/>
+      <ellipse cx="100" cy="75" rx="55" ry="22" fill="#fbf9f4"/>
+      <path d="M58 75c10-9 26-13 42-13 18 0 33 5 42 13-11 7-25 11-42 11s-31-4-42-11z" fill="#f1ece3"/>
+      <!-- Toasted oat cluster -->
+      <g fill="#c98e4b">
+        <ellipse cx="118" cy="68" rx="7" ry="3.2" transform="rotate(-14 118 68)"/>
+        <ellipse cx="131" cy="72" rx="6.5" ry="3" transform="rotate(18 131 72)"/>
+        <ellipse cx="122" cy="78" rx="7" ry="3.2" transform="rotate(-8 122 78)"/>
+        <ellipse cx="136" cy="80" rx="6" ry="2.8" transform="rotate(24 136 80)"/>
+        <ellipse cx="108" cy="83" rx="6.5" ry="3" transform="rotate(-18 108 83)"/>
+        <ellipse cx="124" cy="86" rx="6" ry="2.8" transform="rotate(10 124 86)"/>
+      </g>
+      <!-- Blueberries -->
+      <g>
+        <circle cx="72" cy="70" r="7.5" fill="#2c4478"/><circle cx="70" cy="67.5" r="2.2" fill="#7092d8" opacity="0.7"/>
+        <circle cx="86" cy="65" r="6.8" fill="#253a69"/><circle cx="84" cy="63" r="2" fill="#7092d8" opacity="0.7"/>
+        <circle cx="80" cy="79" r="7.2" fill="#324c85"/><circle cx="78" cy="76.5" r="2" fill="#7092d8" opacity="0.7"/>
+        <circle cx="64" cy="81" r="6" fill="#253a69"/>
+        <circle cx="96" cy="74" r="6.5" fill="#2e467c"/><circle cx="94" cy="72" r="1.8" fill="#7092d8" opacity="0.7"/>
+      </g>
+      <!-- Honey drizzle + spoon -->
+      <path d="M74 68c16 4 28-2 46 6" fill="none" stroke="#e29a3b" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+      <path d="M150 56l26-20" stroke="#c8c2b8" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="147" cy="58" rx="9" ry="5" transform="rotate(-34 147 58)" fill="#ded8ce"/>
+    </svg>`,
+
+    chicken: `<svg viewBox="0 0 200 140" role="img" aria-label="Illustrated stoneware bowl of grilled chicken, jasmine rice, avocado, and edamame">
+      <ellipse cx="100" cy="118" rx="70" ry="12" fill="rgba(0,0,0,0.4)"/>
+      <path d="M32 72c0 32 30 48 68 48s68-16 68-48H32z" fill="#2a2d34"/>
+      <ellipse cx="100" cy="72" rx="68" ry="30" fill="#e9e2d6" stroke="#c9bfb0" stroke-width="2.5"/>
+      <ellipse cx="100" cy="73" rx="59" ry="24" fill="#f7f4ee"/>
+      <!-- Rice base -->
+      <path d="M44 74c8-15 30-22 56-22 25 0 47 7 56 22-9 13-30 21-56 21s-47-8-56-21z" fill="#f3efe6"/>
+      <g fill="#dcd5c7">
+        <ellipse cx="66" cy="84" rx="4" ry="1.8" transform="rotate(-12 66 84)"/>
+        <ellipse cx="78" cy="88" rx="4" ry="1.8" transform="rotate(14 78 88)"/>
+        <ellipse cx="92" cy="90" rx="4" ry="1.8"/>
+        <ellipse cx="106" cy="88" rx="4" ry="1.8" transform="rotate(-10 106 88)"/>
+      </g>
+      <!-- Avocado slices -->
+      <path d="M52 72c6-12 19-18 32-16l-6 18c-11 2-20 1-26-2z" fill="#5da65e"/>
+      <path d="M56 72c5-9 15-14 25-13l-4 13c-9 2-16 2-21 0z" fill="#9bd178"/>
+      <!-- Grilled chicken strips with sear marks -->
+      <g transform="translate(88 53)">
+        <rect x="0" y="6" width="52" height="11" rx="5.5" fill="#d9874a" transform="rotate(10 26 11)"/>
+        <rect x="4" y="18" width="50" height="11" rx="5.5" fill="#cc763a" transform="rotate(10 29 23)"/>
+        <rect x="-2" y="29" width="44" height="10" rx="5" fill="#c26931" transform="rotate(10 20 34)"/>
+        <path d="M12 6l-3 11M25 8l-3 11M38 10l-3 11M16 18l-3 11M30 20l-3 11" stroke="#6f3615" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+      </g>
+      <!-- Edamame beans & sesame -->
+      <g fill="#259672">
+        <ellipse cx="66" cy="78" rx="5.5" ry="3.5" transform="rotate(-20 66 78)"/>
+        <ellipse cx="77" cy="82" rx="5.5" ry="3.5" transform="rotate(15 77 82)"/>
+        <ellipse cx="86" cy="76" rx="5" ry="3.2" transform="rotate(-10 86 76)"/>
+      </g>
+      <g fill="#fff5e4">
+        <circle cx="106" cy="65" r="1.3"/><circle cx="116" cy="68" r="1.3"/><circle cx="126" cy="74" r="1.3"/><circle cx="110" cy="79" r="1.3"/>
+      </g>
+    </svg>`,
+
+    salmon: `<svg viewBox="0 0 200 140" role="img" aria-label="Illustrated plate of miso glazed salmon fillet over jasmine rice with scallions">
+      <ellipse cx="100" cy="118" rx="70" ry="12" fill="rgba(0,0,0,0.42)"/>
+      <ellipse cx="100" cy="78" rx="72" ry="34" fill="#2c313a" stroke="#424956" stroke-width="2"/>
+      <ellipse cx="100" cy="77" rx="58" ry="25" fill="#1f232b"/>
+      <!-- Jasmine rice mound -->
+      <ellipse cx="78" cy="80" rx="34" ry="17" fill="#f5f1e8"/>
+      <ellipse cx="76" cy="77" rx="28" ry="13" fill="#ffffff"/>
+      <!-- Glazed salmon fillet -->
+      <path d="M88 60c18-6 44-4 58 6 4 3 4 12-1 17-12 10-36 12-54 6-6-2-9-10-8-17 0-5 2-10 5-12z" fill="#e26742"/>
+      <path d="M93 64c15-4 36-3 48 5 2 2 2 7-1 10-10 7-30 8-45 3-4-2-5-7-5-11 0-3 1-6 3-7z" fill="#f08359"/>
+      <!-- Miso lacquer sheen & flakes -->
+      <path d="M98 66c8 3 12 10 10 18M112 64c8 3 12 10 10 18M126 65c7 3 10 9 9 16" fill="none" stroke="#f9b58f" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+      <!-- Scallion rings -->
+      <g fill="none" stroke="#43b988" stroke-width="2.2">
+        <circle cx="104" cy="72" r="3"/><circle cx="118" cy="76" r="2.8"/><circle cx="129" cy="71" r="2.6"/><circle cx="88" cy="84" r="3"/>
+      </g>
+      <!-- Lime wedge -->
+      <path d="M52 88a13 13 0 0 0 21 5l-10-10z" fill="#77bf56" stroke="#c8ec8a" stroke-width="1.5"/>
+    </svg>`,
+
+    shake: `<svg viewBox="0 0 200 140" role="img" aria-label="Illustrated frosted glass of casein banana shake with banana slices">
+      <ellipse cx="100" cy="122" rx="48" ry="9" fill="rgba(0,0,0,0.4)"/>
+      <!-- Glass body -->
+      <path d="M74 30h52l-6 84c-.5 5-4.5 8-10 8H90c-5.5 0-9.5-3-10-8L74 30z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.34)" stroke-width="2"/>
+      <!-- Shake liquid -->
+      <path d="M77 48h46l-5 64c-.4 4-3.5 6.5-8 6.5H90c-4.5 0-7.6-2.5-8-6.5L77 48z" fill="#e8d4ad"/>
+      <ellipse cx="100" cy="48" rx="23" ry="5.5" fill="#f6ead0"/>
+      <!-- Straw -->
+      <path d="M112 46l12-30h10" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Glass highlight -->
+      <path d="M84 40l4 70" stroke="rgba(255,255,255,0.32)" stroke-width="3" stroke-linecap="round"/>
+      <!-- Banana slices beside glass -->
+      <g>
+        <ellipse cx="145" cy="112" rx="12" ry="7" fill="#f4dc86" stroke="#d5b452" stroke-width="1.6"/>
+        <circle cx="145" cy="112" r="2" fill="#c9a544"/>
+        <ellipse cx="158" cy="119" rx="11" ry="6.2" fill="#f7e398" stroke="#d5b452" stroke-width="1.6"/>
+        <circle cx="158" cy="119" r="1.8" fill="#c9a544"/>
+      </g>
+    </svg>`,
+
+    gym: `<svg viewBox="0 0 200 140" role="img" aria-label="Illustrated gym barbell and buddy overlap indicator">
+      <ellipse cx="100" cy="118" rx="64" ry="10" fill="rgba(0,0,0,0.4)"/>
+      <!-- Barbell -->
+      <line x1="28" y1="68" x2="172" y2="68" stroke="#c8d1de" stroke-width="5.5" stroke-linecap="round"/>
+      <rect x="38" y="46" width="12" height="44" rx="4" fill="#4272cf"/>
+      <rect x="52" y="52" width="9" height="32" rx="3" fill="#6797f0"/>
+      <rect x="150" y="46" width="12" height="44" rx="4" fill="#4272cf"/>
+      <rect x="139" y="52" width="9" height="32" rx="3" fill="#6797f0"/>
+      <!-- Overlap pulse arc -->
+      <path d="M68 98h64" stroke="rgba(255,255,255,0.16)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M76 98h48" stroke="#34c294" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="76" cy="98" r="5" fill="#ff7a4d"/>
+      <circle cx="124" cy="98" r="5" fill="#34c294"/>
+      <text x="100" y="114" text-anchor="middle" fill="#a4adbc" font-family="ui-monospace, monospace" font-size="10" font-weight="700">60 MIN BUDDY OVERLAP</text>
+    </svg>`
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('live-toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function sumMeals(status) {
+    return state.meals.filter(m => m.status === status).reduce((a, m) => ({
+      p: a.p + m.p, c: a.c + m.c, f: a.f + m.f, kcal: a.kcal + m.kcal
+    }), { p: 0, c: 0, f: 0, kcal: 0 });
+  }
+
+  function renderHorizonSvg(activeIdx) {
+    const pts = [
+      { x: 26, y: 40 },
+      { x: 105, y: 18 },
+      { x: 190, y: 14 },
+      { x: 274, y: 24 },
+      { x: 344, y: 42 }
+    ];
+    const p = pts[activeIdx] || pts[1];
+    return `
+      <svg viewBox="0 0 370 54" width="100%" height="54" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyArc" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f29a44"/>
+            <stop offset="48%" stop-color="#ff7a4d"/>
+            <stop offset="78%" stop-color="#4272cf"/>
+            <stop offset="100%" stop-color="#7c8db5"/>
+          </linearGradient>
+        </defs>
+        <path d="M 18 44 Q 185 -4 352 44" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="2" stroke-dasharray="3 4"/>
+        <path d="M 18 44 Q 185 -4 352 44" fill="none" stroke="url(#skyArc)" stroke-width="2.5" stroke-opacity="0.72"/>
+        ${pts.map((pt, i) => `
+          <circle cx="${pt.x}" cy="${pt.y}" r="${i === activeIdx ? 7.5 : 3.5}"
+            fill="${i === activeIdx ? '#ff7a4d' : 'rgba(255,255,255,0.34)'}"
+            stroke="${i === activeIdx ? '#fff' : 'none'}" stroke-width="2"/>
+        `).join('')}
+        <circle cx="${p.x}" cy="${p.y}" r="14" fill="rgba(255,122,77,0.22)"/>
+      </svg>`;
+  }
+
+  function renderDialSvg(eatenKcal, plannedKcal, goalKcal) {
+    const r = 78, cx = 110, cy = 98;
+    const startDeg = 150, sweep = 240;
+    const polar = deg => {
+      const rad = (deg * Math.PI) / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    };
+    const arcPath = pct => {
+      const clamped = Math.max(0.002, Math.min(1, pct));
+      const endDeg = startDeg + sweep * clamped;
+      const [sx, sy] = polar(startDeg);
+      const [ex, ey] = polar(endDeg);
+      const large = sweep * clamped > 180 ? 1 : 0;
+      return `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    };
+    const eatenPct = eatenKcal / Math.max(1, goalKcal);
+    const projPct = (eatenKcal + plannedKcal) / Math.max(1, goalKcal);
+    const remaining = Math.max(0, goalKcal - eatenKcal);
+    const ticks = Array.from({ length: 13 }, (_, i) => {
+      const deg = startDeg + (sweep / 12) * i;
+      const rad = (deg * Math.PI) / 180;
+      const x1 = cx + (r - 12) * Math.cos(rad), y1 = cy + (r - 12) * Math.sin(rad);
+      const x2 = cx + (r - 7) * Math.cos(rad), y2 = cy + (r - 7) * Math.sin(rad);
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,0.22)" stroke-width="${i % 3 === 0 ? 1.8 : 1}"/>`;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 220 148" width="100%" role="img" aria-label="${remaining} calories remaining. ${eatenKcal} eaten, ${plannedKcal} planned of ${goalKcal} goal.">
+        <defs>
+          <linearGradient id="mDialGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#e07a2e"/>
+            <stop offset="55%" stop-color="#ff7a4d"/>
+            <stop offset="100%" stop-color="#34c294"/>
+          </linearGradient>
+        </defs>
+        ${ticks}
+        <path d="${arcPath(1)}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="11" stroke-linecap="round"/>
+        ${plannedKcal > 0 ? `<path d="${arcPath(projPct)}" fill="none" stroke="#ff7a4d" stroke-opacity="0.34" stroke-width="11" stroke-dasharray="5 5" stroke-linecap="round"/>` : ''}
+        ${eatenKcal > 0 ? `<path d="${arcPath(eatenPct)}" fill="none" stroke="url(#mDialGrad)" stroke-width="11" stroke-linecap="round"/>` : ''}
+        <text x="110" y="80" text-anchor="middle" fill="#a4adbc" font-size="9.5" font-weight="700" letter-spacing="1.6">REMAINING</text>
+        <text x="110" y="110" text-anchor="middle" fill="#f6f4ef" font-size="31" font-weight="760" style="font-variant-numeric:tabular-nums">${remaining}</text>
+        <text x="110" y="129" text-anchor="middle" fill="#a4adbc" font-size="11" font-weight="600">${eatenKcal} eaten · ${plannedKcal} planned</text>
+      </svg>`;
+  }
+
+  function renderInstrument() {
+    const eaten = sumMeals('eaten');
+    const planned = sumMeals('planned');
+    const mInfo = MOMENTS[state.moment] || MOMENTS.m3;
+
+    const glowEl = document.getElementById('hero-sky-glow');
+    glowEl.style.setProperty('--sky-x', mInfo.skyX);
+    glowEl.style.setProperty('--sky-glow', mInfo.glow);
+
+    document.getElementById('phase-readout').textContent = `${mInfo.time} · ${mInfo.phase}`;
+    document.getElementById('horizon-svg').innerHTML = renderHorizonSvg(mInfo.idx);
+
+    document.querySelectorAll('.time-stop').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.moment === state.moment));
+    });
+
+    document.getElementById('hero-dial').innerHTML = renderDialSvg(eaten.kcal, planned.kcal, GOALS.kcal);
+
+    const vials = [
+      { k: 'Protein', e: eaten.p, pl: planned.p, g: GOALS.p, col: 'var(--protein-bright)' },
+      { k: 'Carbs', e: eaten.c, pl: planned.c, g: GOALS.c, col: 'var(--carbs-bright)' },
+      { k: 'Fat', e: eaten.f, pl: planned.f, g: GOALS.f, col: 'var(--fat-bright)' }
+    ];
+    document.getElementById('hero-vials').innerHTML = vials.map(v => {
+      const ePct = Math.min(100, Math.round((v.e / v.g) * 100));
+      const pPct = Math.min(100, Math.round(((v.e + v.pl) / v.g) * 100));
+      return `
+        <div class="vial-box">
+          <div class="vial-top"><span>${v.k.slice(0, 4)}</span><span class="mono">${ePct}%</span></div>
+          <div class="vial-num tnum">${Math.round(v.e)}<small>/${v.g}g</small></div>
+          <div class="vial-track">
+            <div class="vial-plan" style="width:${pPct}%;background:${v.col}"></div>
+            <div class="vial-eaten" style="width:${ePct}%;background:${v.col}"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    const dishEl = document.getElementById('dish-spotlight');
+    if (state.moment === 'gym') {
+      dishEl.innerHTML = `
+        <div class="dish-art-frame">${DISH_ART.gym}</div>
+        <div>
+          <div class="dish-time-badge">17:30 – 18:45 · GYM WINDOW</div>
+          <h2 class="dish-title">Upper Push / Pull</h2>
+          <div class="dish-macros"><span>Overlaps 60 min with Emma K. &amp; Lucas V.</span></div>
+        </div>
+        <div class="dish-actions">
+          <span style="font-size:12px;color:#8be6c6;font-weight:700">Going · Weekly Mon</span>
+          <a class="status-pill-btn" href="#connected-day">See overlap</a>
+        </div>`;
+    } else {
+      const meal = state.meals.find(m => m.id === state.moment) || state.meals[2];
+      const nextStatusLabel = meal.status === 'eaten' ? 'Mark planned' : meal.status === 'planned' ? 'Mark eaten' : 'Restore eaten';
+      dishEl.innerHTML = `
+        <div class="dish-art-frame">${DISH_ART[meal.art] || DISH_ART.chicken}</div>
+        <div>
+          <div class="dish-info-top">
+            <div>
+              <div class="dish-time-badge">${meal.time} · ${meal.group.toUpperCase()}</div>
+              <h2 class="dish-title">${esc(meal.label)}</h2>
+            </div>
+            <strong class="tnum" style="font-size:16px;white-space:nowrap">${meal.kcal} kcal</strong>
+          </div>
+          <div class="dish-macros tnum">
+            <span>${esc(meal.qty)}</span>
+            <span style="color:var(--protein-bright);font-weight:700">P ${meal.p}g</span>
+            <span style="color:var(--carbs-bright);font-weight:700">C ${meal.c}g</span>
+            <span style="color:var(--fat-bright);font-weight:700">F ${meal.f}g</span>
+          </div>
+        </div>
+        <div class="dish-actions">
+          <button type="button" class="status-pill-btn is-${meal.status}" data-cycle-meal="${meal.id}">
+            <span>Status: ${meal.status}</span>
+          </button>
+          <button type="button" class="status-pill-btn" data-quick-toggle="${meal.id}">${nextStatusLabel}</button>
+        </div>`;
+    }
+
+    document.getElementById('reset-day-btn').hidden = !state.modified;
+  }
+
+  function renderTimeline() {
+    const eaten = sumMeals('eaten');
+    const planned = sumMeals('planned');
+    document.getElementById('timeline-totals').innerHTML = `
+      <span>Eaten <strong>${eaten.kcal}</strong> kcal</span>
+      <span>Planned <strong>+${planned.kcal}</strong></span>
+      <span>Projected <strong>${eaten.kcal + planned.kcal}</strong> / ${GOALS.kcal}</span>`;
+
+    const groups = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+    const blocks = groups.map(grp => {
+      const items = state.meals.filter(m => m.group === grp);
+      const subKcal = items.filter(i => i.status !== 'skipped').reduce((s, i) => s + i.kcal, 0);
+      const allDone = items.length > 0 && items.every(i => i.status === 'eaten');
+      const timeStamp = items[0]?.time || '—';
+      return `
+        <div class="tl-cluster">
+          <span class="tl-dot ${allDone ? 'done' : ''}" aria-hidden="true"></span>
+          <div class="tl-head">
+            <div class="tl-head-left">
+              <span class="tl-time">${timeStamp}</span>
+              <h3 class="tl-group">${grp}</h3>
+            </div>
+            <span class="tl-kcal tnum">${subKcal} kcal</span>
+          </div>
+          <div class="entry-stack">
+            ${items.map(item => `
+              <div class="entry-row ${item.status} ${state.moment === item.id ? 'active-focus' : ''}">
+                <button type="button" class="ring-btn" data-cycle-meal="${item.id}" aria-label="Change ${esc(item.label)} from ${item.status}">
+                  <span class="ring-visual ${item.status}">${item.status === 'eaten' ? '✓' : item.status === 'planned' ? '·' : '×'}</span>
+                </button>
+                <button type="button" class="entry-body" data-focus-meal="${item.id}">
+                  <span class="entry-name">${esc(item.label)}</span>
+                  <span class="entry-macros tnum">
+                    <span>${esc(item.qty)}</span>
+                    <span class="m-p">P ${item.p}g</span>
+                    <span class="m-c">C ${item.c}g</span>
+                    <span class="m-f">F ${item.f}g</span>
+                  </span>
+                </button>
+                <div class="entry-end tnum">
+                  <span class="entry-kcal">${item.kcal}</span>
+                  <span class="entry-tag ${item.status}">${item.status}</span>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    });
+
+    const gymBlock = `
+      <div class="tl-cluster">
+        <span class="tl-dot gym" aria-hidden="true"></span>
+        <div class="tl-head">
+          <div class="tl-head-left">
+            <span class="tl-time">17:30</span>
+            <h3 class="tl-group">Gym Window</h3>
+          </div>
+          <span class="tl-kcal" style="color:var(--fat)">2 buddies overlap</span>
+        </div>
+        <button type="button" class="gym-inline ${state.moment === 'gym' ? 'active-focus' : ''}" data-focus-gym="true">
+          <div>
+            <div style="font-size:14px;font-weight:700">Upper Push / Pull · 17:30–18:45</div>
+            <div style="font-size:12px;color:var(--ink-2);margin-top:2px">Emma K. (60 min) &amp; Lucas V. (60 min)</div>
+          </div>
+          <span class="mono" style="font-size:11px;font-weight:700;color:var(--fat)">GOING</span>
+        </button>
+      </div>`;
+
+    document.getElementById('live-timeline').innerHTML = `${blocks[0]}${blocks[1]}${gymBlock}${blocks[2]}${blocks[3]}`;
+  }
+
+  function renderWorkbench() {
+    document.querySelectorAll('.seg-btn').forEach(b => {
+      b.setAttribute('aria-selected', String(b.dataset.wb === state.wbTab));
+    });
+    const host = document.getElementById('workbench-body');
+
+    if (state.wbTab === 'scan') {
+      const g = state.scanGrams;
+      const p = +(12 * g / 100).toFixed(1);
+      const c = +(3.5 * g / 100).toFixed(1);
+      const f = +(0.2 * g / 100).toFixed(1);
+      const kcal = Math.round(64 * g / 100);
+      host.innerHTML = `
+        <div class="wb-stage">
+          <div class="wb-svg-wrap">
+            <svg viewBox="0 0 300 94" width="100%" role="img" aria-label="Optical barcode reticle scanning EAN 7310865084210">
+              <path d="M18 30V14h18M282 30V14h-18M18 64v16h18M282 64v16h-18" fill="none" stroke="#ff7a4d" stroke-width="2.6" stroke-linecap="round"/>
+              <g fill="#f6f4ef" opacity="0.88">
+                <rect x="64" y="24" width="3" height="42"/><rect x="70" y="24" width="6" height="42"/><rect x="80" y="24" width="2" height="42"/>
+                <rect x="86" y="24" width="5" height="42"/><rect x="96" y="24" width="3" height="42"/><rect x="103" y="24" width="7" height="42"/>
+                <rect x="115" y="24" width="2" height="42"/><rect x="122" y="24" width="5" height="42"/><rect x="132" y="24" width="3" height="42"/>
+                <rect x="139" y="24" width="6" height="42"/><rect x="150" y="24" width="2" height="42"/><rect x="156" y="24" width="4" height="42"/>
+                <rect x="165" y="24" width="7" height="42"/><rect x="177" y="24" width="3" height="42"/><rect x="184" y="24" width="5" height="42"/>
+                <rect x="194" y="24" width="2" height="42"/><rect x="200" y="24" width="6" height="42"/><rect x="211" y="24" width="3" height="42"/>
+                <rect x="218" y="24" width="5" height="42"/><rect x="228" y="24" width="4" height="42"/>
+              </g>
+              <line x1="46" y1="45" x2="254" y2="45" stroke="#ff7a4d" stroke-width="2" opacity="0.88"/>
+              <text x="150" y="82" text-anchor="middle" fill="#a4adbc" font-family="ui-monospace, monospace" font-size="10.5">EAN 7310865084210 · MATCHED</text>
+            </svg>
+          </div>
+          <div class="wb-row">
+            <div>
+              <strong style="font-size:15px">Arla Kvarg Natural 0.2%</strong>
+              <div style="font-size:12px;color:var(--stage-muted)">Per 100g: 64 kcal · P 12g · C 3.5g · F 0.2g</div>
+            </div>
+            <strong id="wb-scan-g-top" class="mono" style="font-size:16px;color:var(--accent-bright)">${g} g</strong>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="scan-slider" style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:650;color:var(--ink-2)">
+            <span>Adjust serving weight</span><span id="wb-scan-g-lbl" class="mono">${g} g</span>
+          </label>
+          <input id="scan-slider" class="range-input" type="range" min="50" max="350" step="5" value="${g}">
+          <div class="preset-row" style="margin-bottom:12px">
+            ${[100, 185, 250, 300].map(v => `<button type="button" class="preset-pill ${g === v ? 'active' : ''}" data-scan-preset="${v}">${v}g</button>`).join('')}
+          </div>
+          <div class="macro-strip tnum">
+            <div class="macro-cell"><span class="macro-cell-lbl">Calories</span><span id="wb-scan-kcal" class="macro-cell-val">${kcal}</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--protein)">Protein</span><span id="wb-scan-p" class="macro-cell-val">${p}g</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--carbs)">Carbs</span><span id="wb-scan-c" class="macro-cell-val">${c}g</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--fat)">Fat</span><span id="wb-scan-f" class="macro-cell-val">${f}g</span></div>
+          </div>
+          <button type="button" id="wb-scan-add" class="btn btn-primary" style="width:100%;margin-top:12px" data-log-wb="scan">Add ${g}g to timeline (${kcal} kcal)</button>
+        </div>`;
+    } else if (state.wbTab === 'photo') {
+      const clar = state.photoClarified;
+      const vals = clar ? { kcal: 646, p: 44, c: 68, f: 22 } : { kcal: 562, p: 42, c: 58, f: 18 };
+      host.innerHTML = `
+        <div class="wb-stage">
+          <div class="wb-svg-wrap" style="max-width:280px">
+            <svg viewBox="0 0 280 124" width="100%" role="img" aria-label="Overhead plate analysis of miso salmon and jasmine rice with ingredient callouts">
+              <ellipse cx="140" cy="64" rx="56" ry="44" fill="#252a33" stroke="#475060" stroke-width="2"/>
+              <ellipse cx="122" cy="66" rx="22" ry="18" fill="#f3efe6"/>
+              <path d="M132 45c16-4 32 4 38 16 2 8-4 18-14 22-14 4-28-2-31-13-2-10 1-21 7-25z" fill="#e6734d"/>
+              <!-- Callout leaders -->
+              <g stroke="#ff7a4d" stroke-width="1.4" fill="none">
+                <path d="M108 56L72 34H20"/><circle cx="108" cy="56" r="3" fill="#ff7a4d"/>
+                <path d="M164 56L200 34H260"/><circle cx="164" cy="56" r="3" fill="#ff7a4d"/>
+                <path d="M148 82L196 102H260"/><circle cx="148" cy="82" r="3" fill="#34c294"/>
+              </g>
+              <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f6f4ef">
+                <text x="18" y="29">RICE ${clar ? '180g' : '~150g'}</text>
+                <text x="260" y="29" text-anchor="end">SALMON 160g</text>
+                <text x="260" y="97" text-anchor="end" fill="#8be6c6">${clar ? '+1 TBSP OIL' : 'GLAZE ONLY'}</text>
+              </g>
+            </svg>
+          </div>
+          <div style="font-size:12.5px;color:var(--stage-muted)">
+            ${clar ? 'Clarified: "Grilled, 1 tbsp olive oil, 180g cooked jasmine rice"' : 'First pass from meal photo before follow-up clarification'}
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="preset-row" style="margin-bottom:12px">
+            <button type="button" class="preset-pill ${!clar ? 'active' : ''}" data-photo-mode="raw">Initial estimate</button>
+            <button type="button" class="preset-pill ${clar ? 'active' : ''}" data-photo-mode="clarified">With clarification</button>
+          </div>
+          <div class="macro-strip tnum">
+            <div class="macro-cell"><span class="macro-cell-lbl">Calories</span><span class="macro-cell-val">${vals.kcal}</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--protein)">Protein</span><span class="macro-cell-val">${vals.p}g</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--carbs)">Carbs</span><span class="macro-cell-val">${vals.c}g</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--fat)">Fat</span><span class="macro-cell-val">${vals.f}g</span></div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" data-log-wb="photo">Log photo estimate (${vals.kcal} kcal)</button>
+        </div>`;
+    } else {
+      const s = state.recipeScale;
+      const p = Math.round(39.3 * s);
+      const c = Math.round(68 * s);
+      const f = Math.round(18.3 * s);
+      const kcal = Math.round(598 * s);
+      host.innerHTML = `
+        <div class="wb-stage">
+          <div class="wb-row">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--stage-muted)">Batch recipe · yields 4 portions</div>
+              <strong style="font-size:16px;display:block;margin-top:3px">Miso Glazed Salmon Bowl</strong>
+            </div>
+            <span class="mono" style="font-size:15px;font-weight:700;color:var(--accent-bright)">${s}×</span>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--stage-line);font-size:12.5px;color:var(--stage-muted);display:flex;flex-wrap:wrap;gap:8px 14px">
+            <span>Salmon ${Math.round(160 * s)}g</span>
+            <span>Dry rice ${Math.round(80 * s)}g</span>
+            <span>Miso glaze ${Math.round(15 * s)}g</span>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="preset-row" style="margin-bottom:12px">
+            ${[0.5, 1, 1.25, 1.5].map(v => `<button type="button" class="preset-pill ${s === v ? 'active' : ''}" data-recipe-scale="${v}">${v}× portion</button>`).join('')}
+          </div>
+          <div class="macro-strip tnum">
+            <div class="macro-cell"><span class="macro-cell-lbl">Calories</span><span class="macro-cell-val">${kcal}</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--protein)">Protein</span><span class="macro-cell-val">${p}g</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--carbs)">Carbs</span><span class="macro-cell-val">${c}g</span></div>
+            <div class="macro-cell"><span class="macro-cell-lbl" style="color:var(--fat)">Fat</span><span class="macro-cell-val">${f}g</span></div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" data-log-wb="recipe">Log ${s}× portion (${kcal} kcal)</button>
+        </div>`;
+    }
+  }
+
+  function renderWeightCard() {
+    const kg = state.weightUnit === 'kg';
+    const conv = v => kg ? v.toFixed(1) : (v * 2.20462).toFixed(1);
+    const unit = kg ? 'kg' : 'lb';
+    const goal = conv(76.5);
+    const latest = conv(78.2);
+    const delta = kg ? '-1.2 kg' : '-2.6 lb';
+    document.querySelectorAll('.unit-btn').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.unit === state.weightUnit));
+    });
+    document.getElementById('weight-caption').innerHTML = `<strong>${latest} ${unit}</strong> latest · 13.8% body fat`;
+    document.getElementById('weight-delta').textContent = `${delta} / 14d`;
+    document.getElementById('weight-chart-box').innerHTML = `
+      <svg viewBox="0 0 300 128" width="100%" role="img" aria-label="Weight trend dropping from ${conv(79.4)} to ${latest} ${unit} toward goal ${goal} ${unit}">
+        <defs>
+          <linearGradient id="wFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34c294" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#34c294" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="20" y1="98" x2="284" y2="98" stroke="#ff7a4d" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <text x="282" y="92" text-anchor="end" fill="#ff9e78" font-family="ui-monospace, monospace" font-size="9.5">Goal ${goal} ${unit}</text>
+        <path d="M24 24 L88 34 L152 49 L216 58 L278 68 L278 112 L24 112 Z" fill="url(#wFill)"/>
+        <path d="M24 24 L88 34 L152 49 L216 58 L278 68" fill="none" stroke="#34c294" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="24" r="3.5" fill="#f6f4ef"/>
+        <circle cx="88" cy="34" r="3.5" fill="#f6f4ef"/>
+        <circle cx="152" cy="49" r="3.5" fill="#f6f4ef"/>
+        <circle cx="216" cy="58" r="3.5" fill="#f6f4ef"/>
+        <circle cx="278" cy="68" r="5" fill="#34c294" stroke="#fff" stroke-width="2"/>
+        <text x="24" y="16" fill="#a4adbc" font-family="ui-monospace, monospace" font-size="9.5">${conv(79.4)}</text>
+        <text x="278" y="56" text-anchor="end" fill="#f6f4ef" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">${latest} ${unit}</text>
+        <g fill="#8c96a6" font-family="ui-monospace, monospace" font-size="9">
+          <text x="24" y="122">1 Dec</text><text x="152" y="122" text-anchor="middle">8 Dec</text><text x="278" y="122" text-anchor="end">14 Dec</text>
+        </g>
+      </svg>`;
+  }
+
+  function cycleMeal(id, directToggle) {
+    const meal = state.meals.find(m => m.id === id);
+    if (!meal) return;
+    if (directToggle) {
+      meal.status = meal.status === 'eaten' ? 'planned' : 'eaten';
+    } else {
+      const order = ['eaten', 'planned', 'skipped'];
+      meal.status = order[(order.indexOf(meal.status) + 1) % order.length];
+    }
+    state.modified = true;
+    renderInstrument();
+    renderTimeline();
+    showToast(`${meal.label} marked ${meal.status}`);
+  }
+
+  function addMealToLog(item) {
+    const id = 'x' + Date.now().toString(36);
+    state.meals.push({ id, ...item });
+    state.modified = true;
+    renderInstrument();
+    renderTimeline();
+    showToast(`Logged ${item.label} (+${item.kcal} kcal)`);
+  }
+
+  document.addEventListener('click', e => {
+    const stop = e.target.closest('[data-moment]');
+    if (stop) {
+      state.moment = stop.dataset.moment;
+      renderInstrument();
+      renderTimeline();
+      return;
+    }
+
+    const cycleBtn = e.target.closest('[data-cycle-meal]');
+    if (cycleBtn) {
+      cycleMeal(cycleBtn.dataset.cycleMeal, false);
+      return;
+    }
+
+    const quickTog = e.target.closest('[data-quick-toggle]');
+    if (quickTog) {
+      cycleMeal(quickTog.dataset.quickToggle, true);
+      return;
+    }
+
+    const focusMeal = e.target.closest('[data-focus-meal]');
+    if (focusMeal) {
+      const id = focusMeal.dataset.focusMeal;
+      if (MOMENTS[id]) {
+        state.moment = id;
+      } else {
+        const meal = state.meals.find(m => m.id === id);
+        if (meal) {
+          MOMENTS[id] = { idx: meal.group === 'Breakfast' ? 0 : meal.group === 'Lunch' ? 1 : meal.group === 'Dinner' ? 3 : 4, time: meal.time, phase: meal.group, skyX: '55%', glow: 'rgba(255,122,77,0.24)' };
+          state.moment = id;
+        }
+      }
+      renderInstrument();
+      renderTimeline();
+      return;
+    }
+
+    if (e.target.closest('[data-focus-gym]')) {
+      state.moment = 'gym';
+      renderInstrument();
+      renderTimeline();
+      return;
+    }
+
+    const quick = e.target.closest('[data-quick]');
+    if (quick) {
+      const q = QUICK_PICKS[quick.dataset.quick];
+      if (q) addMealToLog(q);
+      return;
+    }
+
+    if (e.target.id === 'reset-day-btn') {
+      state.meals = INITIAL_MEALS.map(m => ({ ...m }));
+      state.moment = 'm3';
+      state.modified = false;
+      renderInstrument();
+      renderTimeline();
+      showToast('Sample day restored');
+      return;
+    }
+
+    const wb = e.target.closest('[data-wb]');
+    if (wb) {
+      state.wbTab = wb.dataset.wb;
+      renderWorkbench();
+      return;
+    }
+
+    const scanPre = e.target.closest('[data-scan-preset]');
+    if (scanPre) {
+      state.scanGrams = Number(scanPre.dataset.scanPreset);
+      const sl = document.getElementById('scan-slider');
+      if (sl) sl.value = String(state.scanGrams);
+      updateScanReadout();
+      return;
+    }
+
+    const photoMode = e.target.closest('[data-photo-mode]');
+    if (photoMode) {
+      state.photoClarified = photoMode.dataset.photoMode === 'clarified';
+      renderWorkbench();
+      return;
+    }
+
+    const rScale = e.target.closest('[data-recipe-scale]');
+    if (rScale) {
+      state.recipeScale = Number(rScale.dataset.recipeScale);
+      renderWorkbench();
+      return;
+    }
+
+    const logWb = e.target.closest('[data-log-wb]');
+    if (logWb) {
+      const kind = logWb.dataset.logWb;
+      if (kind === 'scan') {
+        const g = state.scanGrams;
+        addMealToLog({ group: 'Snacks', time: '16:15', label: 'Arla Kvarg Natural 0.2%', qty: `${g} g`, p: Math.round(12 * g / 100), c: Math.round(3.5 * g / 100), f: Math.round(0.2 * g / 100), kcal: Math.round(64 * g / 100), status: 'eaten', art: 'skyr' });
+      } else if (kind === 'photo') {
+        const clar = state.photoClarified;
+        addMealToLog({ group: 'Dinner', time: '19:20', label: clar ? 'Salmon Bowl (Clarified Photo)' : 'Salmon Bowl (Photo Est.)', qty: '1 plate', p: clar ? 44 : 42, c: clar ? 68 : 58, f: clar ? 22 : 18, kcal: clar ? 646 : 562, status: 'eaten', art: 'salmon' });
+      } else {
+        const s = state.recipeScale;
+        addMealToLog({ group: 'Dinner', time: '19:30', label: `Miso Salmon Bowl (${s}×)`, qty: `${s} portion`, p: Math.round(39.3 * s), c: Math.round(68 * s), f: Math.round(18.3 * s), kcal: Math.round(598 * s), status: 'eaten', art: 'salmon' });
+      }
+      return;
+    }
+
+    const unitBtn = e.target.closest('[data-unit]');
+    if (unitBtn) {
+      state.weightUnit = unitBtn.dataset.unit;
+      renderWeightCard();
+      return;
+    }
+
+    const shopBtn = e.target.closest('[data-shop]');
+    if (shopBtn) {
+      const next = shopBtn.getAttribute('aria-pressed') !== 'true';
+      shopBtn.setAttribute('aria-pressed', String(next));
+      shopBtn.querySelector('.shop-check').textContent = next ? '✓' : '';
+      return;
+    }
+
+    const themeBtn = e.target.closest('[data-set-theme]');
+    if (themeBtn) {
+      const th = themeBtn.dataset.setTheme;
+      document.documentElement.setAttribute('data-theme', th);
+      document.querySelectorAll('[data-set-theme]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.setTheme === th));
+      });
+      showToast(`Theme switched to ${th[0].toUpperCase() + th.slice(1)}`);
+    }
+  });
+
+  function updateScanReadout() {
+    const g = state.scanGrams;
+    const p = +(12 * g / 100).toFixed(1);
+    const c = +(3.5 * g / 100).toFixed(1);
+    const f = +(0.2 * g / 100).toFixed(1);
+    const kcal = Math.round(64 * g / 100);
+    const t = document.getElementById('wb-scan-g-top'); if (t) t.textContent = `${g} g`;
+    const l = document.getElementById('wb-scan-g-lbl'); if (l) l.textContent = `${g} g`;
+    const k = document.getElementById('wb-scan-kcal'); if (k) k.textContent = kcal;
+    const pe = document.getElementById('wb-scan-p'); if (pe) pe.textContent = `${p}g`;
+    const ce = document.getElementById('wb-scan-c'); if (ce) ce.textContent = `${c}g`;
+    const fe = document.getElementById('wb-scan-f'); if (fe) fe.textContent = `${f}g`;
+    const b = document.getElementById('wb-scan-add'); if (b) b.textContent = `Add ${g}g to timeline (${kcal} kcal)`;
+    document.querySelectorAll('[data-scan-preset]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.scanPreset) === g);
+    });
+  }
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'scan-slider') {
+      state.scanGrams = Number(e.target.value);
+      updateScanReadout();
+    }
+  });
+
+  renderInstrument();
+  renderTimeline();
+  renderWorkbench();
+  renderWeightCard();
+})();
+</script>
+</body>
+</html>
