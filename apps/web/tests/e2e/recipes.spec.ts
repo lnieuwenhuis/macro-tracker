@@ -87,9 +87,9 @@ test("builds a recipe, logs a portion, and the logged entry reflects the scaled 
     has: page.getByRole("heading", { name: `${recipeLabel} (1 portion)` }),
   });
   await expect(loggedCard).toBeVisible();
-  await expect(loggedCard).toContainText("P 10g");
-  await expect(loggedCard).toContainText("C 20g");
-  await expect(loggedCard).toContainText("F 5g");
+  await expect(loggedCard).toContainText("Protein 10g");
+  await expect(loggedCard).toContainText("carbs 20g");
+  await expect(loggedCard).toContainText("fat 5g");
   await expect(loggedCard).toContainText("150 kcal");
 });
 
@@ -136,8 +136,8 @@ test("DATA-04: logging a recipe portion twice in rapid succession only creates o
   });
   // clientMutationId collapses the duplicate at the backend's unique index.
   await expect(loggedCards).toHaveCount(1);
-  await expect(loggedCards).toContainText("P 15g");
-  await expect(loggedCards).toContainText("C 45g");
-  await expect(loggedCards).toContainText("F 8g");
+  await expect(loggedCards).toContainText("Protein 15g");
+  await expect(loggedCards).toContainText("carbs 45g");
+  await expect(loggedCards).toContainText("fat 8g");
   await expect(loggedCards).toContainText("320 kcal");
 });

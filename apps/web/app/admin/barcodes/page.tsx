@@ -1,6 +1,7 @@
+import styles from "@/components/admin-pace.module.css";
 import { listAdminBarcodeProducts } from "@macro-tracker/db";
 
-import { AdminFormField } from "@/components/admin-form-field";
+import { AdminBarcodeFields } from "@/components/admin-form-field";
 import {
   AdminBarcodeProductRow,
   AdminFilterInput,
@@ -23,9 +24,7 @@ type AdminBarcodesPageProps = {
   }>;
 };
 
-export default async function AdminBarcodesPage({
-  searchParams,
-}: AdminBarcodesPageProps) {
+export default async function AdminBarcodesPage({ searchParams }: AdminBarcodesPageProps) {
   const adminUser = await requireAdminUser();
   const params = await searchParams;
   const page = Number(params.page ?? "1");
@@ -40,41 +39,18 @@ export default async function AdminBarcodesPage({
   });
 
   return (
-    <div className="space-y-6">
+    <div className={styles.column}>
       {params.error ? <AdminNotice tone="error">{params.error}</AdminNotice> : null}
 
       <AdminSection
-        title="Create Barcode Record"
-        description="Add a shared catalogue item directly from the admin panel."
+        title={`${result.pagination.totalItems} products`}
+        action={
+          <a href="#create-barcode" className={styles.pageLink}>
+            Add product
+          </a>
+        }
       >
-        <form
-          action={createAdminBarcodeProductAction}
-          className="grid gap-3 md:grid-cols-2 xl:grid-cols-4"
-        >
-          <AdminFormField label="Barcode" name="barcode" required />
-          <AdminFormField label="Name" name="name" required />
-          <AdminFormField label="Brand" name="brands" />
-          <AdminFormField label="Serving size (g)" name="servingSizeG" type="number" step="0.1" />
-          <AdminFormField label="Protein (g)" name="proteinG" type="number" step="0.1" required />
-          <AdminFormField label="Carbs (g)" name="carbsG" type="number" step="0.1" required />
-          <AdminFormField label="Fat (g)" name="fatG" type="number" step="0.1" required />
-          <AdminFormField label="Calories" name="caloriesKcal" type="number" step="1" required />
-          <div className="md:col-span-2 xl:col-span-4">
-            <button
-              type="submit"
-              className="rounded-2xl bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Create barcode
-            </button>
-          </div>
-        </form>
-      </AdminSection>
-
-      <AdminSection
-        title="Barcode Catalogue"
-        description="Search, filter, and inspect all shared barcode records."
-      >
-        <form className="grid gap-3 md:grid-cols-[1.6fr_0.8fr_1fr_auto]">
+        <form className={styles.filters}>
           <AdminFilterInput
             type="search"
             name="q"
@@ -82,6 +58,7 @@ export default async function AdminBarcodesPage({
             defaultValue={q}
           />
           <AdminFilterSelect
+            aria-label="Filter by status"
             name="status"
             defaultValue={status}
           >
@@ -98,28 +75,32 @@ export default async function AdminBarcodesPage({
           <AdminFilterSubmitButton />
         </form>
 
-        <div className="mt-5 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-[11px] uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-              <tr>
-                <th className="pb-3 pr-4">Product</th>
-                <th className="pb-3 pr-4">Barcode</th>
-                <th className="pb-3 pr-4">Source</th>
-                <th className="pb-3 pr-4">Status</th>
-                <th className="pb-3">Updated</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border)]">
-              {result.items.map((item) => (
-                <AdminBarcodeProductRow
-                  key={item.id}
-                  product={item}
-                  detail="full"
-                  timestamp="updated"
-                />
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-4">
+          {result.items.length === 0 ? (
+            <AdminNotice>No barcodes match these filters.</AdminNotice>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Barcode</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.items.map((item) => (
+                  <AdminBarcodeProductRow
+                    key={item.id}
+                    product={item}
+                    detail="full"
+                    timestamp="updated"
+                  />
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         <AdminPaginationLinks
@@ -132,6 +113,18 @@ export default async function AdminBarcodesPage({
           pagination={result.pagination}
         />
       </AdminSection>
+      <div id="create-barcode">
+        <AdminSection title="Create barcode record">
+          <form action={createAdminBarcodeProductAction} className={styles.productForm}>
+            <AdminBarcodeFields />
+            <div>
+              <button type="submit" className={styles.action}>
+                Create barcode
+              </button>
+            </div>
+          </form>
+        </AdminSection>
+      </div>
     </div>
   );
 }

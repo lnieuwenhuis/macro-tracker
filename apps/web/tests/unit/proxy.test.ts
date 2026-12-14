@@ -148,6 +148,16 @@ describe("proxy session refresh", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
+  it("serves the public landing page but keeps private day links and mutations protected", async () => {
+    mocked.verifySessionToken.mockResolvedValue(null);
+    const visit = (path: string, method = "GET") => proxy(proxyRequest("trusted.example", { path, method }));
+    expect((await visit("/")).headers.get("location")).toBeNull();
+    expect((await visit("/?date=2026-03-19")).headers.get("location")).toMatch(/\/login$/);
+    expect((await visit("/?compose=photo")).headers.get("location")).toMatch(/\/login$/);
+    expect((await visit("/", "POST")).headers.get("location")).toMatch(/\/login$/);
+    expect(mocked.applySessionCookie).not.toHaveBeenCalled();
+  });
+
   describe("public path allowlist", () => {
     // Extension match must anchor to the basename, not `pathname.endsWith`.
     it.each([

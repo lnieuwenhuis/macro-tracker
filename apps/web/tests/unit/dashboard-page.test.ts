@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocked = vi.hoisted(() => ({
+  getRequestSession: vi.fn(),
   getDailySummary: vi.fn(),
   getDashboardQuickAddCandidates: vi.fn(),
   getGymHomeSummary: vi.fn(),
   getUserGoals: vi.fn(),
   loadOnboardedPageContext: vi.fn(),
 }));
+
+vi.mock("@/lib/auth", () => ({ getRequestSession: mocked.getRequestSession }));
 
 vi.mock("@macro-tracker/db", async () => (await import("./helpers/mock-db")).mockDbModule(mocked));
 
@@ -23,6 +26,7 @@ import HomePage from "@/app/page";
 describe("dashboard page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocked.getRequestSession.mockResolvedValue({ userId: "user-1" });
     mocked.getDailySummary.mockResolvedValue({ meals: [], mealGroups: [] });
     mocked.getDashboardQuickAddCandidates.mockResolvedValue([]);
     mocked.getGymHomeSummary.mockResolvedValue({
@@ -30,6 +34,13 @@ describe("dashboard page", () => {
       pendingInviteCount: 0,
     });
     mocked.getUserGoals.mockResolvedValue(null);
+  });
+
+  it("keeps the public sample day independent of private account data", async () => {
+    mocked.getRequestSession.mockResolvedValueOnce(null);
+    await HomePage({ searchParams: Promise.resolve({}) });
+    expect(mocked.loadOnboardedPageContext).not.toHaveBeenCalled();
+    expect(mocked.getDailySummary).not.toHaveBeenCalled();
   });
 
   it("remounts the dashboard shell when the selected date changes", async () => {

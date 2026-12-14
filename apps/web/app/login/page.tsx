@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import styles from "@/components/account.module.css";
+import { PaceMark } from "@/components/pace-brand";
 import { ShooLoginButton } from "@/components/shoo-login-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentSessionUser } from "@/lib/auth";
@@ -29,33 +32,20 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const loggedOut = clearIdentityOnMount;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-6 sm:px-6 sm:py-12">
-      <div className="rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[0_24px_90px_rgba(66,37,23,0.14)] backdrop-blur sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-muted-strong)]">
-            Macro Tracker
-          </p>
-          <ThemeToggle />
-        </div>
-        <h1 className="mt-5 font-serif text-3xl leading-tight text-[var(--color-ink)] sm:text-4xl">
-          Daily macros, built for your phone.
-        </h1>
-        <p className="mt-4 text-sm leading-7 text-[var(--color-muted)]">
-          Sign in with your Google account to log meals, review daily
-          totals, and compare your weekly and monthly averages.
-        </p>
+    <main className={`${styles.page} ${styles.authPage}`}>
+      <header className={styles.header}>
+        <Link className={styles.link} href="/" prefetch={false}>
+          <span aria-hidden="true">←</span> Home
+        </Link>
+        <ThemeToggle />
+      </header>
+      <div className={styles.auth}>
+        <PaceMark className={styles.mark} />
+        <h1>Macro Tracker</h1>
+        <p>Sign in to access your food log, recipes and daily goals.</p>
 
-        {loggedOut ? (
-          <p className="mt-5 rounded-2xl bg-[var(--color-card-muted)] px-4 py-3 text-sm text-[var(--color-muted-strong)]">
-            You have been signed out.
-          </p>
-        ) : null}
-
-        {errorMessage ? (
-          <p className="mt-5 rounded-2xl border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-4 py-3 text-sm text-[var(--color-danger)]">
-            {errorMessage}
-          </p>
-        ) : null}
+        {loggedOut ? <p role="status">You have been signed out.</p> : null}
+        {errorMessage ? <p role="alert">{errorMessage}</p> : null}
 
         <div className="mt-7">
           <ShooLoginButton

@@ -2,6 +2,22 @@
 
 import { roundToSingleDecimal } from "@/lib/numbers";
 
+import styles from "./planning.module.css";
+
+export function MacroLine({ proteinG, carbsG, fatG }: {
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+}) {
+  return (
+    <div className={styles.macroLine}>
+      <span>P {roundToSingleDecimal(proteinG)}g</span>
+      <span>C {roundToSingleDecimal(carbsG)}g</span>
+      <span>F {roundToSingleDecimal(fatG)}g</span>
+    </div>
+  );
+}
+
 type RecipeTotalsBarProps = {
   totalProteinG: number;
   totalCarbsG: number;
@@ -24,46 +40,23 @@ export function RecipeTotalsBar({
   const perCalories = Math.round(totalCaloriesKcal / safeParts);
 
   return (
-    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
-      <div className="mb-3">
-        <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-          Total Recipe
-        </h3>
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[12px] font-semibold text-[var(--color-bar-protein)]">
-            P {roundToSingleDecimal(totalProteinG)}g
-          </span>
-          <span className="text-[12px] font-semibold text-[var(--color-bar-carbs)]">
-            C {roundToSingleDecimal(totalCarbsG)}g
-          </span>
-          <span className="text-[12px] font-semibold text-[var(--color-bar-fat)]">
-            F {roundToSingleDecimal(totalFatG)}g
-          </span>
-          <span className="text-[12px] font-semibold text-[var(--color-muted-strong)]">
-            {Math.round(totalCaloriesKcal)} kcal
-          </span>
-        </div>
-      </div>
-
-      <div className="border-t border-[var(--color-border)] pt-3">
-        <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+    <div className={styles.totals} aria-live="polite">
+      <div>
+        <h3 className={styles.caption}>
           Per Portion ({safeParts} portion{safeParts !== 1 ? "s" : ""})
         </h3>
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[12px] font-semibold text-[var(--color-bar-protein)]">
-            P {perProtein}g
-          </span>
-          <span className="text-[12px] font-semibold text-[var(--color-bar-carbs)]">
-            C {perCarbs}g
-          </span>
-          <span className="text-[12px] font-semibold text-[var(--color-bar-fat)]">
-            F {perFat}g
-          </span>
-          <span className="text-sm font-bold tabular-nums text-[var(--color-ink)]">
-            {perCalories}
-            <span className="ml-0.5 text-xs font-semibold text-[var(--color-muted)]">kcal</span>
-          </span>
+        <p className={styles.energy}>{perCalories} <small>kcal</small></p>
+        <div className={styles.splitBar} aria-hidden="true">
+          <span style={{ flex: totalProteinG * 4 }} />
+          <span style={{ flex: totalCarbsG * 4 }} />
+          <span style={{ flex: totalFatG * 9 }} />
         </div>
+        <MacroLine proteinG={perProtein} carbsG={perCarbs} fatG={perFat} />
+      </div>
+      <div className={styles.list}>
+        <h3 className={`${styles.caption} pt-3`}>Total Recipe</h3>
+        <strong>{Math.round(totalCaloriesKcal)} kcal</strong>
+        <MacroLine proteinG={totalProteinG} carbsG={totalCarbsG} fatG={totalFatG} />
       </div>
     </div>
   );

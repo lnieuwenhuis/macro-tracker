@@ -18,12 +18,14 @@ import { parsePositiveNumber } from "@/lib/numbers";
 import { getLocalDateString } from "@/lib/startup-date";
 import { useActionRunner } from "@/lib/use-action-runner";
 
+import styles from "./account.module.css";
 import {
   MacroCalculatorPanel,
   formatMacroInputValue,
   type MacroTargetDraft,
 } from "./macro-calculator-panel";
 import { NumberInputField } from "./number-input-field";
+import { PaceBrand } from "./pace-brand";
 import { getPresetDraftError, presetDraftToInput } from "./preset-modal";
 import { ThemePicker } from "./theme-toggle";
 
@@ -31,9 +33,6 @@ type OnboardingShellProps = {
   userEmail: string;
   preferredWeightUnit: WeightUnit;
 };
-
-const ONBOARDING_NUMBER_INPUT_CLASS =
-  "w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 pr-14 text-sm font-semibold text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]";
 
 function OnboardingNumberInput({
   label,
@@ -56,9 +55,9 @@ function OnboardingNumberInput({
       value={value}
       unit={unit}
       step={unit === "kcal" ? "1" : "0.1"}
-      fieldClassName="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]"
-      inputClassName={ONBOARDING_NUMBER_INPUT_CLASS}
-      unitClassName="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-muted)]"
+      fieldClassName={`${styles.caption} mb-1.5`}
+      inputClassName={`${styles.field} ${unit === "kcal" ? styles.energy : styles.number}`}
+      unitClassName="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--color-muted)]"
       inputRef={inputRef}
       invalid={invalid}
       onChange={onChange}
@@ -89,6 +88,8 @@ export function OnboardingShell({
   const [templateCarbs, setTemplateCarbs] = useState("");
   const [templateFat, setTemplateFat] = useState("");
   const [templateCalories, setTemplateCalories] = useState("");
+  const goalsHeading = useRef<HTMLHeadingElement>(null);
+  const templateDetails = useRef<HTMLDetailsElement>(null);
   const caloriesRef = useRef<HTMLInputElement>(null);
   const proteinRef = useRef<HTMLInputElement>(null);
   const carbsRef = useRef<HTMLInputElement>(null);
@@ -142,6 +143,7 @@ export function OnboardingShell({
     setFat(formatMacroInputValue(targets.fatG));
     setInvalidFields({});
     clearError();
+    goalsHeading.current?.focus();
   }
 
   function failWith(field: string, message: string) {
@@ -206,6 +208,7 @@ export function OnboardingShell({
       ] as const) {
         const native = snapshotNumberValidity(check.ref.current);
         if (native.badInput || native.rangeUnderflow || native.rangeOverflow) {
+          if (templateDetails.current) templateDetails.current.open = true;
           failWith(check.field, `${check.label} is not a valid number yet. Finish or clear it before saving.`);
           return;
         }
@@ -219,6 +222,7 @@ export function OnboardingShell({
         caloriesKcal: templateCalories,
       });
       if (templateError) {
+        if (templateDetails.current) templateDetails.current.open = true;
         setError(templateError);
         return;
       }
@@ -268,26 +272,24 @@ export function OnboardingShell({
   }
 
   return (
-    <main className="min-h-screen bg-[var(--color-app-bg)] px-4 py-[calc(1rem+env(safe-area-inset-top))] text-[var(--color-ink)]">
-      <div className="mx-auto flex min-h-[calc(100vh-2rem)] w-full max-w-3xl flex-col justify-center">
-        <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--color-muted-strong)]">
-            Macro Tracker
-          </p>
-          <h1 className="mt-2 font-serif text-4xl">Set up your tracker</h1>
-          <p className="mt-2 text-sm text-[var(--color-muted)]">{userEmail}</p>
-        </div>
-
-        <div className="space-y-4">
-          <MacroCalculatorPanel
-            disabled={isPending}
-            applyLabel="Apply to daily goals"
-            onApplyTargets={applyCalculatedTargets}
-          />
-
-          <section className="rounded-[1.75rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-            <h2 className="text-sm font-bold text-[var(--color-ink)]">Daily goals</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <PaceBrand />
+        <span className="text-sm text-[var(--color-muted)]">{userEmail}</span>
+      </header>
+      <div className={styles.title}>
+        <span className={styles.caption}>Account</span>
+        <h1>Set up your tracker</h1>
+        <p>Fill in what you know. You can set or change your targets later.</p>
+        <a className={styles.link} href="#macro-calculator">
+          Use the macro calculator <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+      <div className={styles.columns}>
+        <div className="min-w-0 space-y-8">
+          <section className={styles.block}>
+            <h2 ref={goalsHeading} tabIndex={-1} className={styles.sectionTitle}>Daily goals</h2>
+            <div className={styles.fields}>
               <OnboardingNumberInput label="Calories" unit="kcal" value={calories} inputRef={caloriesRef} invalid={invalidFields.Calories} onChange={(v) => { setCalories(v); setInvalidFields((prev) => ({ ...prev, Calories: false })); clearError(); }} />
               <OnboardingNumberInput label="Protein" unit="g" value={protein} inputRef={proteinRef} invalid={invalidFields.Protein} onChange={(v) => { setProtein(v); setInvalidFields((prev) => ({ ...prev, Protein: false })); clearError(); }} />
               <OnboardingNumberInput label="Carbs" unit="g" value={carbs} inputRef={carbsRef} invalid={invalidFields.Carbs} onChange={(v) => { setCarbs(v); setInvalidFields((prev) => ({ ...prev, Carbs: false })); clearError(); }} />
@@ -295,17 +297,17 @@ export function OnboardingShell({
             </div>
           </section>
 
-          <section className="rounded-[1.75rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-            <h2 className="text-sm font-bold text-[var(--color-ink)]">Weight</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <label>
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Weight</h2>
+            <div className="grid grid-cols-2 gap-3 min-[450px]:grid-cols-[6rem_repeat(2,minmax(0,1fr))]">
+              <label className="col-span-2 min-[450px]:col-span-1">
+                <span className={`${styles.caption} mb-1.5`}>
                   Unit
                 </span>
                 <select
                   value={unit}
                   onChange={(event) => changeUnit(event.target.value as WeightUnit)}
-                  className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)] outline-none focus:border-[var(--color-accent)]"
+                  className={styles.field}
                 >
                   <option value="kg">kg</option>
                   <option value="lb">lb</option>
@@ -315,40 +317,104 @@ export function OnboardingShell({
               <OnboardingNumberInput label="Goal" unit={unit} value={goalWeight} inputRef={goalWeightRef} invalid={invalidFields.Goal} onChange={(v) => editWeight(v, setGoalWeight, setGoalWeightCanonicalKg, "Goal")} />
             </div>
           </section>
-
-          <section className="rounded-[1.75rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-            <h2 className="text-sm font-bold text-[var(--color-ink)]">Starter template</h2>
+        </div>
+        <div className="min-w-0 space-y-8">
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Starter template</h2>
+            <p className="text-sm text-[var(--color-muted)]">Save a food you eat often to reuse its nutrition details.</p>
             <input
               type="text"
               value={templateLabel}
-              onChange={(event) => setTemplateLabel(event.target.value)}
+              onChange={(event) => {
+                if (!templateLabel.trim() && event.target.value.trim() && templateDetails.current) {
+                  templateDetails.current.open = true;
+                }
+                setTemplateLabel(event.target.value);
+                clearError();
+              }}
               placeholder="Optional favorite food"
-              className="mt-4 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none focus:border-[var(--color-accent)]"
+              aria-label="Favorite food name"
+              className={styles.field}
             />
-            <div className="mt-3 grid gap-3 sm:grid-cols-4">
-              <OnboardingNumberInput label="Protein" unit="g" value={templateProtein} inputRef={templateProteinRef} invalid={invalidFields["Template protein"]} onChange={(v) => { setTemplateProtein(v); clearError(); }} />
-              <OnboardingNumberInput label="Carbs" unit="g" value={templateCarbs} inputRef={templateCarbsRef} invalid={invalidFields["Template carbs"]} onChange={(v) => { setTemplateCarbs(v); clearError(); }} />
-              <OnboardingNumberInput label="Fat" unit="g" value={templateFat} inputRef={templateFatRef} invalid={invalidFields["Template fat"]} onChange={(v) => { setTemplateFat(v); clearError(); }} />
-              <OnboardingNumberInput label="Calories" unit="kcal" value={templateCalories} inputRef={templateCaloriesRef} invalid={invalidFields["Template calories"]} onChange={(v) => { setTemplateCalories(v); clearError(); }} />
-            </div>
+            <details ref={templateDetails} className="group">
+              <summary className="flex min-h-11 items-center justify-between border-y border-[var(--color-border)] font-semibold">
+                Template nutrition
+                <span aria-hidden="true" className="text-[var(--color-accent)] group-open:rotate-45">+</span>
+              </summary>
+              <div className={`${styles.fields} mt-4`}>
+                <OnboardingNumberInput
+                  label="Protein"
+                  unit="g"
+                  value={templateProtein}
+                  inputRef={templateProteinRef}
+                  invalid={invalidFields["Template protein"]}
+                  onChange={(value) => {
+                    setTemplateProtein(value);
+                    setInvalidFields((prev) => ({ ...prev, "Template protein": false }));
+                    clearError();
+                  }}
+                />
+                <OnboardingNumberInput
+                  label="Carbs"
+                  unit="g"
+                  value={templateCarbs}
+                  inputRef={templateCarbsRef}
+                  invalid={invalidFields["Template carbs"]}
+                  onChange={(value) => {
+                    setTemplateCarbs(value);
+                    setInvalidFields((prev) => ({ ...prev, "Template carbs": false }));
+                    clearError();
+                  }}
+                />
+                <OnboardingNumberInput
+                  label="Fat"
+                  unit="g"
+                  value={templateFat}
+                  inputRef={templateFatRef}
+                  invalid={invalidFields["Template fat"]}
+                  onChange={(value) => {
+                    setTemplateFat(value);
+                    setInvalidFields((prev) => ({ ...prev, "Template fat": false }));
+                    clearError();
+                  }}
+                />
+                <OnboardingNumberInput
+                  label="Calories"
+                  unit="kcal"
+                  value={templateCalories}
+                  inputRef={templateCaloriesRef}
+                  invalid={invalidFields["Template calories"]}
+                  onChange={(value) => {
+                    setTemplateCalories(value);
+                    setInvalidFields((prev) => ({ ...prev, "Template calories": false }));
+                    clearError();
+                  }}
+                />
+              </div>
+            </details>
           </section>
 
-          <section className="rounded-[1.75rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-            <h2 className="mb-4 text-sm font-bold text-[var(--color-ink)]">Theme</h2>
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Appearance</h2>
             <ThemePicker />
           </section>
+          {error ? <p className={styles.error} role="alert">{error}</p> : null}
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={submit}
+            className={styles.primary}
+          >
+            {isPending ? "Saving..." : "Start tracking"}
+          </button>
         </div>
-
-        {error ? <p className="mt-4 text-sm text-[var(--color-danger)]">{error}</p> : null}
-
-        <button
-          type="button"
+      </div>
+      <div className="mt-10">
+        <MacroCalculatorPanel
           disabled={isPending}
-          onClick={submit}
-          className="mt-5 rounded-2xl bg-[var(--color-accent)] px-5 py-4 text-sm font-bold text-white transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
-        >
-          {isPending ? "Saving..." : "Start tracking"}
-        </button>
+          applyLabel="Apply to daily goals"
+          onApplyTargets={applyCalculatedTargets}
+        />
       </div>
     </main>
   );

@@ -1,0 +1,588 @@
+.pageHeading,
+.heading,
+.inline,
+.row,
+.actions,
+.recipeToggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pageHeading,
+.heading,
+.row {
+  justify-content: space-between;
+}
+
+.pageHeading {
+  margin-bottom: 20px;
+  padding-left: 14px;
+  border-left: 3px solid var(--color-accent);
+}
+
+.pageHeading h1 {
+  margin-top: 5px;
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.055em;
+}
+
+.caption,
+.nav,
+.modes,
+.count,
+.macroLine,
+.value,
+.fieldName,
+.ingredient label > span {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.caption,
+.fieldName,
+.ingredient label > span {
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--color-muted-strong);
+}
+
+.pageHeading .caption {
+  color: var(--color-accent);
+}
+
+.page {
+  container-type: inline-size;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.page :where(section, div, article, label) {
+  min-width: 0;
+}
+
+.nav,
+.modes {
+  display: flex;
+  font-size: clamp(.75rem, 3.4cqi, .875rem);
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.nav {
+  border-bottom: 1px solid var(--color-border);
+  gap: clamp(4px, 2cqi, 24px);
+}
+
+.nav a,
+.modes button {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  color: var(--color-muted);
+}
+
+.nav a {
+  border-bottom: 2px solid transparent;
+}
+
+.nav a[aria-current] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.modes {
+  max-width: 28rem;
+  background: var(--color-surface);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.modes button {
+  flex: 1;
+  border-radius: 6px;
+}
+
+.modes [aria-selected="true"] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.split,
+.column,
+.editor,
+.ingredients {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+
+.column {
+  gap: 20px;
+}
+
+.heading {
+  min-height: 44px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.heading :is(h2,h3) {
+  font-size: clamp(1.25rem, 4.7cqi, 1.65rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.inline,
+.actions {
+  gap: 8px;
+}
+
+.inline input {
+  flex: 1;
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions > :first-child {
+  flex: 1 1 auto;
+}
+
+.primary,
+.secondary,
+.action,
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.primary,
+.secondary,
+.icon {
+  border-radius: 7px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.secondary,
+.icon {
+  background: var(--color-card-muted);
+  color: var(--color-ink);
+}
+
+.icon {
+  min-width: 44px;
+  padding-inline: 8px;
+}
+
+.action {
+  color: var(--color-accent);
+  min-width: 44px;
+}
+
+.page :disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.page :where(input:not([type="checkbox"], [type="radio"]), select) {
+  min-height: 46px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 8px 11px;
+  font-size: 1rem;
+}
+
+.page :where(input, select):focus {
+  border-color: var(--color-accent);
+}
+
+.fieldName,
+.ingredient label > span {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.fields,
+.nutrients,
+.dates {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: end;
+}
+
+.dates {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+
+.list {
+  border-top: 1px solid var(--color-border);
+}
+
+.row,
+.recipe {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row,
+.recipeToggle {
+  min-height: 68px;
+  padding-block: 14px;
+}
+
+.recipeList {
+  border-top: 1px solid var(--color-border);
+}
+
+.recipeToggle[aria-expanded="true"] h3 {
+  color: var(--color-accent);
+}
+
+.row :is(h3, h4),
+.recipeToggle h3,
+.name {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+.meta,
+.empty,
+.error {
+  font-size: .875rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.meta {
+  margin-top: 4px;
+}
+
+.empty,
+.error {
+  padding: 16px;
+  background: var(--color-surface);
+  border-radius: 7px;
+}
+
+.error {
+  color: var(--color-danger);
+  border-left: 3px solid currentColor;
+}
+
+.value {
+  font-size: .95rem;
+  font-weight: 600;
+  text-align: right;
+  flex: none;
+  max-width: 42%;
+}
+
+.value small {
+  display: block;
+  color: var(--color-muted);
+  font-size: .75rem;
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--color-border);
+  margin-block: 24px;
+}
+
+.counts a {
+  padding: 14px 0;
+  font-weight: 600;
+  font-size: .88rem;
+}
+
+.counts a[aria-current] {
+  color: var(--color-accent);
+}
+
+.count {
+  display: block;
+  color: var(--color-muted);
+  font-size: .75rem;
+  margin-top: 4px;
+}
+
+.shoppingItem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: 1;
+  cursor: pointer;
+}
+
+.shoppingItem input {
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+  height: 20px;
+  width: 20px;
+}
+
+.shoppingItem input:checked + span {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.recipeToggle {
+  width: 100%;
+  text-align: left;
+}
+
+.recipeToggle > div {
+  flex: 1;
+}
+
+.recipeToggle > svg {
+  color: var(--color-muted);
+  flex: none;
+}
+
+.recipeDetails,
+.ingredient,
+.totals {
+  border-radius: 9px;
+  padding: clamp(12px, 2.6cqi, 24px);
+  background: var(--color-surface);
+}
+
+.recipeDetails {
+  display: grid;
+  gap: 22px;
+  margin-bottom: 16px;
+  container-type: inline-size;
+}
+
+.statusOptions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.statusOptions label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--color-muted-strong);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.statusOptions label:has(:checked) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 9%, transparent);
+}
+
+.statusOptions label:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.macroLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: .8rem;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.macroLine span:nth-child(1),
+.nutrients label:nth-child(1) > span { color: var(--color-bar-protein); }
+.macroLine span:nth-child(2),
+.nutrients label:nth-child(2) > span { color: var(--color-bar-carbs); }
+.macroLine span:nth-child(3),
+.nutrients label:nth-child(3) > span { color: var(--color-bar-fat); }
+
+.ingredient {
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+
+.ingredient .inline {
+  align-items: end;
+}
+
+.ingredient input,
+.ingredient select,
+.recipeDetails input,
+.recipeDetails select {
+  background: var(--color-app-bg);
+}
+
+.ingredient input[type="number"] {
+  padding-right: 36px;
+}
+
+.ingredient input[name="quantity"] {
+  padding-right: 8px;
+}
+
+.ingredient input[name="caloriesKcal"] {
+  padding-right: 44px;
+}
+
+.ingredient input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.totals {
+  display: grid;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: clamp(2rem, 7cqi, 3.5rem);
+  letter-spacing: -.06em;
+  font-weight: 750;
+  line-height: 1.15;
+  margin-block: 4px 10px;
+}
+
+.energy small {
+  font-size: .9rem;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.splitBar {
+  height: 7px;
+  display: flex;
+  gap: 2px;
+  margin-block: 10px;
+  mask-image: repeating-linear-gradient(90deg, black 0 calc(4% - 2px), transparent calc(4% - 2px) 4%);
+}
+
+.splitBar span:nth-child(1) { background: var(--color-bar-protein); }
+.splitBar span:nth-child(2) { background: var(--color-bar-carbs); }
+.splitBar span:nth-child(3) { background: var(--color-bar-fat); }
+
+@media (hover: hover) {
+  .nav a:hover,
+  .modes button:not([aria-selected="true"]):hover,
+  .counts a:hover,
+  .icon:hover,
+  .recipeToggle:hover h3,
+  a.row:hover .name {
+    color: var(--color-accent);
+  }
+  .primary:enabled:hover,
+  a.primary:hover,
+  .secondary:enabled:hover { filter: brightness(1.08); }
+}
+
+@container (min-width: 480px) {
+  .nutrients {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.22fr);
+  }
+}
+
+@container (min-width: 680px) {
+  .nav {
+    justify-content: start;
+  }
+  .nav a {
+    flex-grow: 0;
+    padding-inline: 14px;
+  }
+  .split,
+  .editor {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: clamp(28px, 4cqi, 64px);
+  }
+  .recipeDetails {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: clamp(24px, 5cqi, 65px);
+  }
+  .recipeToggle > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
+  }
+  .recipeToggle .macroLine {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    align-self: center;
+  }
+  .recipeToggle .value small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .split > :last-child,
+  .editor > .ingredients {
+    border-left: 1px solid var(--color-border);
+    padding-left: clamp(20px, 3cqi, 40px);
+  }
+  .editor > .ingredients {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .editor {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  }
+  .editor > .column:last-child {
+    position: sticky;
+    top: calc(20px + env(safe-area-inset-top));
+  }
+}
+
+@container (max-width: 320px) {
+  .nav { gap: 0; font-size: .72rem; }
+  .primary,
+  .secondary { padding-inline: 11px; }
+  .macroLine { gap: 3px 8px; }
+  .recipeToggle { gap: 7px; }
+  .recipeToggle .value { font-size: .83rem; }
+  .fields { gap: 8px; }
+}

@@ -1,21 +1,20 @@
 "use client";
 
+import { getISODay, parseISO } from "date-fns";
 import { type FormEvent, useState } from "react";
 
 import type { GymSlot } from "@macro-tracker/db";
 import { minutesToTimeInput, timeInputToMinutes } from "@/lib/gym-time";
 
 import { CompactModal } from "./compact-modal";
-import {
-  PRIMARY_BUTTON_CLASS,
-  SECONDARY_BUTTON_CLASS,
-  TEXT_INPUT_CLASS,
-  WEEKDAY_LABELS,
-} from "./gym-ui";
+import { WEEKDAY_LABELS } from "./gym-ui";
+import styles from "./gym.module.css";
 
 type GymSlotFormModalProps = {
   mode: "create" | "edit";
   slot: GymSlot | null;
+  selectedDate: string;
+  saveError: string | null;
   isPending: boolean;
   onClose: () => void;
   onSubmit: (input: {
@@ -33,6 +32,8 @@ type GymSlotFormModalProps = {
 export function GymSlotFormModal({
   mode,
   slot,
+  selectedDate,
+  saveError,
   isPending,
   onClose,
   onSubmit,
@@ -42,8 +43,8 @@ export function GymSlotFormModal({
   const [recurrence, setRecurrence] = useState<"once" | "weekly">(
     slot?.recurrence ?? "weekly",
   );
-  const [slotDate, setSlotDate] = useState(slot?.slotDate ?? "");
-  const [weekday, setWeekday] = useState(slot?.weekday ?? 1);
+  const [slotDate, setSlotDate] = useState(slot?.slotDate ?? selectedDate);
+  const [weekday, setWeekday] = useState(slot?.weekday ?? getISODay(parseISO(selectedDate)));
   const [startTime, setStartTime] = useState(
     slot ? minutesToTimeInput(slot.startMinute) : "17:00",
   );
@@ -61,12 +62,12 @@ export function GymSlotFormModal({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (isPending) return;
+    setFormError(null);
     const startMinute = timeInputToMinutes(startTime, "start");
     const endMinute = timeInputToMinutes(endTime, "end");
     if (startMinute >= endMinute) {
-      setFormError(
-        "A slot must start before it ends; overnight slots aren't supported.",
-      );
+      setFormError("Set an end time after the start, up to midnight.");
       return;
     }
     if (recurrence === "once" && !slotDate) {
@@ -91,39 +92,35 @@ export function GymSlotFormModal({
       title={mode === "create" ? "Add gym slot" : "Edit gym slot"}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className={styles.form}>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-            Title
-          </span>
+          <span className={styles.label}>Title</span>
           <input
             type="text"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Gym"
             maxLength={100}
-            className={TEXT_INPUT_CLASS}
+            className={styles.input}
           />
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-            Description <span className="font-normal">(only you see this)</span>
+          <span className={styles.label}>
+            Description <span className="font-normal">(private)</span>
           </span>
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={2}
             maxLength={500}
-            className={`${TEXT_INPUT_CLASS} resize-none`}
+            className={`${styles.input} resize-none`}
           />
         </label>
 
-        <div>
-          <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-            Repeats
-          </span>
-          <div className="grid grid-cols-2 gap-2">
+        <fieldset>
+          <legend className={styles.label}>Repeats</legend>
+          <div className={styles.segment}>
             {([
               { id: "weekly", label: "Every week" },
               { id: "once", label: "One day" },
@@ -134,84 +131,60 @@ export function GymSlotFormModal({
                 disabled={mode === "edit"}
                 onClick={() => setRecurrence(option.id)}
                 aria-pressed={recurrence === option.id}
-                className={[
-                  "rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-60",
-                  recurrence === option.id
-                    ? "border-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] text-[var(--color-accent-strong)]"
-                    : "border-[var(--color-border)] bg-[var(--color-surface-strong)] text-[var(--color-ink)]",
-                ].join(" ")}
               >
                 {option.label}
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         {recurrence === "weekly" ? (
-          <div>
-            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-              Day of the week
-            </span>
-            <div className="grid grid-cols-7 gap-1">
-              {WEEKDAY_LABELS.map((label, index) => {
-                const value = index + 1;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => setWeekday(value)}
-                    aria-pressed={weekday === value}
-                    className={[
-                      "rounded-lg px-1 py-2 text-xs font-semibold transition",
-                      weekday === value
-                        ? "bg-[var(--color-accent)] text-white"
-                        : "bg-[var(--color-card-muted)] text-[var(--color-muted-strong)]",
-                    ].join(" ")}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+          <fieldset>
+            <legend className={styles.label}>Day of the week</legend>
+            <div className={styles.week}>
+              {WEEKDAY_LABELS.map((label, index) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setWeekday(index + 1)}
+                  aria-pressed={weekday === index + 1}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-          </div>
+          </fieldset>
         ) : (
           <label className="block min-w-0">
-            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-              Date
-            </span>
+            <span className={styles.label}>Date</span>
             <input
               type="date"
               value={slotDate}
               onChange={(event) => setSlotDate(event.target.value)}
-              className={`${TEXT_INPUT_CLASS} min-w-0 appearance-none`}
+              className={styles.input}
             />
           </label>
         )}
 
-        {/* iOS Safari gives time inputs an intrinsic min width; min-w-0 plus appearance-none keeps them inside the grid. */}
-        <div className="grid grid-cols-2 gap-2">
-          <label className="block min-w-0">
-            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-              From
-            </span>
+        <div className={styles.times}>
+          <label>
+            <span className={styles.label}>From</span>
             <input
               type="time"
               value={startTime}
               onChange={(event) => setStartTime(event.target.value)}
               required
-              className={`${TEXT_INPUT_CLASS} min-w-0 appearance-none`}
+              className={styles.input}
             />
           </label>
-          <label className="block min-w-0">
-            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted-strong)]">
-              Until
-            </span>
+          <label>
+            <span className={styles.label}>Until</span>
             <input
               type="time"
               value={endTime}
               onChange={(event) => setEndTime(event.target.value)}
               required
-              className={`${TEXT_INPUT_CLASS} min-w-0 appearance-none`}
+              className={styles.input}
             />
           </label>
         </div>
@@ -221,20 +194,20 @@ export function GymSlotFormModal({
             Moving this slot to another day resets its day statuses.
           </p>
         ) : null}
-        {formError ? (
+        {formError || saveError ? (
           <p className="text-sm text-[var(--color-danger)]" role="alert">
-            {formError}
+            {formError || saveError}
           </p>
         ) : null}
 
-        <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onClose} className={SECONDARY_BUTTON_CLASS}>
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onClick={onClose} className={styles.secondary}>
             Cancel
           </button>
           <button
             type="submit"
             disabled={isPending}
-            className={PRIMARY_BUTTON_CLASS}
+            className={styles.primary}
           >
             {mode === "create" ? "Add slot" : "Save changes"}
           </button>

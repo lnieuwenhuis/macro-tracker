@@ -134,6 +134,15 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!sessionUser) {
+    // The sample day is public. Links that open private log actions still require sign-in.
+    if (
+      pathname === "/" &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      !request.nextUrl.searchParams.has("compose") &&
+      !request.nextUrl.searchParams.has("date")
+    ) {
+      return renderResponse();
+    }
     return withPolicy(NextResponse.redirect(new URL("/login", request.url)));
   }
 

@@ -1,140 +1,81 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { API_SCOPE_VALUES } from "@macro-tracker/db";
 
+import styles from "@/components/account.module.css";
+import { PaceBrand } from "@/components/pace-brand";
 import { API_V1_ENDPOINTS, formatApiV1ScopeSummary } from "@/lib/api-v1-openapi";
+
+import reference from "./reference.module.css";
 
 export const metadata: Metadata = {
   title: "API Docs | Macro Tracker",
 };
 
-const endpointGroups = [
-  "Account and goals",
-  "Daily logs",
-  "Foods and barcodes",
-  "Templates",
-  "Recipes",
-  "Weight and stats",
-  "Apple Health sync",
-];
+const endpointGroups = new Map([
+  ["/me", "Account and goals"],
+  ["/days/{date}", "Daily logs"],
+  ["/foods/search", "Foods and barcodes"],
+  ["/templates", "Templates"],
+  ["/recipes", "Recipes"],
+  ["/weight", "Weight and stats"],
+  ["/sync/healthkit", "Apple Health sync"],
+  ["/openapi.json", "OpenAPI"],
+]);
 
 export default function ApiDocsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-8 text-[var(--color-ink)] sm:px-8">
-      <header className="space-y-3">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-          Docs
-        </p>
-        <h1 className="font-serif text-3xl font-semibold">
-          Macro Tracker API v1
-        </h1>
-        <p className="max-w-2xl text-sm text-[var(--color-muted)]">
-          Use personal access tokens to read and write normal user-owned Macro Tracker data.
-        </p>
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center">
+          <PaceBrand />
+        </Link>
+        <Link href="/settings/api" prefetch={false} className={styles.link}>
+          API access <span aria-hidden="true">→</span>
+        </Link>
       </header>
+      <div className={styles.title}>
+        <span className={styles.caption}>Developer reference</span>
+        <h1>Macro Tracker API v1</h1>
+        <p>Read and update your own data with a personal access token.</p>
+        <a href="#endpoints" className={styles.link}>Jump to endpoints <span aria-hidden="true">↓</span></a>
+      </div>
 
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">Authentication</h2>
-        <pre className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4 text-sm">
-          <code>{`curl /api/v1/goals \\
+      <div className={styles.columns}>
+        <div className="space-y-8">
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Authentication</h2>
+            <p className={reference.copy}>
+              Set <code>BASE_URL</code> to the site origin and <code>API_TOKEN</code> to your token.
+              Send it as a bearer token with each request.
+            </p>
+            <pre className={reference.example}>
+              <code>{`curl "$BASE_URL/api/v1/goals" \\
   -H "Authorization: Bearer $API_TOKEN"`}</code>
-        </pre>
-        <p className="text-sm text-[var(--color-muted)]">
-          API responses are wrapped as {"{"} ok, data {"}"} or {"{"} ok, error {"}"}. Dates use YYYY-MM-DD.
-        </p>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">Scopes</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {API_SCOPE_VALUES.map((scope) => (
-            <code
-              key={scope}
-              className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-3 py-2 text-sm"
-            >
-              {scope}
-            </code>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">Endpoint Groups</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {endpointGroups.map((group) => (
-            <div
-              key={group}
-              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-4 py-3 text-sm font-semibold"
-            >
-              {group}
+            </pre>
+            <p className={reference.copy}>
+              Responses contain <code>{"{ ok, data }"}</code> or <code>{"{ ok, error }"}</code>.
+              Dates use <code>YYYY-MM-DD</code>.
+            </p>
+          </section>
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Scopes</h2>
+            <p className={reference.copy}>
+              Each endpoint lists its required permissions. Choose only the scopes your integration needs.
+            </p>
+            <div className={styles.scopes}>
+              {API_SCOPE_VALUES.map((scope) => <code key={scope}>{scope}</code>)}
             </div>
-          ))}
+          </section>
         </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">Endpoints</h2>
-        <div className="overflow-x-auto rounded-lg border border-[var(--color-border)]">
-          <table className="min-w-full border-collapse text-sm">
-            <thead className="bg-[var(--color-card-muted)] text-left">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Method</th>
-                <th className="px-4 py-3 font-semibold">Path</th>
-                <th className="px-4 py-3 font-semibold">Scopes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {API_V1_ENDPOINTS.flatMap((endpoint) =>
-                endpoint.methods.map((method) => (
-                  <tr
-                    key={`${method.method}:${endpoint.path}`}
-                    className="border-t border-[var(--color-border)]"
-                  >
-                    <td className="px-4 py-3 font-mono uppercase">
-                      {method.method}
-                    </td>
-                    <td className="px-4 py-3 font-mono">{endpoint.path}</td>
-                    <td className="px-4 py-3 text-[var(--color-muted)]">
-                      {formatApiV1ScopeSummary(method)}
-                      {method.notes ? (
-                        <ul className="mt-2 list-disc space-y-1 pl-4 text-xs">
-                          {method.notes.map((note) => (
-                            <li key={note}>{note}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </td>
-                  </tr>
-                )),
-              )}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-sm text-[var(--color-muted)]">
-          OpenAPI JSON is available at /api/v1/openapi.json.
-        </p>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">Pagination and truncation</h2>
-        <p className="text-sm text-[var(--color-muted)]">
-          Template, recipe, and weight-entry lists return a bare array capped at the newest 5000
-          rows. Add limit (1-1000) and/or cursor to opt in to stable keyset pagination: the response
-          becomes {"{"} items, nextCursor {"}"} and walking nextCursor returns every row exactly
-          once. A truncated response carries x-result-limit, x-result-count, and x-result-truncated
-          headers, which CORS exposes to browser clients. The stats chart series are bounded to the
-          newest 1000 rows and report x-daily-totals-* or x-smoothed-weight-trend-* headers when
-          that bound truncates them.
-        </p>
-        <pre className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4 text-sm">
-          <code>{`curl "/api/v1/templates?limit=1000" \\
-  -H "Authorization: Bearer $API_TOKEN"`}</code>
-        </pre>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">Example Request</h2>
-        <pre className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4 text-sm">
-          <code>{`curl -X POST /api/v1/days/2026-03-19/entries \\
+        <div className="space-y-8">
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Example request</h2>
+            <p className={reference.copy}>
+              Add a meal entry with the <code>write:daily</code> scope.
+            </p>
+            <pre className={reference.example}>
+              <code>{`curl -X POST "$BASE_URL/api/v1/days/2026-03-19/entries" \\
   -H "Authorization: Bearer $API_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -144,7 +85,72 @@ export default function ApiDocsPage() {
     "fatG": 0,
     "caloriesKcal": 118
   }'`}</code>
-        </pre>
+            </pre>
+          </section>
+          <section className={styles.block}>
+            <h2 className={styles.sectionTitle}>Pagination and truncation</h2>
+            <p className={reference.copy}>
+              By default, template, recipe and weight-entry lists return an array of the newest
+              5,000 rows. Add <code>limit</code> (1–1,000) or <code>cursor</code> to receive
+              <code>{" { items, nextCursor }"}</code>. Pass <code>nextCursor</code> as the cursor
+              for the next page.
+            </p>
+            <pre className={reference.example}>
+              <code>{`curl "$BASE_URL/api/v1/templates?limit=1000" \\
+  -H "Authorization: Bearer $API_TOKEN"`}</code>
+            </pre>
+            <p className={reference.copy}>
+              Truncated lists include <code>x-result-limit</code>, <code>x-result-count</code> and
+              <code> x-result-truncated</code> headers exposed to browsers via CORS. Stats charts
+              keep the newest 1,000 rows and report truncation using <code>x-daily-totals-*</code>
+              {" "}or <code>x-smoothed-weight-trend-*</code> headers.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <section id="endpoints" className={reference.endpoints}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className={styles.sectionTitle}>Endpoints</h2>
+          <a className={styles.link} href="/api/v1/openapi.json">OpenAPI JSON <span aria-hidden="true">→</span></a>
+        </div>
+        <nav className={reference.groups} aria-label="Endpoint groups">
+          {Array.from(endpointGroups, ([path, label]) => (
+            <a key={path} href={`#group-${path}`}>{label}</a>
+          ))}
+        </nav>
+
+        {API_V1_ENDPOINTS.map((endpoint) => (
+          <div key={endpoint.path}>
+            {endpointGroups.has(endpoint.path) ? (
+              <h3 id={`group-${endpoint.path}`} className={reference.groupTitle}>
+                {endpointGroups.get(endpoint.path)}
+              </h3>
+            ) : null}
+            <dl>
+              {endpoint.methods.map((method) => (
+                <div key={method.method} className={reference.endpoint}>
+                  <dt>
+                    <span className={reference.method}>{method.method}</span>
+                    <code>/api/v1{endpoint.path}</code>
+                  </dt>
+                  <dd>
+                    <p>{method.summary}</p>
+                    <p className={reference.scope}>
+                      <span className="sr-only">Scopes </span>
+                      {formatApiV1ScopeSummary(method)}
+                    </p>
+                    {method.notes ? (
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">
+                        {method.notes.map((note) => <li key={note}>{note}</li>)}
+                      </ul>
+                    ) : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
       </section>
     </main>
   );

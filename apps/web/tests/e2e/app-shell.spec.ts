@@ -140,9 +140,7 @@ test("keeps low meal action menus above the bottom controls", async ({ page }, t
   const modal = page.getByRole("dialog", { name: "Meal Templates" });
   await expect(modal).toBeVisible();
   await modal.getByRole("button", { name: /Days/ }).click();
-  const templateRow = modal
-    .getByText(templateLabel)
-    .locator("xpath=ancestor::div[contains(@class,'flex items-center gap-2')][1]");
+  const templateRow = modal.getByRole("group", { name: templateLabel, exact: true });
   await templateRow.getByRole("button", { name: "Add" }).click();
   await expect(modal).toBeHidden();
 
@@ -277,11 +275,11 @@ test("the app shell supports the bottom add flow and merged progress routes", as
 
   await page.getByRole("link", { name: "Progress" }).click();
   await expect(page).toHaveURL(/\/progress\?date=2026-03-19&tab=goals/);
-  await expect(page.getByText("Daily Goals")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Daily Goals", exact: true })).toBeVisible();
 
   await page.getByRole("tab", { name: "Weight" }).click();
   await expect(page).toHaveURL(/\/progress\?date=2026-03-19&tab=weight/);
-  await expect(page.getByText("Log Weight")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Log Weight", exact: true })).toBeVisible();
 
   await page.goto("/weight?date=2026-03-19");
   await waitForAppReady(page);
@@ -342,7 +340,7 @@ test("photo estimate modal stays open while analyzing", async ({ page }, testInf
   await createTestSession(page, uniqueTestEmail("user", testInfo));
 
   await page.getByRole("button", { name: "Add food" }).click();
-  await page.getByRole("button", { name: "Photo" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Photo" }).click();
   await expect(page.getByRole("heading", { name: "Estimate from photo" })).toBeVisible();
 
   await page.locator('input[type="file"]').first().setInputFiles({

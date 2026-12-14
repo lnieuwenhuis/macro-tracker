@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Macro Tracker · A daily food journal</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#30251a;--sub:#675949;--paper:#fbf6ea;--red:#af381d;--rule:#d6cab2;--serif:Georgia,'Times New Roman',serif;--side:var(--safe-side,max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)));--edge:calc(var(--side) + clamp(18px,5vw,84px));--bottom:var(--safe-bottom,env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,figure,dl,dd{margin:0}
+main,header,footer{width:min(1310px,100% - 2 * var(--edge));margin:auto}
+header,nav,a,button,.brand,.controls,.portion,.row,summary,footer{display:flex;align-items:center}
+header,footer,.row,summary{justify-content:space-between}
+header{padding:calc(21px + var(--safe-top,env(safe-area-inset-top,0px))) 0 20px;border-bottom:1.5px solid}
+.brand{font:bold clamp(24px,2.35vw,36px)/1 var(--serif);letter-spacing:-.06em;gap:.32em}
+.brand svg{width:1.3em;flex:none}
+nav{gap:clamp(20px,3vw,48px)}
+a,button,summary{color:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
+button,a{font:600 15px/1.15 Arial,sans-serif;justify-content:center;text-decoration:none;gap:12px}
+button{border:none;background:none;padding:0}
+a svg,button svg,summary svg{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8}
+.start,#log{border-radius:100px;padding:0 24px;color:var(--paper);min-height:48px;background:var(--ink);transition:background .16s}
+#log{background:var(--red);min-height:56px;font-size:16px;flex:1}
+#log[aria-pressed=true]{background:#496132}
+:focus-visible{outline:3px solid #25588c;outline-offset:4px}
+@media(hover:hover){a:not(.start):hover,summary:hover,.portion button:hover{color:var(--red)}.start:hover,#log:hover{background:#80301b}}
+.hero{display:grid;grid-template-columns:42% 58%;align-items:center;position:relative;padding:clamp(32px,3vw,50px) 0}
+.info{grid-column:1;grid-row:1;z-index:1;max-width:510px;padding-left:clamp(0px,1vw,16px)}
+.eyebrow,dt,.recipe-label{font:700 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--red)}
+.eyebrow{display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:'';height:1px;width:32px;background:currentColor}
+h1,h2{font:400 clamp(86px,9vw,138px)/.87 var(--serif);letter-spacing:-.078em}
+h1{margin:24px 0 26px -.04em}
+h1 em{display:block;color:var(--red);letter-spacing:-.071em}
+.info p,.recipe p{color:var(--sub);font-size:clamp(17px,1.36vw,21px);line-height:1.5;max-width:38ch;text-wrap:pretty}
+figure{grid-column:2;grid-row:1;position:relative;width:104%;margin-left:-2%;pointer-events:none}
+#plate{display:block;width:100%;height:auto;overflow:visible}
+.controls{margin-top:30px;gap:12px;flex-wrap:wrap}
+.portion{border:1px solid #a68e72;border-radius:44px;min-height:56px;justify-content:space-between}
+.portion button{width:46px;font-size:26px;font-weight:400}
+.portion button:disabled{opacity:.36;cursor:default}
+#portions{min-width:76px;text-align:center;font-size:16px}
+#note{font-size:14px;color:var(--sub);margin-top:12px;min-height:21px}
+.overview{border-block:1.5px solid;padding:30px 1vw;display:grid;grid-template-columns:1.32fr 1fr 1fr 1fr;gap:5%;align-items:center}
+h2{font-size:clamp(36px,3.8vw,60px);letter-spacing:-.06em;line-height:1.05}
+.left{font:400 clamp(38px,4.2vw,64px)/1.1 var(--serif);letter-spacing:-.065em;white-space:nowrap}
+.left small{font-size:.39em;letter-spacing:-.025em}
+.sub{font-size:14px;color:var(--sub)}
+.macro b{font-size:16px}
+.macro strong{font:400 25px/1 var(--serif);letter-spacing:-.03em}
+.track{height:8px;background:#e6dbc5;border-radius:8px;margin:12px 0 10px}
+.track i{display:block;width:0;height:100%;border-radius:inherit;background:var(--color);transition:width .24s}
+summary{list-style:none;padding:14px 0;gap:10px;justify-content:center;font-size:15px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(180deg)}
+.row{gap:14px;border-top:1px solid var(--rule);padding:16px 0}
+.row b{font:400 23px/1.2 var(--serif);letter-spacing:-.035em;flex:1}
+.row dt{width:17%}
+.row dd{display:flex;gap:12px;align-items:baseline;flex:1}
+.recipe{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;margin:clamp(48px,7vw,100px) 1vw}
+.recipe h2{margin:16px 0}
+.recipe a{display:inline-flex;color:var(--red);margin-top:12px;border-bottom:1px solid}
+.ingredients{padding:clamp(22px,3vw,46px);background:#f3ead5;border-block:1px solid #caba98;position:relative}
+.ingredients h2{font-size:clamp(30px,3vw,46px)}
+.ingredients .sub{margin:8px 0 22px}
+.ingredients .row{padding:10px 0}
+.ingredients .row b{font-size:20px}
+footer{padding:32px 0 calc(38px + var(--bottom));border-top:1.5px solid;gap:16px;flex-wrap:wrap}
+footer h2{font-style:italic}
+footer .start{background:var(--red)}
+@media(max-width:1050px){
+ .hero{grid-template-columns:46% 54%}.info{padding:0}h1{font-size:10vw}
+ .portion{min-height:50px}.portion button{width:44px}#portions{min-width:65px;font-size:14px}
+ #log{font-size:15px;min-height:50px;padding:0 16px;gap:7px}.controls{gap:8px}
+ .overview{gap:4%}.macro b{font-size:15px}.macro strong{font-size:21px}
+}
+@media(max-width:800px){
+ main,header,footer{max-width:580px}header{padding:calc(14px + var(--safe-top,env(safe-area-inset-top,0px))) 0 12px}
+ nav{gap:14px}.tour{display:none}.brand{font-size:clamp(20px,5.4vw,27px)}.start{min-height:44px;font-size:14px;padding:0 17px}
+ .hero{display:flex;flex-direction:column;padding:28px 0 22px}.info{display:contents}
+ .eyebrow{font-size:11px;gap:8px}.eyebrow:before,.hero .eyebrow:after{width:20px;height:1px;content:'';background:currentColor}
+ h1{font-size:min(13.5vw,74px);margin:10px 0 0;text-align:center;line-height:1;letter-spacing:-.074em}h1 em{display:inline}
+ figure{order:1;width:min(99%,420px);margin:-4px 0 -7px}
+ .info p{order:2;font-size:16px;text-align:center;max-width:40ch;text-wrap:balance}
+ .controls{order:3;margin-top:18px;width:min(100%,416px)}#note{order:4;margin-top:10px;text-align:center}
+ .overview{grid-template-columns:repeat(3,1fr);padding:17px 0 20px;gap:18px 5%}
+ .balance{grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between}
+ .left{font-size:39px}.balance .sub{text-align:right;max-width:17ch}.track{height:6px;margin:8px 0}
+ .macro strong{font-size:20px}.macro b{font-size:14px}.macro .sub{font-size:13px}
+ .recipe{grid-template-columns:1fr;gap:24px;margin:44px 0}.recipe p{font-size:16px}.recipe h2{margin:12px 0}
+ .ingredients h2{margin:0}.row dd{flex-wrap:wrap;gap:4px 10px}.row b{font-size:20px}.row dt{font-size:10px;width:24%}
+ footer{display:grid;justify-items:center;justify-content:center;text-align:center}footer nav{gap:24px}
+}
+@media(max-width:480px){
+ header nav{gap:12px}header a{font-size:14px}header .start{font-size:14px;padding:0 13px}header .suffix,header .start svg{display:none}
+ .controls{gap:7px;justify-content:center}.portion button{width:44px}#portions{min-width:54px}.portion{min-height:48px}#log{font-size:14px;min-height:48px;padding:0 10px}
+}
+@media(max-width:365px){
+ header .start{padding:0 10px}header nav{gap:9px}.brand{font-size:18px}header a,header .start{font-size:13px}.hero{padding:20px 0 15px}figure{width:88%}
+ .info p,#note{font-size:14px}.controls{margin-top:12px}#log svg{display:none}#log{padding-inline:7px}
+ .left{font-size:32px}.balance .sub{font-size:13px}.overview{gap:12px 3%}.macro .sub{font-size:12px}
+}
+@media(max-width:355px){.brand svg{width:1.13em}.brand{max-width:55%}header nav{flex-shrink:0}}
+header,main{container-type:inline-size}
+header a{min-width:44px;white-space:nowrap}
+@container(max-width:315px){
+ .brand{font-size:18px}header nav{gap:10px}.controls{gap:6px}#log svg{display:none}
+ .eyebrow{letter-spacing:.1em;gap:6px}.eyebrow:before,.hero .eyebrow:after{width:12px}h1{font-size:15cqi}
+}
+@container(max-width:266px){
+ .eyebrow{font-size:10px}.balance{gap:6px}.balance .sub{font-size:12px}
+ .portion,#log{width:100%;flex:auto}.overview{gap:12px 2%}.macro strong{font-size:18px}.macro .sub{font-size:11px}
+}
+footer nav{flex-wrap:wrap;justify-content:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-screen="landing">
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 46 45">
+ <path d="M10 28Q24 16 26 4Q36 16 35 31" fill="none" stroke="#455327" stroke-width="2.2"/>
+ <path d="M26 5Q15 -4 5 10Q19 13 26 5Q34 10 43 2Q32 -2 26 5" fill="#627830"/>
+ <path d="M12 22C0 21 -3 39 8 41S24 22 12 22M34 23C22 23 23 43 34 44S48 24 34 23" fill="#c93b1f"/>
+ <path d="M6 31l3 -5M30 31l2 -4" stroke="#ffcd84" stroke-width="3" stroke-linecap="round"/>
+ </svg>Macro Tracker</div>
+ <nav aria-label="Welcome">
+  <a class="tour" href="../a.html#home">Explore demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  <a href="../a.html#login">Sign in</a><a class="start" href="../a.html#login"><span>Start<span class="suffix"> tracking</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+ </nav>
+</header>
+<main>
+ <section class="hero" aria-labelledby="dish">
+  <div class="info">
+   <div class="eyebrow">Try the food log · Lunch</div>
+   <h1 id="dish">Tomato <em>toast.</em></h1>
+   <p>Sourdough, ricotta, basil and ripe tomatoes. Pick a portion and see how lunch fits your daily macros.</p>
+   <div class="controls">
+    <div class="portion" role="group" aria-label="Portion size">
+     <button id="minus" aria-label="Remove half a slice">−</button><span id="portions">1 slice</span><button id="plus" aria-label="Add half a slice">+</button>
+    </div>
+    <button id="log" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M3 12h18M12 3v18"/></svg><span id="action">Log 420 kcal</span></button>
+   </div>
+   <div id="note">Sample day · 1,448 kcal left before lunch</div>
+  </div>
+  <figure>
+   <svg id="plate" role="img" aria-label="Open-faced toast piled with slices of red and gold tomatoes, fresh basil and ricotta on a hand-painted blue rimmed plate" viewBox="0 0 760 620">
+    <defs>
+     <filter id="rough" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence baseFrequency=".072" numOctaves="3" seed="12" result="fibres"/>
+      <feDisplacementMap in="SourceGraphic" in2="fibres" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+     </filter>
+     <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".59" numOctaves="3" stitchTiles="stitch" seed="21" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncR type="linear" slope="2.8" intercept="-.91"/><feFuncG type="linear" slope="2.8" intercept="-.91"/><feFuncB type="linear" slope="2.8" intercept="-.91"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+     </filter>
+     <pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V6" stroke="#835528" stroke-width="2"/></pattern>
+    </defs>
+    <g id="print" filter="url(#rough)"></g>
+    <use href="#print" filter="url(#grain)" opacity=".34" style="mix-blend-mode:multiply"/>
+   </svg>
+  </figure>
+ </section>
+ <section aria-label="Sample daily totals" class="overview">
+  <div class="balance"><div class="left"><span id="left">1,448</span> <small>kcal left</small></div><div class="sub"><span id="eaten">752</span> of 2,200 eaten</div></div>
+  <div class="macro" style="--color:#b74424"><b>Protein</b><div class="track"><i></i></div><strong>48</strong> <span class="sub">/ 150 g</span></div>
+  <div class="macro" style="--color:#ae7412"><b>Carbs</b><div class="track"><i></i></div><strong>86</strong> <span class="sub">/ 247 g</span></div>
+  <div class="macro" style="--color:#657b3e"><b>Fat</b><div class="track"><i></i></div><strong>24</strong> <span class="sub">/ 68 g</span></div>
+ </section>
+ <div role="status" id="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div>
+ <details>
+  <summary>Sample food log <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
+  <dl>
+   <div class="row"><dt>Breakfast</dt><dd><b>Blueberry oats</b>432 kcal</dd></div>
+   <div class="row"><dt>Lunch</dt><dd><b>Tomato toast</b><span id="lunch">Planned</span></dd></div>
+   <div class="row"><dt>Snack</dt><dd><b>Orange yogurt bowl</b>320 kcal</dd></div>
+  </dl>
+ </details>
+ <section class="recipe">
+  <div>
+   <div class="eyebrow">From the recipe library</div>
+   <h2>Tomorrow’s toast.</h2>
+   <p>Save your ingredients once. When you make it again, log the portion you ate or plan it for another day. Planned food stays out of your totals until you mark it eaten.</p>
+   <a href="../a.html#home">Explore the full demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </div>
+  <div class="ingredients">
+   <h2>Tomato toast</h2>
+   <div class="sub">Per slice · 420 kcal · 21 g protein</div>
+   <div class="row"><b>Sourdough</b>80 g</div>
+   <div class="row"><b>Ricotta</b>100 g</div>
+   <div class="row"><b>Ripe tomatoes</b>100 g</div>
+   <div class="row"><b>Olive oil</b>5 g</div>
+   <div class="row"><b>Fresh basil</b>3 g</div>
+  </div>
+ </section>
+</main>
+<footer><h2>Start your food journal.</h2><nav aria-label="Get started"><a href="../a.html#login">Sign in</a><a class="start" href="../a.html#login">Start tracking <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></nav></footer>
+<script>
+'use strict'
+const get = id => document.getElementById(id)
+const format = n => n.toLocaleString('en-US')
+let slices = 1, logged = false
+function update(announce = true) {
+  const count = logged ? slices : 0
+  const eaten = 752 + count * 420
+  const portion = ['½ slice','1 slice','1½ slices','2 slices'][slices * 2 - 1]
+  get('portions').textContent = portion
+  get('minus').disabled = slices === .5
+  get('plus').disabled = slices === 2
+  get('log').setAttribute('aria-pressed',logged)
+  get('icon').setAttribute('d',logged ? 'M3 12l6 6L21 6' : 'M3 12h18M12 3v18')
+  get('action').textContent = logged ? 'Undo lunch' : 'Log ' + slices * 420 + ' kcal'
+  get('note').textContent = logged ? 'Lunch logged · ' + slices * 420 + ' kcal in this sample day' : 'Sample day · 1,448 kcal left before lunch'
+  get('lunch').textContent = logged ? count * 420 + ' kcal' : 'Planned'
+  get('left').textContent = format(2200 - eaten)
+  get('eaten').textContent = format(eaten)
+  const totals = [48 + count * 21,86 + count * 48,24 + count * 16]
+  document.querySelectorAll('.macro').forEach((el,i) => {
+    el.querySelector('i').style.width = totals[i] / [150,247,68][i] * 100 + '%'
+    el.querySelector('strong').textContent = totals[i]
+  })
+  if (announce) get('status').textContent = portion + ', ' + slices * 420 + ' kcal. ' + (logged ? 'Logged. ' : 'Planned. ') + (2200 - eaten) + ' kcal left. Protein, carbs and fat in grams: ' + totals.join(', ')
+}
+get('minus').onclick = () => { slices -= .5; update() }
+get('plus').onclick = () => { slices += .5; update() }
+get('log').onclick = () => { logged = !logged; update() }
+update(false)
+
+// Layer misregistered inks, cut marks and scattered seeds on a single plate.
+let seed = 92
+function random() {
+  seed = seed * 16807 % 2147483647
+  return seed / 2147483647
+}
+const round = n => +n.toFixed(1)
+const times = (n,fn) => Array.from({length:n},(_,i) => fn(i)).join('')
+const path = (d,fill,stroke='none',w=1) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+const transform = (t,s) => `<g transform="${t}">${s}</g>`
+const place = (x,y,r,s,svg) => transform(`translate(${round(x)} ${round(y)}) rotate(${round(r)}) scale(${s})`,svg)
+const oval = (x,y,a,b,c) => `<ellipse cx="${round(x)}" cy="${round(y)}" rx="${round(a)}" ry="${round(b)}" fill="${c}"/>`
+function flecks(n,x,y,a,b,colors,size) {
+  return times(n,() => {
+    const t = random() * Math.PI * 2, l = Math.sqrt(random())
+    const w = (.22 + random()) * size
+    return oval(x + Math.cos(t)*l*a,y + Math.sin(t)*l*b,w,w*(.3+random()*.7),colors[Math.floor(random()*colors.length)])
+  })
+}
+function leaf(x,y,r,s) {
+  return place(x,y,r,s,
+    path('M0 0C-41 -11 -48 -68 -5 -115Q5 -96 19 -88C46 -56 37 -18 0 0','#234627') +
+    path('M0 -3C-24 -20 -43 -63 -5 -115Q-9 -78 1 -62L5 -32Z','#6e902c') +
+    path('M4 -7Q7 -42 1 -80Q18 -76 24 -64L21 -69Q37 -46 15 -22L18 -41Z','#446f2b') +
+    path('M-29 -53Q-27 -90 -6 -104Q-22 -80 -19 -61L-15 -49L-24 -62Z','#afbd43') +
+    flecks(68,0,-54,30,44,['#23391466','#ffe5895c'],1.65) +
+    path('M0 5Q8 -40 -5 -108M2 -15Q-18 -26 -24 -48M4 -33Q-17 -46 -23 -67M2 -55Q-11 -64 -15 -80M3 -21Q24 -35 27 -57M3 -44Q19 -56 19 -71M0 -68L9 -86','none','#c1cc68',1.8))
+}
+function slice(x,y,r,s,gold=false) {
+  const [skin,flesh,pulp,core,gel,light] = gold
+    ? ['#ae4015','#ffa523','#ffc53f','#ffd973','#e8770d','#fff2ab']
+    : ['#a51e0d','#ee3d19','#ff6930','#ff9952','#c32210','#ffd38d']
+  const edge = 'M-98 -3C-94 -54 -45 -100 -9 -93Q20 -101 48 -84C84 -78 105 -30 99 5C106 25 86 69 60 79Q40 96 10 90Q-20 101 -50 84C-76 81 -105 37 -98 -3Z'
+  const seeds = times(5,i => place(0,0,i*72+4,round(.94+random()*.1),
+    path('M-38 -73Q-18 -94 27 -82Q47 -74 31 -57Q23 -51 18 -34L2 -15Q-8 -38 -28 -44Q-50 -54 -38 -73',gel) +
+    path('M-33 -70Q-12 -84 19 -76Q-1 -76 -2 -66L8 -52L21 -48L4 -35L-5 -43Q-3 -56 -33 -59Z',skin) +
+    path('M-38 -55Q-22 -53 -13 -39L-1 -22L-7 -50Q-1 -45 1 -52L6 -28L16 -43L21 -36L10 -15L-6 -8L-26 -34Z',core) +
+    path('M-30 -77Q-17 -87 15 -82L-5 -81Z',light) +
+    times(10,j => place((j%5-2)*12+random()*5,-68+(j>4?15:0)+random()*8+Math.abs(j%5-2)*2,random()*60-30,.75+round(random()*.45),
+      path('M0 0Q-7 -5 -1 -9Q6 -8 0 0',j%3 ? light : '#ffd85a')))))
+  return place(x,y,r,s,transform('scale(1 .86)',
+    transform('translate(-4 14)',path(edge,'#68200d99')) +
+    transform('translate(0 10)',path(edge,skin)) + path(edge,flesh,skin,3) +
+    transform('scale(.94)',path(edge,pulp)) + transform('scale(.89)',path(edge,flesh)) +
+    seeds + path('M-36 -21L-9 -10L-7 -40L4 -17L26 -34L14 -9L41 6L16 4L9 33L-4 18L-29 31L-18 7L-42 -3L-19 -5Z',core) +
+    path('M-95 8Q-92 -55 -48 -73L-64 -59L-61 -59Q-89 -35 -95 8M-31 -86L-9 -92L1 -90L-16 -87Z',light) +
+    flecks(175,0,0,94,83,[skin+'87',light+'87','#fff9b778'],1.7)))
+}
+const navy = '#254876'
+const rim = times(38,i => transform(`rotate(${round(i*360/38)})`,
+  path('M0 -257Q-16 -271 -3 -291Q8 -275 0 -257M3 -257Q3 -274 18 -278Q16 -262 3 -257',navy) +
+  oval(-13,-263,3,3,navy)))
+const plate = place(380,310,-12,1,transform('scale(1 .86)',
+  oval(0,21,348,322,'#ad7f3f42') + oval(-5,19,339,317,'url(#lines)') +
+  oval(-3,12,338,316,'#af9874') + oval(0,2,338,316,navy) + oval(0,0,334,309,'#f9e9c2') +
+  oval(0,-4,329,301,'#fff9e2') + oval(0,-2,324,298,navy) + oval(0,-2,321,295,'#fff9e2') +
+  transform('scale(1.09 1)',rim) +
+  oval(0,0,275,251,navy) + oval(0,0,271,247,'#fff5d5') +
+  oval(0,0,267,241,navy) + oval(0,0,265,239,'#e5d6b3') + oval(-4,7,259,232,'#fff8df') +
+  path('M-240 -41Q-214 -217 4 -226Q-140 -214 -214 -78Z','#e7d0a1') +
+  flecks(440,0,0,301,283,['#7862475e','#9e712546','#3b383925'],1.5)))
+const outline = 'M-222 58C-231 28 -261 13 -239 -46C-215 -109 -160 -136 -104 -144Q-60 -158 -38 -149C79 -165 192 -142 229 -70Q266 -18 223 42C211 71 231 120 197 133Q161 149 81 140Q24 133 -56 142C-106 151 -177 150 -204 126Q-220 102 -222 58Z'
+const crust = transform('translate(3 30)',path(outline,'#76431665','#7c492351',16)) +
+  transform('translate(-7 17)',path(outline,'#743012','#512815',5)) +
+  transform('translate(-2 9)',path(outline,'#b65116','#8b320c',7)) +
+  path(outline,'#e99429','#823811',5) + transform('scale(.94 .91)',path(outline,'#f4c265','#ca6719',8)) +
+  flecks(680,0,-13,238,140,['#ab461d','#7b3b0f','#fcdd88','#c37719'],3.8) +
+  times(33,i => place(-198+i*12+random()*9,135+random()*18,random()*100-80,1,path('M-3 -4L-1 6L1 3L4 -5Z',i%3 ? '#f48521':'#652307'))) +
+  path('M-185 76Q-182 28 -212 7Q-229 -44 -177 -70Q-144 -108 -76 -105C-12 -130 69 -104 117 -110Q187 -113 206 -41L194 25L197 77Q177 121 111 108Q20 118 -36 104Q-131 132 -165 103Z','#fff2ce','#f7dda4',9) +
+  flecks(240,0,9,201,101,['#dac390','#fffef2','#fffcef','#ffeeaf'],6)
+const toppings = slice(-100,-48,-18,1.08) + slice(60,-55,16,1.1,true) +
+  slice(137,29,30,.86) + slice(-123,44,-28,.81,true) + slice(2,38,19,1.1) +
+  leaf(-38,-18,-68,.88) + leaf(-38,-21,-19,.72) + leaf(82,52,54,.9) + leaf(80,51,140,.61) + leaf(-91,71,-105,.54) +
+  times(125,i => {
+    const t = random()*6.28, d = Math.sqrt(random())
+    return place(Math.cos(t)*d*209,Math.sin(t)*d*126,random()*180,round(.35+random()*.85),
+      path('M-2 -4L3 -2L2 3L-3 2Z',['#fffce7','#69311a','#342915','#fff1d2','#faad12'][i%5]))
+  })
+const toast = place(377,305,-23,1.08,crust + toppings)
+const garnish = leaf(166,169,-59,.85) + leaf(166,169,-17,.64) + leaf(594,438,110,.75) +
+  flecks(22,503,482,62,32,['#984114','#bc6c1a','#4c3019'],3.5) +
+  flecks(19,199,155,44,31,['#9e4114','#bc6c1a','#4c3019'],2.5) +
+  flecks(16,123,524,71,38,['#b06a1b','#cf882e','#764222'],3.3) +
+  leaf(588,554,68,.92) + leaf(588,554,111,.61)
+get('print').innerHTML = plate + garnish + toast
+</script>
+</body>
+</html>

@@ -10,6 +10,8 @@ export default function GlobalError({
     <html>
       <body
         style={{
+          background: "#111417",
+          color: "#f3f6f7",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -25,11 +27,11 @@ export default function GlobalError({
           type="button"
           onClick={reset}
           style={{
-            padding: "0.5rem 1.25rem",
-            borderRadius: "999px",
+            padding: "0.85rem 1.25rem",
+            borderRadius: "7px",
             border: "none",
-            background: "#ca6b3a",
-            color: "#fff",
+            background: "#cefa58",
+            color: "#111417",
             fontWeight: 600,
             cursor: "pointer",
           }}

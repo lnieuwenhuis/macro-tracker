@@ -1,14 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import Script from "next/script";
-import { Suspense } from "react";
 
-import { LayoutNav } from "@/components/layout-nav";
 import { OfflineBanner } from "@/components/offline-banner";
-import { OrientationLock } from "@/components/orientation-lock";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
-import { getRequestTodayFromHeaders } from "@/lib/server-timezone";
+import { DEFAULT_THEME, STORAGE_KEY, THEMES } from "@/lib/themes";
 import {
   TIMEZONE_COOKIE_MAX_AGE_SECONDS,
   TIMEZONE_COOKIE_NAME,
@@ -17,19 +13,12 @@ import { NONCE_HEADER } from "@/proxy";
 
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-});
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  interactiveWidget: "resizes-content",
+  viewportFit: "cover",
+  themeColor: "#111417",
 };
 
 export const metadata: Metadata = {
@@ -39,7 +28,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Macro Tracker",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
@@ -49,16 +38,15 @@ export const metadata: Metadata = {
 
 const themeInitScript = `
   try {
-    var VALID = ["sandstone","ember","ocean","forest","sakura","lavender","midnight","arctic","mint","crimson","nord","dusk"];
-    var DARK = {ember:1,ocean:1,forest:1,midnight:1,crimson:1,nord:1,dusk:1};
-    var stored = window.localStorage.getItem("macro-tracker-theme");
-    if (stored === "light") { stored = "sandstone"; window.localStorage.setItem("macro-tracker-theme", stored); }
-    if (stored === "dark")  { stored = "ember";     window.localStorage.setItem("macro-tracker-theme", stored); }
-    var theme = VALID.indexOf(stored) > -1
-      ? stored
-      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "ember" : "sandstone");
+    var KEY = ${JSON.stringify(STORAGE_KEY)};
+    var VALID = ${JSON.stringify(THEMES.map(({ id }) => id))};
+    var DARK = ${JSON.stringify(THEMES.filter(({ colorScheme }) => colorScheme === "dark").map(({ id }) => id))};
+    var stored = window.localStorage.getItem(KEY);
+    if (stored === "light") { stored = "sandstone"; window.localStorage.setItem(KEY, stored); }
+    if (stored === "dark")  { stored = "ember";     window.localStorage.setItem(KEY, stored); }
+    var theme = VALID.includes(stored) ? stored : ${JSON.stringify(DEFAULT_THEME)};
     document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.style.colorScheme = DARK[theme] ? "dark" : "light";
+    document.documentElement.style.colorScheme = DARK.includes(theme) ? "dark" : "light";
   } catch (e) {}
 `;
 
@@ -86,15 +74,13 @@ export default async function RootLayout({
 }>) {
   const requestHeaders = await headers();
   const nonce = requestHeaders.get(NONCE_HEADER) ?? undefined;
-  // Stable per-request day snapshot for the bottom nav so SSR and the
-  // first client render agree; the browser corrects post-hydration.
-  const today = getRequestTodayFromHeaders(requestHeaders);
 
   return (
     <html
       lang="en"
+      data-theme={DEFAULT_THEME}
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${fraunces.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         <Script id="theme-init" strategy="beforeInteractive" nonce={nonce}>
@@ -103,12 +89,8 @@ export default async function RootLayout({
         <Script id="timezone-init" strategy="beforeInteractive" nonce={nonce}>
           {timeZoneInitScript}
         </Script>
-        <OrientationLock />
         <ServiceWorkerRegister />
         <OfflineBanner />
-        <Suspense fallback={null}>
-          <LayoutNav todayStr={today} />
-        </Suspense>
         {children}
       </body>
     </html>

@@ -2,6 +2,9 @@
 
 import type { MacroGoals, PeriodAverage, StatsPageData } from "@macro-tracker/db";
 
+import { formatMacroValue } from "@/lib/formatting";
+import { TransitionLink } from "./transition-link";
+import styles from "./pace-progress.module.css";
 import { AppShell, SettingsButton } from "./app-shell";
 import { StatsPanels } from "./stats-shell";
 import { SummaryCard } from "./summary-card";
@@ -29,29 +32,11 @@ export function SummaryShell({
   const rollingAverages = nonEmptyAverages.filter(
     (summary) => summary.label === "rolling7" || summary.label === "rolling30",
   );
-  const content = (
-    <div className="space-y-5">
-      <section>
-        <div className="space-y-3">
-          {rollingAverages.map((summary) => (
-            <SummaryCard key={summary.label} summary={summary} goals={goals} />
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <div className="mb-4">
-          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-            Historical Insights
-          </h2>
-          <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-            Long-range patterns, totals, and the foods that show up most often.
-          </p>
-        </div>
-        <StatsPanels statsData={statsData} goals={goals} />
-      </section>
-    </div>
-  );
+  const categories = [
+    { field: "proteinG", label: "Protein", color: "var(--color-bar-protein)" },
+    { field: "carbsG", label: "Carbs", color: "var(--color-bar-carbs)" },
+    { field: "fatG", label: "Fat", color: "var(--color-bar-fat)" },
+  ] as const;
 
   return (
     <AppShell
@@ -62,17 +47,59 @@ export function SummaryShell({
       activeTab="summary"
       todayStr={todayStr}
       topBar={({ openSettings }) => (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex min-h-12 items-center">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-              Macro Trends
-            </h2>
+        <div className={styles.header}>
+          <div className={styles.title}>
+            <span className={styles.caption}>Summary</span>
+            <h1>Macro Trends</h1>
           </div>
-          <SettingsButton onClick={openSettings} />
+          <SettingsButton onClick={openSettings} email={userEmail} />
         </div>
       )}
     >
-      {content}
+      {rollingAverages.length > 0 && (
+        <div className={styles.columns}>
+          <SummaryCard
+            periods={rollingAverages}
+            dailyTotals={statsData.allDailyTotals}
+            goal={goals.caloriesKcal}
+          />
+          <div className={styles.stack}>
+            <h2 className={styles.heading}>Daily averages</h2>
+            <table className={styles.breakdown} aria-label="Daily averages in grams">
+              <thead>
+                <tr>
+                  <th scope="col">Macro</th>
+                  {rollingAverages.map((item) => (
+                    <th scope="col" key={item.label}>
+                      {item.label === "rolling7" ? "7 days" : "30 days"}
+                    </th>
+                  ))}
+                  <th scope="col">Goal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {categories.map(({ field, label, color }) => (
+                  <tr key={field}>
+                    <th scope="row" style={{ color }}>{label}</th>
+                    {rollingAverages.map((period) => (
+                      <td key={period.label}>{formatMacroValue(period.averages[field])} g</td>
+                    ))}
+                    <td>{goals[field] == null ? "—" : `${formatMacroValue(goals[field])} g`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <TransitionLink
+              className={styles.secondary}
+              href={`/progress?date=${selectedDate}&tab=goals`}
+            >
+              Daily goals <span aria-hidden="true">→</span>
+            </TransitionLink>
+          </div>
+        </div>
+      )}
+      <h2 className={styles.historyTitle}>Historical Insights</h2>
+      <StatsPanels statsData={statsData} goals={goals} />
     </AppShell>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 
+import styles from "@/components/admin-pace.module.css";
+import { AdminMeter, AdminNotice } from "@/components/admin-ui";
 import type {
   MacroBenchmarkBaseline,
   MacroBenchmarkModelCaseResult,
@@ -58,10 +60,7 @@ function formatExpected(macros: {
   ].join(" / ");
 }
 
-function isReusableBaselineRow(
-  value: unknown,
-  currentModel: string,
-): boolean {
+function isReusableBaselineRow(value: unknown, currentModel: string): boolean {
   if (!value || typeof value !== "object") {
     return false;
   }
@@ -132,10 +131,7 @@ export function readCachedBaseline(fixtureLimit: number, currentModel: string) {
         continue;
       }
 
-      if (
-        !newest ||
-        Date.parse(parsed.createdAt) > Date.parse(newest.createdAt)
-      ) {
+      if (!newest || Date.parse(parsed.createdAt) > Date.parse(newest.createdAt)) {
         newest = parsed;
       }
     } catch {
@@ -227,10 +223,24 @@ function writeBaselineCache(result: MacroBenchmarkResult) {
 function SummaryCard({
   label,
   summary,
+  comparison,
+  alternate = false,
 }: {
+  comparison?: MacroBenchmarkModelSummary | null;
+  alternate?: boolean;
   label: string;
   summary: MacroBenchmarkModelSummary;
 }) {
+  const errorScale = Math.max(
+    100,
+    summary.averageErrorPct ?? 0,
+    comparison?.averageErrorPct ?? 0,
+  );
+  const latencyScale = Math.max(
+    1,
+    summary.averageLatencyMs ?? 0,
+    comparison?.averageLatencyMs ?? 0,
+  );
   const failures = Object.entries(summary.failureBreakdown)
     .filter(([, count]) => count > 0)
     .map(([kind, count]) =>
@@ -241,41 +251,44 @@ function SummaryCard({
     .join(", ");
 
   return (
-    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-        {label}
-      </p>
+    <div className={styles.panel}>
+      <p className={styles.caption}>{label}</p>
       <p className="mt-2 break-all font-mono text-xs text-[var(--color-muted-strong)]">
         {summary.model}
       </p>
-      <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+      <div className={styles.benchmarkStats}>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--color-muted)]">
-            Avg error
-          </p>
-          <p className="mt-1 text-2xl font-bold text-[var(--color-ink)]">
+          <p className={styles.caption}>Avg error</p>
+          <p className="mt-1 text-xl font-bold tracking-tight">
             {summary.averageErrorPct === null
               ? "n/a"
               : `${summary.averageErrorPct.toFixed(1)}%`}
           </p>
+          {summary.averageErrorPct !== null ? (
+            <AdminMeter
+              value={summary.averageErrorPct / errorScale}
+              alternate={alternate}
+            />
+          ) : null}
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--color-muted)]">
-            Reliability
-          </p>
-          <p className="mt-1 text-2xl font-bold text-[var(--color-ink)]">
+          <p className={styles.caption}>Reliability</p>
+          <p className="mt-1 text-xl font-bold tracking-tight">
             {summary.reliabilityPct.toFixed(0)}%
           </p>
+          <AdminMeter value={summary.reliabilityPct / 100} alternate={alternate} />
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--color-muted)]">
-            Avg latency
+          <p className={styles.caption}>Avg latency</p>
+          <p className="mt-1 text-xl font-bold tracking-tight">
+            {summary.averageLatencyMs === null ? "n/a" : `${summary.averageLatencyMs}ms`}
           </p>
-          <p className="mt-1 text-2xl font-bold text-[var(--color-ink)]">
-            {summary.averageLatencyMs === null
-              ? "n/a"
-              : `${summary.averageLatencyMs}ms`}
-          </p>
+          {summary.averageLatencyMs !== null && comparison?.averageLatencyMs != null ? (
+            <AdminMeter
+              value={summary.averageLatencyMs / latencyScale}
+              alternate={alternate}
+            />
+          ) : null}
         </div>
       </div>
       <p className="mt-3 text-xs text-[var(--color-muted)]">
@@ -283,9 +296,7 @@ function SummaryCard({
         {summary.skippedCases} skipped
       </p>
       {failures ? (
-        <p className="mt-2 break-words text-xs text-[var(--color-muted)]">
-          {failures}
-        </p>
+        <p className="mt-2 break-words text-xs text-[var(--color-muted)]">{failures}</p>
       ) : null}
     </div>
   );
@@ -298,13 +309,11 @@ function ResultCell({ result }: { result: MacroBenchmarkModelCaseResult }) {
     const failureKind = result.failureKind ?? "unknown";
     const label = result.wasSkipped
       ? "Skipped"
-      : FAILURE_LABELS[failureKind] ?? "Model failed";
+      : (FAILURE_LABELS[failureKind] ?? "Model failed");
 
     return (
       <div className="min-w-0 text-sm">
-        <p className="break-words font-semibold text-[var(--color-danger)]">
-          {label}
-        </p>
+        <p className="break-words font-semibold text-[var(--color-danger)]">{label}</p>
         <p className="mt-1 text-xs text-[var(--color-muted)]">
           {result.latencyMs === null ? "not run" : `${result.latencyMs}ms`}
           {result.retryable ? " - retryable" : ""}
@@ -314,7 +323,8 @@ function ResultCell({ result }: { result: MacroBenchmarkModelCaseResult }) {
             <button
               type="button"
               onClick={() => setShowDetails((value) => !value)}
-              className="mt-2 text-xs font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+              aria-expanded={showDetails}
+              className="mt-2 min-h-11 text-xs font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
             >
               {showDetails ? "Hide details" : "Show details"}
             </button>
@@ -344,11 +354,7 @@ function ResultCell({ result }: { result: MacroBenchmarkModelCaseResult }) {
   );
 }
 
-export function AdminAiBenchmarkClient({
-  currentModel,
-}: {
-  currentModel: string;
-}) {
+export function AdminAiBenchmarkClient({ currentModel }: { currentModel: string }) {
   const [model, setModel] = useState("");
   const [fixtureLimit, setFixtureLimit] = useState(4);
   const [reuseBaseline, setReuseBaseline] = useState(true);
@@ -458,9 +464,7 @@ export function AdminAiBenchmarkClient({
       writeBaselineCache(payload.result);
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Benchmark request failed.",
+        requestError instanceof Error ? requestError.message : "Benchmark request failed.",
       );
     } finally {
       setIsRunning(false);
@@ -469,27 +473,30 @@ export function AdminAiBenchmarkClient({
 
   return (
     <div className="space-y-5">
-      <form className="grid gap-3 lg:grid-cols-[1fr_12rem_auto]" onSubmit={runBenchmark}>
+      <div className={styles.panel}>
+        <p className={styles.caption}>Current model</p>
+        <p className="mt-1 font-mono text-sm">{currentModel}</p>
+      </div>
+      <form
+        className="grid gap-3 lg:grid-cols-[1fr_12rem_auto] lg:items-end"
+        onSubmit={runBenchmark}
+      >
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-            Candidate model
-          </span>
+          <span className={styles.fieldLabel}>Candidate model</span>
           <input
             type="text"
             value={model}
             onChange={(event) => setModel(event.target.value)}
             placeholder="gpt-6-luna(low)"
-            className="w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-4 py-3 font-mono text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+            className={styles.control}
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-            Fixture count
-          </span>
+          <span className={styles.fieldLabel}>Fixture count</span>
           <select
             value={fixtureLimit}
             onChange={(event) => setFixtureLimit(Number(event.target.value))}
-            className="w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-4 py-3 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+            className={styles.control}
           >
             <option value={4}>4 smoke</option>
             <option value={8}>8 quick</option>
@@ -497,30 +504,26 @@ export function AdminAiBenchmarkClient({
             <option value={18}>18 full</option>
           </select>
         </label>
-        <button
-          type="submit"
-          disabled={isRunning}
-          className="self-end rounded-2xl bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
-        >
+        <button type="submit" disabled={isRunning} className={styles.action}>
           {isRunning ? "Running benchmark" : "Run benchmark"}
         </button>
         <div className="lg:col-span-3 flex flex-wrap gap-4 pt-1 text-sm text-[var(--color-muted-strong)]">
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
               checked={reuseBaseline}
               onChange={(event) => setReuseBaseline(event.target.checked)}
               disabled={candidateOnly}
-              className="h-4 w-4 accent-[var(--color-accent)]"
+              className="h-5 w-5 shrink-0 accent-[var(--color-accent)]"
             />
             Reuse current-model baseline from last 24h
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
               checked={candidateOnly}
               onChange={(event) => setCandidateOnly(event.target.checked)}
-              className="h-4 w-4 accent-[var(--color-accent)]"
+              className="h-5 w-5 shrink-0 accent-[var(--color-accent)]"
             />
             Candidate only
           </label>
@@ -530,10 +533,12 @@ export function AdminAiBenchmarkClient({
       <div className="space-y-2 text-sm text-[var(--color-muted)]">
         <p>
           Each run uses local fixture images with standard serving-size nutrition
-          references. This tests model ability to identify food and follow the
-          stated serving, not real-world weighed portion estimation.
+          references. This tests model ability to identify food and follow the stated
+          serving, not real-world weighed portion estimation.
         </p>
-        <p>{callCountText}</p>
+        <p role="status" className="font-semibold text-[var(--color-ink)]">
+          {callCountText}
+        </p>
         {cachedBaseline ? (
           <p>
             Current model baseline available from{" "}
@@ -542,25 +547,29 @@ export function AdminAiBenchmarkClient({
         ) : null}
       </div>
 
-      {error ? (
-        <div className="break-words rounded-2xl border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/10 px-4 py-3 text-sm text-[var(--color-danger)]">
-          {error}
-        </div>
-      ) : null}
+      {error ? <AdminNotice tone="error">{error}</AdminNotice> : null}
 
       {result ? (
         <div className="space-y-5">
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={result.summaries.current ? "grid gap-4 lg:grid-cols-2" : ""}>
             {result.summaries.current ? (
-              <SummaryCard label="Current model" summary={result.summaries.current} />
+              <SummaryCard
+                label="Current model"
+                summary={result.summaries.current}
+                comparison={result.summaries.candidate}
+              />
             ) : null}
-            <SummaryCard label="Candidate model" summary={result.summaries.candidate} />
+            <SummaryCard
+              label="Candidate model"
+              summary={result.summaries.candidate}
+              comparison={result.summaries.current}
+              alternate
+            />
           </div>
 
           <div className="space-y-1 text-xs text-[var(--color-muted)]">
             <p>
-              Ran {result.fixtureCount} of {result.totalFixtureCount} available
-              fixtures.
+              Ran {result.fixtureCount} of {result.totalFixtureCount} available fixtures.
             </p>
             {result.usedBaseline && result.baselineCreatedAt ? (
               <p>
@@ -571,7 +580,7 @@ export function AdminAiBenchmarkClient({
           </div>
 
           {verdict ? (
-            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)]">
+            <div role="status" className={styles.notice}>
               {verdict}
             </div>
           ) : null}
@@ -580,14 +589,14 @@ export function AdminAiBenchmarkClient({
             {result.cases.map((item) => (
               <div
                 key={item.fixtureId}
-                className="grid gap-4 rounded-2xl border border-[var(--color-border)] p-4 xl:grid-cols-[minmax(14rem,1.2fr)_minmax(10rem,0.8fr)_minmax(16rem,1fr)_minmax(16rem,1fr)]"
+                className="grid gap-4 border-b border-[var(--color-border)] py-4 sm:grid-cols-2 xl:grid-cols-4"
               >
                 <div className="flex min-w-0 gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.thumbnailUrl}
                     alt={item.fixtureName}
-                    className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+                    className="h-16 w-16 shrink-0 rounded-md object-cover"
                   />
                   <div className="min-w-0">
                     <p className="break-words font-semibold text-[var(--color-ink)]">
@@ -600,16 +609,14 @@ export function AdminAiBenchmarkClient({
                       href={item.imageSourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-block text-xs font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
+                      className="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-accent)] underline-offset-4 hover:underline"
                     >
                       Image source
                     </a>
                   </div>
                 </div>
                 <div className="min-w-0 text-sm text-[var(--color-muted-strong)]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-                    Expected
-                  </p>
+                  <p className={styles.caption}>Expected</p>
                   <p className="mt-2 break-words font-semibold text-[var(--color-ink)]">
                     {formatExpected(item.expected)}
                   </p>

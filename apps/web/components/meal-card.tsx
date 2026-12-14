@@ -8,6 +8,7 @@ import {
   type FloatingMenuLayout,
 } from "@/lib/floating-menu";
 
+import styles from "./meal-card.module.css";
 import { NumberInputField } from "./number-input-field";
 import { useDismissableLayer } from "./overlay-portal";
 
@@ -53,34 +54,13 @@ const MENU_BOTTOM_INSET_PX = 112;
 const MENU_VIEWPORT_MARGIN_PX = 8;
 
 const MEAL_CARD_NUMBER_INPUT_CLASS =
-  "w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 pr-16 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]";
+  "w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 pr-16 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]";
 
-const MEAL_MACRO_CHIPS = [
-  {
-    key: "proteinG" as const,
-    prefix: "P",
-    colorClass:
-      "rounded-md bg-[color-mix(in_srgb,var(--color-bar-protein)_12%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-bar-protein)]",
-  },
-  {
-    key: "carbsG" as const,
-    prefix: "C",
-    colorClass:
-      "rounded-md bg-[color-mix(in_srgb,var(--color-bar-carbs)_12%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-bar-carbs)]",
-  },
-  {
-    key: "fatG" as const,
-    prefix: "F",
-    colorClass:
-      "rounded-md bg-[color-mix(in_srgb,var(--color-bar-fat)_12%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-bar-fat)]",
-  },
-  {
-    key: "caloriesKcal" as const,
-    prefix: "",
-    colorClass:
-      "rounded-md bg-[var(--color-shell-panel)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-muted-strong)]",
-  },
-];
+const STATUS_ACTIONS = {
+  planned: { label: "Mark eaten", next: "eaten", icon: <path d="M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> },
+  eaten: { label: "Mark planned", next: "planned", icon: <path d="m4 12 5 5L20 6" /> },
+  skipped: { label: "Restore", next: "planned", icon: <path d="m6 6 12 12M18 6 6 18" /> },
+} as const;
 
 function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = [], onChange, onSave, onDelete, onDuplicate, onGroupChange, onStatusChange, onCopyToToday, onDiscardChanges }: MealCardProps) {
   const isSaved = Boolean(draft.id);
@@ -93,13 +73,20 @@ function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = 
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
   const heading = draft.label.trim() || "New item";
-  // A macro chip only shows when meaningfully positive; parseFloat treats "" and "0" as not positive.
-  const isPositive = (v: string) => parseFloat(v) > 0;
-  const hasValues =
-    isPositive(draft.proteinG) ||
-    isPositive(draft.carbsG) ||
-    isPositive(draft.fatG) ||
-    isPositive(draft.caloriesKcal);
+  const group = mealGroups.find((mealGroup) => mealGroup.id === draft.mealGroupId);
+  const action = STATUS_ACTIONS[draft.status];
+  const statusIcon = (
+    <span className={styles.marker} data-status={draft.status} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {action.icon}
+      </svg>
+    </span>
+  );
+  const protein = Math.max(0, Number(draft.proteinG) || 0) * 4;
+  const carbs = Math.max(0, Number(draft.carbsG) || 0) * 4;
+  const fat = Math.max(0, Number(draft.fatG) || 0) * 9;
+  const total = protein + carbs + fat;
   const canCollapse = isExpanded && isSaved;
 
   const updateMenuLayout = useCallback(() => {
@@ -181,260 +168,256 @@ function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = 
   }
 
   return (
-    <article className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-subtle)] shadow-[0_4px_16px_rgba(74,45,28,0.05)]">
-      <div className="px-4 py-3">
-        <div className="flex items-center gap-2">
-          <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--color-ink)]">
-            {heading}
-          </h3>
+    <article className={styles.meal} aria-busy={busy}>
+      <div className={styles.row}>
+        {isSaved && onStatusChange && !isExpanded ? (
+          <button
+            type="button"
+            className={styles.status}
+            disabled={busy}
+            onClick={() => onStatusChange(draft.clientId, action.next)}
+            aria-label={action.label}
+            title={action.label}
+          >
+            {statusIcon}
+          </button>
+        ) : (
+          <span className={styles.status}>{statusIcon}</span>
+        )}
 
-          <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${
-            draft.status === "planned"
-              ? "bg-[var(--color-card-muted)] text-[var(--color-accent)]"
-              : draft.status === "skipped"
-                ? "bg-[var(--color-card-muted)] text-[var(--color-muted)]"
-                : "bg-[color-mix(in_srgb,var(--color-success)_14%,transparent)] text-[var(--color-success)]"
-          }`}>
-            {draft.status}
-          </span>
-
-          {isSaved && draft.status === "planned" && onStatusChange ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(e) => {
-                e.stopPropagation();
-                onStatusChange(draft.clientId, "eaten");
-              }}
-              className="shrink-0 rounded-lg bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
-            >
-              Mark eaten
-            </button>
-          ) : null}
-
-          {isSaved && draft.status === "skipped" && onStatusChange ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(e) => {
-                e.stopPropagation();
-                onStatusChange(draft.clientId, "planned");
-              }}
-              className="shrink-0 rounded-lg border border-[var(--color-border-strong)] px-2.5 py-1 text-xs font-semibold text-[var(--color-muted)] disabled:opacity-50"
-            >
-              Restore
-            </button>
-          ) : null}
-
-          {!isExpanded || canCollapse ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={toggleExpanded}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)] disabled:opacity-50"
-              aria-label={`${isExpanded ? "Collapse" : "Edit details for"} ${heading}`}
-              aria-expanded={isExpanded}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {isExpanded ? <path d="M4 10l4-4 4 4" /> : <path d="M4 6l4 4 4-4" />}
-              </svg>
-            </button>
-          ) : null}
-
-          <div ref={menuContainerRef} className="relative shrink-0">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              disabled={busy}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (menuOpen) {
-                  closeMenu();
-                  return;
-                }
-
-                setMenuOpen(true);
-              }}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)] disabled:opacity-50"
-              aria-label={`More actions for ${heading}`}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <circle cx="3.5" cy="8" r="1.3" />
-                <circle cx="8" cy="8" r="1.3" />
-                <circle cx="12.5" cy="8" r="1.3" />
-              </svg>
-            </button>
-            {menuOpen ? (
-              <div
-                ref={menuRef}
-                role="menu"
-                data-placement={menuLayout?.placement ?? "below"}
-                className={[
-                  "absolute right-0 z-50 w-44 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] py-1 text-sm shadow-xl",
-                  (menuLayout?.placement ?? "below") === "above"
-                    ? "bottom-9"
-                    : "top-9",
-                ].join(" ")}
-                style={
-                  menuLayout
-                    ? { maxHeight: `${menuLayout.maxHeight}px` }
-                    : undefined
-                }
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    if (isExpanded) {
-                      onDiscardChanges?.(draft.clientId);
-                    }
-                    setIsExpanded((expanded) => !expanded);
-                    setMenuOpen(false);
-                  }}
-                  className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-                >
-                  {isExpanded ? "Collapse" : "Edit details"}
-                </button>
-                {onStatusChange && isSaved ? (
-                  <>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        onStatusChange(draft.clientId, "planned");
-                        setMenuOpen(false);
-                      }}
-                      className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-                    >
-                      Mark planned
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        onStatusChange(draft.clientId, "eaten");
-                        setMenuOpen(false);
-                      }}
-                      className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-                    >
-                      Mark eaten
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        onStatusChange(draft.clientId, "skipped");
-                        setMenuOpen(false);
-                      }}
-                      className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-                    >
-                      Skip
-                    </button>
-                  </>
-                ) : null}
-                {onCopyToToday && isSaved ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={isCopied}
-                    onClick={() => {
-                      onCopyToToday(draft.clientId);
-                      setMenuOpen(false);
-                    }}
-                    className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)] disabled:opacity-50"
-                  >
-                    {isCopied ? "Copied" : "Copy to today"}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onDuplicate(draft.clientId);
-                    setMenuOpen(false);
-                  }}
-                  className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-                >
-                  Duplicate
-                </button>
-                {confirmingDelete ? (
-                  <div className="mx-2 my-1 rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] p-2">
-                    <p className="mb-2 text-xs font-semibold text-[var(--color-danger)]">
-                      Delete this item?
-                    </p>
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmingDelete(false)}
-                        className="flex-1 rounded-md border border-[var(--color-border)] px-2 py-1 text-xs font-semibold text-[var(--color-muted)]"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => {
-                          onDelete(draft.clientId);
-                          setMenuOpen(false);
-                          setConfirmingDelete(false);
-                        }}
-                        className="flex-1 rounded-md bg-[var(--color-danger)] px-2 py-1 text-xs font-semibold text-white disabled:opacity-50"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => setConfirmingDelete(true)}
-                    className="block w-full px-3 py-2 text-left text-[var(--color-danger)] hover:bg-[var(--color-card-muted)]"
-                  >
-                    Delete
-                  </button>
-                )}
-              </div>
-            ) : null}
+        <div className={styles.description}>
+          <h3>{heading}</h3>
+          <div className={styles.metadata}>
+            {group?.label ?? `${draft.quantity || 0} ${draft.unit}`} · <span>{draft.status}</span>
           </div>
+          {total > 0 && !isExpanded && (
+            <div className={styles.mix}>
+              <span className="sr-only">
+                Protein {draft.proteinG || 0}g, carbs {draft.carbsG || 0}g, fat {draft.fatG || 0}g
+              </span>
+              {protein > 0 && <span style={{ flex: protein, background: "var(--color-bar-protein)" }} />}
+              {carbs > 0 && <span style={{ flex: carbs, background: "var(--color-bar-carbs)" }} />}
+              {fat > 0 && <span style={{ flex: fat, background: "var(--color-bar-fat)" }} />}
+            </div>
+          )}
         </div>
 
-        {!isExpanded && (
-          <div className="mt-1.5 flex items-center gap-1">
-            {hasValues && (
-              <div className="flex flex-1 flex-wrap items-center gap-1">
-                {MEAL_MACRO_CHIPS.map(({ key, prefix, colorClass }) =>
-                  isPositive(draft[key]) ? (
-                    <span key={key} className={colorClass}>
-                      {prefix ? `${prefix} ${draft[key]}g` : `${draft[key]} kcal`}
-                    </span>
-                  ) : null,
-                )}
-              </div>
-            )}
-
-            <span className="ml-auto text-[10px] font-medium text-[var(--color-muted)]">
-              {draft.quantity} {draft.unit}
-            </span>
-          </div>
+        {!isExpanded || canCollapse ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={toggleExpanded}
+            className={styles.toggle}
+            aria-label={`${isExpanded ? "Collapse" : "Edit details for"} ${heading}`}
+            aria-expanded={isExpanded}
+          >
+            <strong>{draft.caloriesKcal || 0}</strong>
+            <small> kcal</small>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+              strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {isExpanded ? <path d="M4 10l4-4 4 4" /> : <path d="m6 4 4 4-4 4" />}
+            </svg>
+          </button>
+        ) : (
+          <span className={styles.draft}>Draft</span>
         )}
+
+        <div ref={menuContainerRef} className="relative shrink-0">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            disabled={busy}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (menuOpen) {
+                closeMenu();
+                return;
+              }
+
+              setMenuOpen(true);
+            }}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)] disabled:opacity-50"
+            aria-label={`More actions for ${heading}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="3.5" cy="8" r="1.3" />
+              <circle cx="8" cy="8" r="1.3" />
+              <circle cx="12.5" cy="8" r="1.3" />
+            </svg>
+          </button>
+          {menuOpen ? (
+            <div
+              ref={menuRef}
+              role="menu"
+              data-placement={menuLayout?.placement ?? "below"}
+              className={[
+                "absolute right-0 z-50 w-44 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] py-1 text-sm shadow-xl",
+                (menuLayout?.placement ?? "below") === "above"
+                  ? "bottom-9"
+                  : "top-9",
+              ].join(" ")}
+              style={
+                menuLayout
+                  ? { maxHeight: `${menuLayout.maxHeight}px` }
+                  : undefined
+              }
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  if (isExpanded) {
+                    onDiscardChanges?.(draft.clientId);
+                  }
+                  setIsExpanded((expanded) => !expanded);
+                  setMenuOpen(false);
+                }}
+                className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
+              >
+                {isExpanded ? "Collapse" : "Edit details"}
+              </button>
+              {onStatusChange && isSaved ? (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onStatusChange(draft.clientId, "planned");
+                      setMenuOpen(false);
+                    }}
+                    className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
+                  >
+                    Mark planned
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onStatusChange(draft.clientId, "eaten");
+                      setMenuOpen(false);
+                    }}
+                    className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
+                  >
+                    Mark eaten
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onStatusChange(draft.clientId, "skipped");
+                      setMenuOpen(false);
+                    }}
+                    className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
+                  >
+                    Skip
+                  </button>
+                </>
+              ) : null}
+              {onCopyToToday && isSaved ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isCopied}
+                  onClick={() => {
+                    onCopyToToday(draft.clientId);
+                    setMenuOpen(false);
+                  }}
+                  className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)] disabled:opacity-50"
+                >
+                  {isCopied ? "Copied" : "Copy to today"}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onDuplicate(draft.clientId);
+                  setMenuOpen(false);
+                }}
+                className="block w-full px-3 py-2 text-left text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
+              >
+                Duplicate
+              </button>
+              {confirmingDelete ? (
+                <div className="mx-2 my-1 rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] p-2">
+                  <p className="mb-2 text-xs font-semibold text-[var(--color-danger)]">
+                    Delete this item?
+                  </p>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingDelete(false)}
+                      className="flex-1 rounded-md border border-[var(--color-border)] px-2 py-1 text-xs font-semibold text-[var(--color-muted)]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        onDelete(draft.clientId);
+                        setMenuOpen(false);
+                        setConfirmingDelete(false);
+                      }}
+                      className="flex-1 rounded-md bg-[var(--color-danger)] px-2 py-1 text-xs font-semibold text-[var(--color-on-accent)] disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => setConfirmingDelete(true)}
+                  className="block w-full px-3 py-2 text-left text-[var(--color-danger)] hover:bg-[var(--color-card-muted)]"
+                >
+                  Delete
+                </button>
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
 
+      {!isExpanded && error && <p role="alert" className={styles.error}>{error}</p>}
+
       {isExpanded && (
-        <div className="border-t border-[var(--color-border)] px-4 pb-4 pt-3">
+        <div className={styles.editor}>
+          {isSaved && (
+            <>
+              <div className={styles.composition}>
+                <div
+                  className={styles.ring}
+                  style={total > 0 ? {
+                    background: `conic-gradient(var(--color-bar-protein) 0 ${100 * protein / total}%, var(--color-bar-carbs) 0 ${100 * (protein + carbs) / total}%, var(--color-bar-fat) 0)`,
+                  } : undefined}
+                >
+                  <span>{draft.caloriesKcal || 0}<small> kcal</small></span>
+                </div>
+                <dl>
+                  <div><dt>Protein</dt><dd>{draft.proteinG || 0}g</dd></div>
+                  <div><dt>Carbs</dt><dd>{draft.carbsG || 0}g</dd></div>
+                  <div><dt>Fat</dt><dd>{draft.fatG || 0}g</dd></div>
+                </dl>
+              </div>
+              {onStatusChange && (
+                <div className={styles.statusActions}>
+                  <button type="button" disabled={busy} onClick={() => onStatusChange(draft.clientId, action.next)}>
+                    {action.label}
+                  </button>
+                  {draft.status !== "skipped" && (
+                    <button type="button" disabled={busy} onClick={() => onStatusChange(draft.clientId, "skipped")}>
+                      Skip
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
           <label className="block">
             <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
               Name
@@ -444,13 +427,13 @@ function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = 
               value={draft.label}
               disabled={busy}
               onChange={(event) => onChange(draft.clientId, "label", event.target.value)}
-              className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+              className="w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
               placeholder="Chicken breast, rice, banana..."
               autoFocus={!isSaved}
             />
           </label>
 
-          <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
             <NumberInputField
               label="Quantity"
               value={draft.quantity}
@@ -468,7 +451,7 @@ function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = 
                 value={draft.unit}
                 disabled={busy}
                 onChange={(event) => onChange(draft.clientId, "unit", event.target.value)}
-                className="h-[42px] w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                className="h-11 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
               >
                 <option value="g">g</option>
                 <option value="ml">ml</option>
@@ -493,7 +476,7 @@ function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = 
                   onChange(draft.clientId, "mealGroupId", event.target.value);
                 }
               }}
-              className="h-[42px] w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+              className="h-11 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
             >
               <option value="">Ungrouped</option>
               {mealGroups.map((group) => (
@@ -543,15 +526,12 @@ function MealCardComponent({ draft, busy, error, isCopied = false, mealGroups = 
             />
           </div>
 
-          {error ? (
-            <p className="mt-3 text-sm text-[var(--color-danger)]">{error}</p>
-          ) : null}
-
+          {error && <p role="alert" className={styles.error}>{error}</p>}
           <button
             type="button"
             disabled={busy}
             onClick={() => void handleSave()}
-            className="mt-3 w-full rounded-xl bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-white transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
+            className="mt-4 min-h-12 w-full rounded-lg bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)] transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
           >
             {busy ? "Saving..." : isSaved ? "Update" : "Save"}
           </button>

@@ -21,12 +21,6 @@ vi.mock("@/lib/session", async (importOriginal) => {
 
 vi.mock("next/headers", () => ({ headers: mocked.headers }));
 
-// next/font/google is build-time only; the runtime module cannot run outside the Next compiler.
-vi.mock("next/font/google", () => ({
-  Fraunces: () => ({ variable: "--font-fraunces" }),
-  Space_Grotesk: () => ({ variable: "--font-space-grotesk" }),
-}));
-
 import {
   buildContentSecurityPolicy,
   DEFAULT_SHOO_BASE_URL,

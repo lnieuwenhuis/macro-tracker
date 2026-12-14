@@ -1,0 +1,74 @@
+.copy {
+  color: var(--color-muted-strong);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.copy code {
+  font-size: 0.95em;
+  color: var(--color-ink);
+}
+.example {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: clamp(12px, 3vw, 18px);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-accent);
+  border-radius: 0 7px 7px 0;
+}
+.endpoints, .groupTitle {
+  margin-top: clamp(32px, 6vw, 56px);
+  scroll-margin-top: calc(20px + env(safe-area-inset-top));
+}
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 16px;
+}
+.groups a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  background: var(--color-card-muted);
+  border-radius: 7px;
+}
+.groups a:hover { color: var(--color-accent); }
+.groupTitle {
+  padding-bottom: 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.endpoint {
+  display: grid;
+  gap: 8px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+}
+.endpoint dt {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: baseline;
+  font-weight: 600;
+}
+.method {
+  color: var(--color-accent);
+  font: 700 0.875rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+}
+.scope {
+  margin-top: 4px;
+  color: var(--color-muted-strong);
+  font: 400 0.875rem/1.55 var(--font-mono);
+}
+@media (min-width: 720px) {
+  .endpoint { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}

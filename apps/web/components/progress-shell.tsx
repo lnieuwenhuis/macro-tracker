@@ -21,7 +21,7 @@ import {
   getPositiveOptionalFieldError,
   snapshotNumberValidity,
 } from "@/lib/number-input-validity";
-import { parsePositiveNumber } from "@/lib/numbers";
+import { parsePositiveNumber, roundToTwoDecimals } from "@/lib/numbers";
 import { convertWeight } from "@/lib/onboarding-weight";
 import type { ProgressTab } from "@/lib/progress-tab";
 import { useActionRunner } from "@/lib/use-action-runner";
@@ -36,6 +36,7 @@ import {
   type MacroTargetDraft,
 } from "./macro-calculator-panel";
 import { NumberInputField } from "./number-input-field";
+import styles from "./pace-progress.module.css";
 
 type ProgressShellProps = {
   userEmail: string;
@@ -144,6 +145,8 @@ export function GoalsPanel({
     setProtein(formatMacroInputValue(targets.proteinG));
     setCarbs(formatMacroInputValue(targets.carbsG));
     setFat(formatMacroInputValue(targets.fatG));
+    setInvalidFields({});
+    caloriesRef.current?.focus();
     setSaved(false);
     clearError();
   }
@@ -153,67 +156,76 @@ export function GoalsPanel({
     setProtein("");
     setCarbs("");
     setFat("");
+    setInvalidFields({});
     setSaved(false);
     clearError();
   }
 
   return (
-    <div className="space-y-5">
-      <section>
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-          Daily Goals
-        </h2>
-        <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Calculate or set the targets used across your log, progress bars, and summary.
-        </p>
-      </section>
+    <div className={styles.flow}>
+      <div className={styles.columns}>
+        <div className={styles.stack}>
+          <section aria-label="Saved daily targets" className={styles.panel}>
+            <p className={styles.caption}>Saved daily targets</p>
+            <p className={styles.readout}>
+              {goals.caloriesKcal ?? "—"} <small>kcal</small>
+            </p>
+            <div className={styles.macros}>
+              {([
+                ["Protein", goals.proteinG],
+                ["Carbs", goals.carbsG],
+                ["Fat", goals.fatG],
+              ] as const).map(([label, amount]) => (
+                <div key={label}>
+                  <span className={styles.caption}>{label}</span>
+                  <strong>{amount == null ? "—" : `${amount} g`}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+          <a className={styles.secondary} href="#macro-calculator">
+            Macro calculator <span aria-hidden="true">↓</span>
+          </a>
+        </div>
 
+        <section className={styles.stack}>
+          <h2 className={styles.heading}>Adjust targets</h2>
+          <div className={styles.fields}>
+            {[
+              { label: "Calories", unit: "kcal", step: "1", value: calories, set: setCalories, ref: caloriesRef },
+              { label: "Protein", unit: "g", step: "0.1", value: protein, set: setProtein, ref: proteinRef },
+              { label: "Carbs", unit: "g", step: "0.1", value: carbs, set: setCarbs, ref: carbsRef },
+              { label: "Fat", unit: "g", step: "0.1", value: fat, set: setFat, ref: fatRef },
+            ].map(({ label, unit, step, value, set, ref }) => (
+              <NumberInputField
+                key={label}
+                label={label}
+                unit={unit}
+                step={step}
+                value={value}
+                disabled={isPending}
+                inputRef={ref}
+                invalid={invalidFields[label]}
+                onChange={update(set, label)}
+              />
+            ))}
+          </div>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <div className={styles.actions}>
+            <button type="button" disabled={isPending} onClick={handleClear} className={styles.secondary}>
+              Clear
+            </button>
+            <button type="button" disabled={isPending} onClick={handleSave} className={styles.primary}>
+              {isPending ? "Saving..." : saved ? "Saved!" : "Save goals"}
+            </button>
+          </div>
+        </section>
+      </div>
       <MacroCalculatorPanel
         disabled={isPending}
         initialWeightKg={initialWeightKg}
         onApplyTargets={handleApplyCalculatedTargets}
       />
-
-      <section>
-        <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-          Saved daily targets
-        </h3>
-        <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Adjust the calculated values before saving.
-        </p>
-      </section>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        {[
-          { label: "Calories", unit: "kcal", step: "1", value: calories, set: setCalories, ref: caloriesRef },
-          { label: "Protein", unit: "g", step: "0.1", value: protein, set: setProtein, ref: proteinRef },
-          { label: "Carbs", unit: "g", step: "0.1", value: carbs, set: setCarbs, ref: carbsRef },
-          { label: "Fat", unit: "g", step: "0.1", value: fat, set: setFat, ref: fatRef },
-        ].map(({ label, unit, step, value, set, ref }) => (
-          <NumberInputField key={label} label={label} unit={unit} step={step} value={value} disabled={isPending} variant="card" inputRef={ref} invalid={invalidFields[label]} onChange={update(set, label)} />
-        ))}
-      </div>
-
-      {error ? <p className="text-sm text-[var(--color-danger)]">{error}</p> : null}
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleSave}
-          className="flex-1 rounded-xl bg-[var(--color-accent)] px-4 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
-        >
-          {isPending ? "Saving..." : saved ? "Saved!" : "Save goals"}
-        </button>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleClear}
-          className="rounded-xl border border-[var(--color-border-strong)] px-4 py-3 text-sm font-semibold text-[var(--color-muted-strong)] transition hover:border-[var(--color-danger)] hover:text-[var(--color-danger)] disabled:opacity-50"
-        >
-          Clear
-        </button>
-      </div>
     </div>
   );
 }
@@ -286,8 +298,15 @@ function buildWeightTrendGeometry(weightData: WeightPageData) {
       ((maxWeight - entry.weightKg) / weightSpan) * CHART_PLOT_HEIGHT,
   }));
 
+  // Averaging y coordinates is equivalent to averaging kilograms on this linear scale.
+  const movingAverage = points.slice(2).map((point, index) => {
+    const y = (points[index]!.y + points[index + 1]!.y + point.y) / 3;
+    return `${point.x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
   return {
     points,
+    movingAverage: movingAverage.length > 1 ? movingAverage.join(" ") : null,
     polyline: points
       .map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`)
       .join(" "),
@@ -314,13 +333,13 @@ function WeightTrendChart({
 
   if (!geometry) {
     return (
-      <div className="flex aspect-[2.7/1] items-center justify-center rounded-2xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-shell-panel)] text-sm text-[var(--color-muted)]">
+      <div className={styles.note}>
         Log two entries to draw a trend.
       </div>
     );
   }
 
-  const { points, polyline, goalY } = geometry;
+  const { points, movingAverage, polyline, goalY } = geometry;
   // A bare "Weight trend chart" label tells a screen reader nothing; summarise the series instead.
   const first = points[0]?.entry;
   const last = points[points.length - 1]?.entry;
@@ -337,55 +356,73 @@ function WeightTrendChart({
     .join(", ");
 
   return (
-    <svg
-      viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-      role="img"
-      aria-label={chartLabel}
-      className="aspect-[2.7/1] w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)]"
-    >
-      {[0, 1, 2].map((line) => {
-        const y = CHART_PADDING_Y + (CHART_PLOT_HEIGHT / 2) * line;
-        return (
+    <div>
+      <svg
+        viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+        role="img"
+        aria-label={chartLabel}
+        className="block w-full"
+      >
+        {[0, 1, 2].map((line) => {
+          const y = CHART_PADDING_Y + (CHART_PLOT_HEIGHT / 2) * line;
+          return (
+            <line
+              key={line}
+              x1={CHART_PADDING_X}
+              y1={y}
+              x2={CHART_WIDTH - CHART_PADDING_X}
+              y2={y}
+              stroke="var(--color-border)"
+              strokeWidth="1"
+            />
+          );
+        })}
+        {goalY != null ? (
           <line
-            key={line}
             x1={CHART_PADDING_X}
-            y1={y}
+            y1={goalY}
             x2={CHART_WIDTH - CHART_PADDING_X}
-            y2={y}
-            stroke="var(--color-border)"
-            strokeWidth="1"
+            y2={goalY}
+            stroke="var(--color-success)"
+            strokeDasharray="4 4"
+            strokeWidth="1.5"
           />
-        );
-      })}
-      {goalY != null ? (
-        <line
-          x1={CHART_PADDING_X}
-          y1={goalY}
-          x2={CHART_WIDTH - CHART_PADDING_X}
-          y2={goalY}
-          stroke="var(--color-success)"
-          strokeDasharray="4 4"
-          strokeWidth="1.5"
+        ) : null}
+        <polyline
+          points={polyline}
+          fill="none"
+          stroke={movingAverage ? "var(--color-muted)" : "var(--color-accent)"}
+          strokeWidth={movingAverage ? 1 : 2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-      ) : null}
-      <polyline
-        points={polyline}
-        fill="none"
-        stroke="var(--color-accent)"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="3"
-      />
-      {points.map((point) => (
-        <circle
-          key={point.id}
-          cx={point.x}
-          cy={point.y}
-          r="3"
-          fill="var(--color-accent)"
-        />
-      ))}
-    </svg>
+        {movingAverage && (
+          <polyline
+            points={movingAverage}
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        )}
+        {points.map((point) => (
+          <circle
+            key={point.id}
+            cx={point.x}
+            cy={point.y}
+            r={points.length > 45 ? 1.4 : 2.5}
+            fill="var(--color-ink)"
+          >
+            <title>{formatShortDateWithYear(point.entry.date)} · {formatWeight(point.entry.weightKg, unit)}</title>
+          </circle>
+        ))}
+      </svg>
+      <div className={styles.axis}>
+        {first && <span>{formatShortDateWithYear(first.date)}</span>}
+        {last && <span>{formatShortDateWithYear(last.date)}</span>}
+      </div>
+      {movingAverage && <p className={styles.key}>3-reading average</p>}
+    </div>
   );
 }
 
@@ -434,9 +471,12 @@ function WeightPanel({
 
     if (typeof window !== "undefined") {
       requestAnimationFrame(() => {
-        document
-          .getElementById("weight-entry-form")
-          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        const form = document.getElementById("weight-entry-form");
+        form?.focus({ preventScroll: true });
+        form?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          block: "center",
+        });
       });
     }
   }
@@ -516,263 +556,252 @@ function WeightPanel({
     ? formatShortDateWithYear(projection.estimatedGoalDate)
     : "-";
 
+  // The chart and history include later entries. The readout follows the selected day.
+  const recent = entries.filter((entry) => entry.date <= selectedDate).slice(-3);
+  const latest = recent.at(-1);
+  const average = recent.length === 3
+    ? roundToTwoDecimals(recent.reduce((sum, entry) => sum + entry.weightKg, 0) / 3)
+    : null;
+
   return (
-    <div className="space-y-5">
-      <section>
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-          Log Weight
-        </h2>
-        <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Track body-weight changes against your goal.
-        </p>
-      </section>
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">Current</p>
-          <p className="mt-1.5 text-2xl font-bold text-[var(--color-ink)]">
-            {formatWeight(stats.currentWeight, unit)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">7-day</p>
-          <p className="mt-1.5 text-2xl font-bold text-[var(--color-ink)]">
-            {formatWeightChange(stats.weekChange, unit)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">30-day</p>
-          <p className="mt-1.5 text-2xl font-bold text-[var(--color-ink)]">
-            {formatWeightChange(stats.monthChange, unit)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">Goal delta</p>
-          <p className="mt-1.5 text-2xl font-bold text-[var(--color-ink)]">
-            {formatWeightChange(projection.goalDeltaKg, unit)}
-          </p>
-        </div>
-      </div>
-
-      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-          <div className="min-w-0 flex-1">
-            <div className="mb-3 flex items-start justify-between gap-3">
+    <div className={styles.columns}>
+      <div className={styles.flow}>
+        {entries.length > 0 && (
+          <section className={styles.stack}>
+            <div className={styles.between}>
+              <h2 className={styles.heading}>Latest weight</h2>
+              <a className={styles.jump} href="#weight-entry-form">
+                {editingEntry ? "Edit entry" : "+ Weigh in"}
+              </a>
+            </div>
+            <div className={styles.between}>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-                  Trend
-                </h3>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">
-                  {formatTrendLabel(stats.trendDirection)}
+                <p className={styles.readout}>
+                  {stats.currentWeight == null ? "—" : toDisplayWeight(stats.currentWeight, unit)}{" "}
+                  <small>{unit}</small>
+                </p>
+                <p className={styles.note}>
+                  {latest
+                    ? formatShortDateWithYear(latest.date)
+                    : `No entries by ${formatShortDateWithYear(selectedDate)}`}
                 </p>
               </div>
-              {weightData.goalWeightKg != null ? (
-                <span className="rounded-full bg-[var(--color-success)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-success)]">
+              <div>
+                <span className={styles.caption}>Body fat</span>
+                <strong className="block text-xl">
+                  {latest?.bodyFatPct == null ? "—" : `${latest.bodyFatPct}%`}
+                </strong>
+              </div>
+            </div>
+            <div>
+              {average != null && (
+                <div className={styles.line}>
+                  <span>3-reading average</span>
+                  <strong>{formatWeight(average, unit)}</strong>
+                </div>
+              )}
+              <div className={styles.line}>
+                <span>Change · 7 days</span>
+                <strong>{formatWeightChange(stats.weekChange, unit)}</strong>
+              </div>
+              <div className={styles.line}>
+                <span>Change · 30 days</span>
+                <strong>{formatWeightChange(stats.monthChange, unit)}</strong>
+              </div>
+            </div>
+            <div className={styles.between}>
+              <span className={styles.caption}>{formatTrendLabel(stats.trendDirection)}</span>
+              {weightData.goalWeightKg != null && (
+                <span className="text-sm text-[var(--color-success)]">
                   Goal {formatWeight(weightData.goalWeightKg, unit)}
                 </span>
-              ) : null}
+              )}
             </div>
             <WeightTrendChart weightData={weightData} unit={unit} />
-          </div>
-          <div className="grid gap-3 lg:w-64">
-            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-                Projection
-              </p>
-              <p className="mt-2 text-sm font-semibold text-[var(--color-ink)]">
-                {projection.message}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-                  Rate
-                </p>
-                <p className="mt-2 text-sm font-bold text-[var(--color-ink)]">
-                  {projection.weeklyRateKg != null
-                    ? `${formatWeightChange(projection.weeklyRateKg, unit)}/wk`
-                    : "-"}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-                  ETA
-                </p>
-                <p className="mt-2 text-sm font-bold text-[var(--color-ink)]">
-                  {estimatedGoalLabel}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
 
-      <section
-        id="weight-entry-form"
-        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5"
-      >
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-            {editingEntry ? "Edit Entry" : "Entry"}
-          </h3>
-          {editingEntry ? (
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={resetEntryForm}
-              className="text-xs font-semibold text-[var(--color-muted)] transition hover:text-[var(--color-ink)] disabled:opacity-50"
-            >
-              Cancel edit
-            </button>
-          ) : null}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label>
-            <span className="mb-1 block text-xs text-[var(--color-muted)]">Date</span>
-            <input
-              type="date"
-              value={formDate}
-              onChange={(event) => setFormDate(event.target.value)}
-              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-            />
-          </label>
-          <label>
-            <span className="mb-1 block text-xs text-[var(--color-muted)]">Weight ({unit})</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              value={weightKg}
-              onChange={(event) => setWeightKg(event.target.value)}
-              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-            />
-          </label>
-          <label>
-            <span className="mb-1 block text-xs text-[var(--color-muted)]">Body fat %</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              value={bodyFatPct}
-              onChange={(event) => setBodyFatPct(event.target.value)}
-              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-            />
-          </label>
-          <label>
-            <span className="mb-1 block text-xs text-[var(--color-muted)]">Notes</span>
-            <input
-              type="text"
-              value={notes}
-              maxLength={WEIGHT_NOTES_MAX_LENGTH}
-              onChange={(event) => setNotes(event.target.value)}
-              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-            />
-          </label>
-        </div>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleSaveEntry}
-          className="mt-4 w-full rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-50"
-        >
-          {isPending ? "Saving..." : editingEntry ? "Update entry" : "Save entry"}
-        </button>
-      </section>
-
-      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-          Goal Weight
-        </h3>
-        <div className="flex items-end gap-3">
-          <label className="flex-1">
-            <span className="mb-1 block text-xs text-[var(--color-muted)]">Target ({unit})</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              value={goalWeightDisplay}
-              onChange={(event) => {
-                setGoalWeightDisplay(event.target.value);
-                setGoalSaved(false);
-              }}
-              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-            />
-          </label>
+        <section id="weight-entry-form" tabIndex={-1} className={styles.stack}>
+          <div className={styles.between}>
+            <h2 className={styles.heading}>
+              {editingEntry ? "Edit Entry" : "New entry"}
+            </h2>
+            {editingEntry ? (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={resetEntryForm}
+                className={styles.jump}
+              >
+                Cancel edit
+              </button>
+            ) : null}
+          </div>
+          <div className={`${styles.fields} ${styles.entry}`}>
+            <label>
+              <span className={styles.caption}>Date</span>
+              <input
+                type="date"
+                value={formDate}
+                onChange={(event) => setFormDate(event.target.value)}
+              />
+            </label>
+            <label>
+              <span className={styles.caption}>Weight ({unit})</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                value={weightKg}
+                onChange={(event) => setWeightKg(event.target.value)}
+              />
+            </label>
+            <label>
+              <span className={styles.caption}>Body fat %</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.1"
+                value={bodyFatPct}
+                onChange={(event) => setBodyFatPct(event.target.value)}
+              />
+            </label>
+            <label>
+              <span className={styles.caption}>Notes</span>
+              <input
+                type="text"
+                value={notes}
+                maxLength={WEIGHT_NOTES_MAX_LENGTH}
+                onChange={(event) => setNotes(event.target.value)}
+              />
+            </label>
+          </div>
           <button
             type="button"
             disabled={isPending}
-            onClick={handleSaveGoal}
-            className="rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-50"
+            onClick={handleSaveEntry}
+            className={styles.primary}
           >
-            {goalSaved ? "Saved!" : "Save"}
+            {isPending ? "Saving..." : editingEntry ? "Update entry" : "Save entry"}
           </button>
-        </div>
-      </section>
+        </section>
 
-      {error ? <p className="text-sm text-[var(--color-danger)]">{error}</p> : null}
+        <section className={styles.stack}>
+          <h2 className={styles.heading}>
+            Goal Weight
+          </h2>
+          <div className={styles.goalForm}>
+            <label className="min-w-0 flex-1">
+              <span className={styles.caption}>Target ({unit})</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.1"
+                value={goalWeightDisplay}
+                onChange={(event) => {
+                  setGoalWeightDisplay(event.target.value);
+                  setGoalSaved(false);
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={handleSaveGoal}
+              className={styles.primary}
+            >
+              {goalSaved ? "Saved!" : "Save"}
+            </button>
+          </div>
+        </section>
 
-      <section>
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-          History
-        </h3>
-        {entries.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-shell-panel)] px-5 py-8 text-center">
-            <p className="text-sm text-[var(--color-muted)]">No weight entries yet.</p>
+        {error && <p role="alert" className={styles.error}>{error}</p>}
+      </div>
+
+      <div className={styles.flow}>
+        <section className={styles.stack}>
+          <h2 className={styles.heading}>Projection</h2>
+          <p className={styles.note}>{projection.message}</p>
+          <div>
+            <div className={styles.line}>
+              <span>Goal delta</span>
+              <strong>{formatWeightChange(projection.goalDeltaKg, unit)}</strong>
+            </div>
+            <div className={styles.line}>
+              <span>Recent pace</span>
+              <strong>{projection.weeklyRateKg == null
+                ? "—"
+                : `${formatWeightChange(projection.weeklyRateKg, unit)}/wk`}</strong>
+            </div>
+            <div className={styles.line}>
+              <span>Estimated goal date</span>
+              <strong>{estimatedGoalLabel}</strong>
+            </div>
           </div>
-        ) : (
-          <div className="space-y-2">
-            {[...entries].reverse().map((entry) => (
-              <div
-                key={entry.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-4 py-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[var(--color-ink)]">
-                    {formatWeight(entry.weightKg, unit)}
-                    {entry.bodyFatPct != null ? (
-                      <span className="ml-3 text-xs font-normal text-[var(--color-muted)]">
-                        {entry.bodyFatPct}% bf
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-                    {formatShortDateWithYear(entry.date)}
-                    {entry.notes ? ` - ${entry.notes}` : ""}
-                  </p>
+        </section>
+        <section>
+          <h2 className={styles.heading}>
+            History
+          </h2>
+          {entries.length === 0 ? (
+            <div className="py-4">
+              <p className="text-sm text-[var(--color-muted)]">No weight entries yet.</p>
+            </div>
+          ) : (
+            <div className={styles.history}>
+              {[...entries].reverse().map((entry) => (
+                <div
+                  key={entry.id}
+                  className={styles.line}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-[var(--color-ink)]">
+                      {formatWeight(entry.weightKg, unit)}
+                      {entry.bodyFatPct != null ? (
+                        <span className="ml-3 text-xs font-normal text-[var(--color-muted)]">
+                          {entry.bodyFatPct}% bf
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                      {formatShortDateWithYear(entry.date)}
+                      {entry.notes ? ` - ${entry.notes}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => handleStartEdit(entry)}
+                      className={`flex h-11 w-11 items-center justify-center rounded-lg transition ${
+                        editingEntry?.id === entry.id
+                          ? "bg-[var(--color-accent)]/15 text-[var(--color-accent)]"
+                          : "text-[var(--color-muted)] hover:text-[var(--color-accent)]"
+                      } disabled:opacity-50`}
+                      aria-label={`Edit entry from ${formatShortDateWithYear(entry.date)}`}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" />
+                      </svg>
+                    </button>
+                    <ConfirmDeleteButton
+                      disabled={isPending}
+                      onConfirm={() => handleDeleteEntry(entry.id)}
+                      ariaLabel="Delete entry"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:text-[var(--color-danger)]"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                        <line x1="3" y1="3" x2="12" y2="12" />
+                        <line x1="12" y1="3" x2="3" y2="12" />
+                      </svg>
+                    </ConfirmDeleteButton>
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => handleStartEdit(entry)}
-                    className={`flex h-11 w-11 items-center justify-center rounded-lg transition ${
-                      editingEntry?.id === entry.id
-                        ? "bg-[var(--color-accent)]/15 text-[var(--color-accent)]"
-                        : "text-[var(--color-muted)] hover:text-[var(--color-accent)]"
-                    } disabled:opacity-50`}
-                    aria-label={`Edit entry from ${formatShortDateWithYear(entry.date)}`}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" />
-                    </svg>
-                  </button>
-                  <ConfirmDeleteButton
-                    disabled={isPending}
-                    onConfirm={() => handleDeleteEntry(entry.id)}
-                    ariaLabel="Delete entry"
-                    className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:text-[var(--color-danger)]"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                      <line x1="3" y1="3" x2="12" y2="12" />
-                      <line x1="12" y1="3" x2="3" y2="12" />
-                    </svg>
-                  </ConfirmDeleteButton>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
@@ -814,52 +843,37 @@ export function ProgressShell({
       activeTab="progress"
       todayStr={todayStr}
       topBar={({ openSettings }) => (
-        <div className="mb-4 flex items-center gap-3">
-          <section className="flex-1 rounded-[1.45rem] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface-strong)_92%,transparent)] p-1 shadow-[0_16px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl">
-            <div
-              role="tablist"
-              aria-label="Progress views"
-              className="grid h-12 grid-cols-2 gap-2"
-            >
-              {([
-                { id: "goals", label: "Goals" },
-                { id: "weight", label: "Weight" },
-              ] as const).map((tab, index) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    onClick={() => handleTabChange(tab.id)}
-                    {...progressTabProps(tab.id, index, "progress-views")}
-                    className={[
-                      "h-full rounded-[1.05rem] px-4 text-sm font-semibold transition",
-                      isActive
-                        ? "bg-[var(--color-accent)] text-white shadow-[0_10px_24px_rgba(0,0,0,0.14)]"
-                        : "text-[var(--color-muted-strong)] hover:bg-[var(--color-card-muted)]",
-                    ].join(" ")}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+        <>
+          <div className={styles.header}>
+            <div className={styles.title}>
+              <span className={styles.caption}>Progress</span>
+              <h1>{activeTab === "goals" ? "Daily Goals" : "Log Weight"}</h1>
             </div>
-          </section>
-          <SettingsButton onClick={openSettings} />
-        </div>
+            <SettingsButton onClick={openSettings} email={userEmail} />
+          </div>
+          <div role="tablist" aria-label="Progress views" className={styles.tabs}>
+            {progressTabIds.map((id, index) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                onClick={() => handleTabChange(id)}
+                {...progressTabProps(id, index, "progress-views")}
+              >
+                {id === "goals" ? "Goals" : "Weight"}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     >
       {activeTab === "goals" ? (
         <div {...progressPanelProps("goals", "progress-views")}>
-        <GoalsPanel
-          goals={goals}
-          initialWeightKg={weightData.stats.currentWeight}
-        />
+          <GoalsPanel goals={goals} initialWeightKg={weightData.stats.currentWeight} />
         </div>
       ) : (
         <div {...progressPanelProps("weight", "progress-views")}>
-        <WeightPanel selectedDate={selectedDate} weightData={weightData} unit={weightUnit} />
+          <WeightPanel selectedDate={selectedDate} weightData={weightData} unit={weightUnit} />
         </div>
       )}
     </AppShell>

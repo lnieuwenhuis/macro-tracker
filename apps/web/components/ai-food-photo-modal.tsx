@@ -13,6 +13,7 @@ import {
 } from "@/lib/image-optimization";
 import { isFrameworkControlFlowError } from "@/lib/framework-control-flow";
 
+import styles from "./capture.module.css";
 import { CloseButton } from "./close-button";
 import { ModalSurface } from "./modal-surface";
 import { OverlayPortal } from "./overlay-portal";
@@ -240,9 +241,9 @@ export function AiFoodPhotoModal({
 
   return (
     <OverlayPortal>
-      <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+      <div className="fixed inset-0 z-50">
         <div
-          className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+          className={styles.backdrop}
           onClick={() => {
             if (!isAnalyzing) {
               onClose();
@@ -253,11 +254,11 @@ export function AiFoodPhotoModal({
           ariaLabel="Estimate from photo"
           onClose={onClose}
           dismissable={!isAnalyzing}
-          className="relative z-10 mx-4 mb-4 w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] shadow-2xl outline-none sm:mb-0"
+          className={styles.panel}
         >
-          <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
+          <div className={styles.heading}>
             <div>
-              <h3 className="text-base font-bold text-[var(--color-ink)]">
+              <h3>
                 Estimate from photo
               </h3>
               <p className="text-xs text-[var(--color-muted)]">
@@ -274,39 +275,45 @@ export function AiFoodPhotoModal({
             />
           </div>
 
-          <div className="space-y-4 p-5">
-            <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-shell-panel)] text-sm font-semibold text-[var(--color-muted)]">
-              {previewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={previewUrl}
-                  alt="The food photo you selected, ready to analyse"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="px-4 text-center">No food photo selected</span>
-              )}
-            </div>
+          <div className="space-y-4">
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={previewUrl}
+                alt="The food photo you selected, ready to analyse"
+                className={styles.preview}
+              />
+            ) : (
+              <div className={styles.photo}>
+                <svg width="66" height="52" viewBox="0 0 66 52" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <path d="M1 14V1H14M52 1H65V14M1 38V51H14M52 51H65V38" stroke="var(--color-accent)" />
+                  <circle cx="33" cy="26" r="17" />
+                  <circle cx="33" cy="26" r="12" />
+                  <path d="M10 14v8h4v-8m-2 0v24m43 0V14q-5 5-4 14h4" />
+                </svg>
+                <span>No food photo selected</span>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={isOptimizing}
+                disabled={isOptimizing || isAnalyzing}
                 onClick={() => cameraInputRef.current?.click()}
-                className="rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5"
+                className={styles.primary}
               >
                 Take picture
               </button>
               <button
                 type="button"
-                disabled={isOptimizing}
+                disabled={isOptimizing || isAnalyzing}
                 onClick={() => libraryInputRef.current?.click()}
-                className="rounded-xl border border-[var(--color-accent)] py-2.5 text-sm font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5"
+                className={styles.secondary}
               >
                 Choose photo
               </button>
             </div>
-            <p className="rounded-lg bg-[var(--color-card-subtle)] px-3 py-2 text-[11px] font-medium text-[var(--color-muted)]">
+            <p className="text-xs text-[var(--color-muted)]">
               {ALLOWED_FORMATS_LABEL}
             </p>
             <input
@@ -330,15 +337,16 @@ export function AiFoodPhotoModal({
             />
 
             {question ? (
-              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card-subtle)] p-3">
+              <div className="space-y-2">
                 <p className="text-sm font-semibold text-[var(--color-ink)]">
                   {question}
                 </p>
                 <textarea
+                  aria-label={question}
                   value={clarification}
                   onChange={(event) => setClarification(event.target.value)}
                   rows={3}
-                  className="mt-3 w-full resize-none rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                  className={styles.field}
                   placeholder="Add the missing detail"
                 />
               </div>
@@ -347,12 +355,10 @@ export function AiFoodPhotoModal({
             {estimate ? (
               <div className="space-y-3">
                 <div>
-                  <h4 className="text-sm font-bold text-[var(--color-ink)]">
-                    {estimate.label}
-                  </h4>
+                  <h4 className={styles.resultName}>{estimate.label}</h4>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className={styles.nutrients}>
                   {[
                     {
                       label: "Calories",
@@ -375,25 +381,15 @@ export function AiFoodPhotoModal({
                       color: "var(--color-bar-fat)",
                     },
                   ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-xl border border-[var(--color-border)] px-3 py-2"
-                    >
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-                        {item.label}
-                      </span>
-                      <p
-                        className="mt-0.5 text-lg font-bold tabular-nums"
-                        style={{ color: item.color }}
-                      >
-                        {item.value}
-                      </p>
+                    <div key={item.label} style={{ color: item.color }}>
+                      <span className={styles.kicker}>{item.label}</span>
+                      <p>{item.value}</p>
                     </div>
                   ))}
                 </div>
 
                 {estimate.notes.length > 0 ? (
-                  <p className="text-[10px] text-[var(--color-muted)]">
+                  <p className="text-xs text-[var(--color-muted)]">
                     {estimate.notes.join(" ")}
                   </p>
                 ) : null}
@@ -401,13 +397,13 @@ export function AiFoodPhotoModal({
             ) : null}
 
             {error ? (
-              <p className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
+              <p role="alert" className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
                 {error}
               </p>
             ) : null}
 
             {presetError ? (
-              <p className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
+              <p role="alert" className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
                 {presetError}
               </p>
             ) : null}
@@ -418,7 +414,7 @@ export function AiFoodPhotoModal({
                   type="button"
                   onClick={analyzePhoto}
                   disabled={isAnalyzing || isOptimizing || !imageFile}
-                  className="w-full rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                  className={styles.primary}
                 >
                   {isOptimizing
                     ? "Optimizing..."
@@ -433,7 +429,7 @@ export function AiFoodPhotoModal({
                   <button
                     type="button"
                     onClick={handleAddEstimate}
-                    className="w-full rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5"
+                    className={styles.primary}
                   >
                     Add to log
                   </button>
@@ -441,7 +437,7 @@ export function AiFoodPhotoModal({
                     type="button"
                     disabled={savedPreset || isSavingPreset}
                     onClick={() => void handleSavePreset()}
-                    className="w-full rounded-xl border border-[var(--color-accent)] py-2.5 text-sm font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5 disabled:opacity-50"
+                    className={styles.secondary}
                   >
                     {savedPreset ? "Saved!" : isSavingPreset ? "Saving…" : "Save template"}
                   </button>

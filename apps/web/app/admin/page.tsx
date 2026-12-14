@@ -1,3 +1,4 @@
+import styles from "@/components/admin-pace.module.css";
 import Link from "next/link";
 
 import { getAdminDashboardData, isOwnerRole } from "@macro-tracker/db";
@@ -17,129 +18,134 @@ export default async function AdminDashboardPage() {
   const dashboard = await getAdminDashboardData(adminUser.id);
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AdminStatCard label="Users" value={String(dashboard.totalUsers)} />
-        <AdminStatCard
-          label="Owners / Admins"
-          value={`${dashboard.ownerCount} / ${dashboard.adminCount}`}
-          sub="privileged accounts"
-        />
-        <AdminStatCard
-          label="New Users"
-          value={String(dashboard.newUsersLast7Days)}
-          sub="last 7 days"
-        />
-        <AdminStatCard
-          label="Active Users"
-          value={String(dashboard.activeUsersLast7Days)}
-          sub="logged in during the last 7 days"
-        />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <AdminStatCard
-          label="Active Barcodes"
-          value={String(dashboard.activeBarcodeCount)}
-        />
-        <AdminStatCard
-          label="Deleted Barcodes"
-          value={String(dashboard.deletedBarcodeCount)}
-          sub="soft deleted and restorable"
-        />
-      </div>
-
-      <AdminSection
-        title="User Health"
-        description="Operational friction signals that link into filtered user lists."
-      >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {dashboard.health.segments.map((segment) => (
-            <Link
-              prefetch={false}
-              key={segment.id}
-              href={segment.href}
-              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] p-4 transition hover:-translate-y-0.5 hover:bg-[var(--color-card-muted)]"
+    <div className={styles.column}>
+      <div className={styles.split}>
+        <div className={styles.column}>
+          <Link className={styles.queue} href="/admin/barcodes/review" prefetch={false}>
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              aria-hidden="true"
             >
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-                {segment.label}
-              </p>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-ink)]">
-                {segment.count}
-              </p>
-            </Link>
-          ))}
+              <path d="M2 9V3h6m16 0h6v6M2 23v6h6m16 0h6v-6M7 8v16m5-16v16m3-16v16m5-16v16m5-16v16" />
+            </svg>
+            <span>
+              <strong>Review queue</strong>
+              <small>Inspect flagged barcode records</small>
+            </span>
+          </Link>
+          <AdminSection
+            title="Accounts"
+            action={
+              <Link prefetch={false} href="/admin/users" className={styles.pageLink}>
+                View users
+              </Link>
+            }
+          >
+            <p className={styles.total}>
+              <strong>{dashboard.totalUsers}</strong> registered
+            </p>
+            <div className={styles.metricPanel}>
+              <AdminStatCard
+                label="Active"
+                value={String(dashboard.activeUsersLast7Days)}
+                sub="last 7 days"
+              />
+              <AdminStatCard
+                label="New"
+                value={String(dashboard.newUsersLast7Days)}
+                sub="last 7 days"
+              />
+              <AdminStatCard label="Owners" value={String(dashboard.ownerCount)} />
+              <AdminStatCard label="Admins" value={String(dashboard.adminCount)} />
+            </div>
+          </AdminSection>
         </div>
+        <div className={styles.column}>
+          <AdminSection title="User health">
+            {dashboard.health.segments.map((segment) => (
+              <Link
+                prefetch={false}
+                key={segment.id}
+                href={segment.href}
+                className={styles.segment}
+              >
+                {segment.label}
+                <strong>{segment.count}</strong>
+              </Link>
+            ))}
+          </AdminSection>
+          <AdminSection title="Barcodes">
+            <div className="grid grid-cols-2 gap-3">
+              <AdminStatCard label="Active" value={String(dashboard.activeBarcodeCount)} />
+              <AdminStatCard
+                label="Deleted"
+                value={String(dashboard.deletedBarcodeCount)}
+                sub="can be restored"
+              />
+            </div>
+          </AdminSection>
+        </div>
+      </div>
+      <AdminSection
+        title="Recent barcode additions"
+        action={
+          <Link prefetch={false} href="/admin/barcodes" className={styles.pageLink}>
+            Manage barcodes
+          </Link>
+        }
+      >
+        {dashboard.recentBarcodeAdditions.length === 0 ? (
+          <AdminNotice>No barcode products have been added yet.</AdminNotice>
+        ) : (
+          <div className="mt-4">
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Barcode</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dashboard.recentBarcodeAdditions.map((item) => (
+                  <AdminBarcodeProductRow key={item.id} product={item} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </AdminSection>
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <AdminSection
-          title="Recent Barcode Additions"
-          description="Newest records in the shared catalogue."
-          action={
-            <Link
-              prefetch={false}
-              href="/admin/barcodes"
-              className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-            >
-              Manage barcodes
-            </Link>
-          }
-        >
-          {dashboard.recentBarcodeAdditions.length === 0 ? (
-            <AdminNotice>No barcode products have been added yet.</AdminNotice>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="text-[11px] uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-                  <tr>
-                    <th className="pb-3 pr-4">Product</th>
-                    <th className="pb-3 pr-4">Barcode</th>
-                    <th className="pb-3 pr-4">Source</th>
-                    <th className="pb-3 pr-4">Status</th>
-                    <th className="pb-3">Created</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--color-border)]">
-                  {dashboard.recentBarcodeAdditions.map((item) => (
-                    <AdminBarcodeProductRow key={item.id} product={item} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </AdminSection>
-
-        <AdminSection
-          title="Privilege Snapshot"
-          description="Current access model and escalation boundaries."
-        >
-          <div className="space-y-3 text-sm text-[var(--color-muted)]">
-            <p>
-              You are signed in as <span className="font-semibold text-[var(--color-ink)]">{adminUser.email}</span>.
-            </p>
-            <div className="flex items-center gap-2">
-              <span>Current role:</span>
-              <AdminRoleBadge role={adminUser.role} />
-            </div>
-            <p>
-              Admins can inspect users and moderate barcode data. Owners can also
-              manage roles and access the full audit feed.
-            </p>
-          </div>
-        </AdminSection>
-      </div>
+      <AdminSection
+        title="Your access"
+        action={
+          <Link prefetch={false} href="/admin/ai-benchmark" className={styles.pageLink}>
+            Compare photo models
+          </Link>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <AdminRoleBadge role={adminUser.role} />
+          <span>{adminUser.email}</span>
+        </div>
+        <p className={`${styles.muted} mt-2`}>
+          Admins can inspect users and moderate barcodes. Only owners can change roles and
+          read the audit log.
+        </p>
+      </AdminSection>
 
       {isOwnerRole(adminUser.role) ? (
         <AdminSection
-          title="Recent Audit Events"
-          description="Latest privileged actions across the admin panel."
+          title="Recent audit events"
           action={
-            <Link
-              prefetch={false}
-              href="/admin/audit"
-              className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-            >
+            <Link prefetch={false} href="/admin/audit" className={styles.pageLink}>
               View audit log
             </Link>
           }

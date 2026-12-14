@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Macro Tracker · Design review</title>
+<style>
+:root{color-scheme:light;--text:#202220;--quiet:#656761;--line:#d9dad4;--paper:#fdfdfb;--green:#00694d;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--text);background:#edeee9}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--green);min-width:0}
+button,select{cursor:pointer;background:transparent;border:1px solid transparent;border-radius:8px;min-height:38px;padding:0 10px;font-weight:600}
+select{max-width:100%;padding-right:4px}
+button:hover,select:hover{background:#00000009}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #00936d;outline-offset:1px}
+button[aria-pressed=true],.solid{background:var(--text);color:white}
+button[aria-pressed=true]:hover,.solid:hover{background:#353b38}
+svg{display:block;flex:none}
+.row,header,.bar,nav,footer,.head,.mode{display:flex;align-items:center;gap:8px}
+.spacer{flex:1}
+header{height:64px;background:var(--paper);padding:0 24px;gap:14px;border-bottom:1px solid var(--line)}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+.sub{font-size:13px;color:var(--quiet);border-left:1px solid var(--line);padding-left:16px}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#picks{color:var(--green);border:1px solid var(--line)}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);height:calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:430px}
+aside{background:var(--paper);border-right:1px solid var(--line);overflow:auto;padding:8px 12px 30px;scrollbar-width:thin}
+aside b,.eyebrow{display:block;font:600 11px/1.5 "Segoe UI",system-ui,sans-serif;letter-spacing:1.45px;text-transform:uppercase;color:var(--quiet);padding:20px 10px 6px}
+aside button{display:flex;align-items:center;width:100%;text-align:left;gap:8px;min-height:36px;font-size:13px;font-weight:500;line-height:1.3}
+aside button[aria-current=page]{background:#e3efe8;color:#005e44;font-weight:700}
+aside button span{font:11px Consolas,monospace;color:#70746c}
+aside button i{margin-left:auto;font-style:normal;color:var(--green);font-weight:bold;font-size:12px}
+.workspace{min-width:0;display:flex;flex-direction:column;overflow:auto}
+.bar{background:var(--paper);padding:8px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav{gap:1px}
+#screen{font-size:16px;letter-spacing:-.3px;max-width:235px}
+nav button{padding:0;width:36px;display:grid;place-items:center}
+.mode{background:#edeee9;padding:3px;border-radius:9px;gap:0}
+.mode button{min-height:32px;font-size:13px;border-radius:6px}
+.mode button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #16201824;color:var(--text)}
+#device,.bar .tool{font-size:13px}
+#adjust{padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;background:#fafbf8;border-bottom:1px solid var(--line)}
+#adjust label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+input[type=number]{background:white;border:1px solid var(--line);border-radius:6px;padding:7px;width:75px}
+[hidden]{display:none!important}
+#prompt{padding:16px 16px 4px;color:#51534f;text-align:center;text-wrap:balance;font-size:14px}
+#stage{flex:1;display:flex;align-items:safe center;justify-content:safe center;gap:clamp(22px,5vw,100px);padding:12px 22px 24px;min-height:300px;overflow:auto}
+article{flex:none;min-width:0}
+.head{margin-bottom:13px;gap:4px}
+.head select{font-size:16px;letter-spacing:-.35px;padding-left:4px;flex:1;width:0}
+.heart{display:flex;align-items:center;justify-content:center;width:40px;padding:0}
+.heart[aria-pressed=true]{color:white;background:var(--green)}
+.heart[aria-pressed=true] svg{fill:currentColor}
+.rank{color:#555951;font-size:12px;font-variant-numeric:tabular-nums}
+.frame{margin:auto;position:relative}
+.glass{position:absolute;inset:0 auto auto 0;transform-origin:top left;overflow:hidden;background:white;box-shadow:0 0 0 5px #252723,0 0 0 6px #92958d,0 14px 28px -9px #20281f36}
+iframe{border:0;display:block;width:100%;height:100%}
+footer{padding:9px 22px;background:var(--paper);border-top:1px solid var(--line);color:var(--quiet);font-size:12px;flex-wrap:wrap;justify-content:center}
+footer label{font-size:13px;color:var(--text);display:flex;gap:5px;align-items:center;cursor:pointer}
+footer button{min-height:32px;font-size:13px;color:var(--text)}
+dialog{background:var(--paper);color:var(--text);border:0;border-radius:18px;width:min(760px,94vw);padding:0;max-height:88dvh;box-shadow:0 24px 80px #1114}
+dialog::backdrop{background:#15181280}
+dialog .row{position:sticky;top:0;padding:16px 24px;background:var(--paper);border-bottom:1px solid var(--line);z-index:1}
+h1{font-size:20px;letter-spacing:-.6px}
+h2{font-size:17px;margin:0 0 4px;letter-spacing:-.35px}
+#detail{padding:20px 24px 24px}
+#detail p{color:#51564e;margin:4px 0 12px}
+#detail section{border-top:1px solid var(--line);padding:18px 0 4px}
+#detail button{border:1px solid var(--line);margin:0 6px 6px 0}
+#detail .eyebrow{padding:0 0 6px;color:var(--green)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+td,th{padding:6px;text-align:right;border-bottom:1px solid #e6e8e1}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:600}
+.scroll{overflow:auto}
+#detail .note{font-size:13px}
+@media(max-width:1140px){
+  aside{display:none}main{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px){
+  header{height:54px;padding:0 10px;gap:6px}.sub{display:none}
+  .brand{font-size:16px}.brand svg{width:24px}
+  main{height:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .bar{padding:5px 10px;gap:0 6px;justify-content:space-between}
+  .bar .spacer{display:none}
+  #screen{font-size:14px;max-width:178px}
+  #stage{gap:22px;padding:9px 12px 20px}
+  .head select{font-size:14px}.head{margin-bottom:9px}
+  .rank{display:none}
+  #prompt{padding:8px 10px 0;font-size:13px}
+  footer{padding:4px 10px;gap:4px 8px}footer .spacer,footer .hint{display:none}
+}
+@media(max-width:630px){
+  nav{order:-2;flex:1;justify-content:space-between}
+  #screen{width:100%;max-width:calc(100vw - 106px)}
+  .bar:before{content:"";flex-basis:100%;order:-1}
+  .mode button,.bar button,.bar select{padding-inline:6px}
+  header button,.mode button,#device,.bar .tool{font-size:12px}
+  header button{padding-inline:8px}
+  .bar .tool span{display:none}
+  #device{max-width:40vw}
+  .workspace{min-height:540px}
+  #detail,dialog .row{padding:14px}
+  .brand svg{display:none}
+}
+@media(max-height:680px){
+  #prompt{display:none}
+  .head{margin-bottom:8px}
+  #stage{padding-top:2px;align-items:safe center}
+}
+.focus #stage{position:fixed;inset:0;z-index:5;padding:0;display:block;background:var(--paper)}
+.focus .workspace{overflow:visible}
+.focus article:not(.live),.focus .head{display:none}
+.focus .live,.focus .frame,.focus .glass{width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;box-shadow:none}
+.focus .frame{padding-top:calc(44px + env(safe-area-inset-top))}
+.focus .glass{position:relative}
+#back{display:none}
+.focus #back{display:flex;position:fixed;z-index:6;top:env(safe-area-inset-top);width:100%;height:44px;background:var(--paper);align-items:center;padding:0 12px;gap:12px;border-bottom:1px solid var(--line)}
+#back span{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.focus{overflow:hidden}
+@media(max-width:360px){#device{max-width:37vw}.bar{padding-inline:6px}.brand{font-size:14px}footer{gap:2px}}
+</style>
+</head>
+<body>
+<div id="back"><button id="leave">← Back</button><span id="viewTitle"></span></div>
+<header>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#222620"/><path d="M7 21V10m5 11V6m5 15V13m5 8v-9" stroke="#dcfda6" stroke-width="3"/></svg>Macro Tracker</div>
+  <span class="sub">Design review &nbsp; / &nbsp; 43 screens</span>
+  <div class="spacer"></div>
+  <button id="picks">My picks · 0</button>
+  <button class="solid" id="scores">Grades</button>
+</header>
+<main>
+  <aside aria-label="All screens"></aside>
+  <div class="workspace">
+    <div class="bar">
+      <nav aria-label="Screen">
+        <button id="prev" aria-label="Previous screen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <select id="screen" aria-label="Select screen"></select>
+        <button id="next" aria-label="Next screen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="mode" aria-label="Layout">
+        <button id="single">Single</button><button id="pair">Compare</button>
+      </div>
+      <select id="device" aria-label="Device"></select>
+      <button id="tune" class="tool" aria-expanded="false" aria-controls="adjust" aria-label="Adjust screen and corners"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Adjust</span></button>
+    </div>
+    <div id="adjust" hidden>
+      <label>Width <input type="number" id="w" min="320" max="1920"></label>
+      <label>Height <input type="number" id="h" min="320" max="1600"></label>
+      <label>Corners <input type="range" min="0" max="64" id="r"><output for="r" id="radius"></output></label>
+      <label><input id="insets" type="checkbox" checked> Safe insets</label>
+      <button id="reset">Reset</button>
+    </div>
+    <p id="prompt"></p>
+    <div id="stage"></div>
+    <footer>
+      <label><input id="ranked" type="checkbox" checked> Top picks per screen</label>
+      <span class="spacer"></span><span class="hint">Prototype only · Fictional data</span>
+      <button id="zoom">Fit</button>
+      <button id="help">Guide</button>
+    </footer>
+  </div>
+</main>
+<dialog aria-labelledby="heading"><div class="row"><h1 id="heading"></h1><div class="spacer"></div><button id="close">Close</button></div><div id="detail"></div></dialog>
+<script>
+const {screens, concepts} = /*DATA*/;
+const $ = id => document.getElementById(id);
+const keys = Object.keys(concepts);
+const devices = [
+  ["Compact",320,568,0,20,0], ["Small",360,740,26,28,18], ["Classic",375,667,0,20,0],
+  ["Standard",390,844,46,47,34], ["Tall",393,852,54,59,34], ["Large",414,896,42,44,34],
+  ["Max",430,932,56,59,34], ["Wide",448,998,60,62,36], ["Landscape",844,390,46,0,21,47],
+  ["Tablet",768,1024,24,24,20], ["Desktop",1440,960,0,0,0]
+];
+const names = Object.fromEntries(keys.map(k=>[k,concepts[k].author]));
+const title = k => k.toUpperCase()+" · "+concepts[k].name;
+const peer = k => names[k]==="Astra" ? "Neon" : "Astra";
+const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const sum = row => row.slice(0,5).reduce((a,b)=>a+b,0);
+const points = (k,id) => sum(concepts[k].screens[id])+sum(concepts[k].peer[id]);
+const best = id => keys.slice().sort((a,b)=>points(b,id)-points(a,id) ||
+  sum(concepts[b].peer[id])-sum(concepts[a].peer[id]) ||
+  concepts[b].peer[id][2]-concepts[a].peer[id][2]);
+const get = id => screens.find(s=>s.id===id);
+const initial = location.hash.slice(1).split("/");
+let current = get(initial[0]) || screens[0];
+let selected = best(current.id).slice(0,2);
+let compare = innerWidth >= 680, actual = false;
+if (initial[1] && initial[1].length<=2 && [...initial[1]].every(k=>keys.includes(k)) && initial[1][0]!==initial[1][1]) {
+  const [left,right] = initial[1];
+  selected = [left,right || keys.find(k=>k!==left)];
+  compare = !!right;
+  $("ranked").checked = false;
+}
+const favorites = new Map();
+const dialog = document.querySelector("dialog");
+let section, group;
+for (const [i,s] of screens.entries()) {
+  if (s.section !== section) {
+    section = s.section;
+    group = document.createElement("optgroup");
+    group.label = section;
+    $("screen").add(group);
+    const heading = document.createElement("b");
+    heading.textContent = section;
+    document.querySelector("aside").append(heading);
+  }
+  group.append(new Option(s.title,s.id));
+  const b = document.createElement("button");
+  b.innerHTML = "<span>"+String(i+1).padStart(2,"0")+"</span>"+esc(s.title)+"<i></i>";
+  b.id = "go-"+s.id;
+  b.onclick = () => go(s.id);
+  document.querySelector("aside").append(b);
+}
+devices.forEach(([label,w,h],i)=>$("device").add(new Option(w+" × "+h+" · "+label,i)));
+$("device").value = 3;
+function resetSize() {
+  const [,w,h,r] = devices[$("device").value];
+  $("w").value=w; $("h").value=h; $("r").value=r;
+  $("insets").checked = true;
+  resize();
+}
+function dimensions() {
+  const [w,h,r] = ["w","h","r"].map(id=>Number($(id).value));
+  const [,,,,top,bottom,side=0] = devices[$("device").value];
+  const edge = Math.ceil(r*(1-Math.SQRT1_2));
+  const safe = $("insets").checked;
+  return {w,h,r,top:safe?Math.max(edge,top):0,bottom:safe?Math.max(edge,bottom):0,side:safe?side:0};
+}
+// Keep prototypes isolated, including when the file is opened directly from disk.
+function bridge() {
+  let last;
+  document.addEventListener("click",event=>{
+    const href=event.target.closest("a")?.getAttribute("href");
+    const route=href?.match(/^\.\.\/[a-f]\.html#(login|home)$/);
+    if (!route) return;
+    event.preventDefault();
+    window.parent.postMessage({type:"navigate",id:route[1]},"*");
+  },true);
+  function report() {
+    const id = document.body.dataset.screen;
+    if (id && id !== last) window.parent.postMessage({type:"navigate",id},"*");
+    last = id;
+  }
+  new MutationObserver(report).observe(document.body,{attributes:true,attributeFilter:["data-screen"]});
+  addEventListener("message",e=>{
+    if (e.source!==window.parent || e.data.type!=="display") return;
+    const {id,top,bottom,side} = e.data;
+    const style = document.documentElement.style;
+    style.setProperty("--safe-top",top+"px");
+    style.setProperty("--safe-bottom",bottom+"px");
+    style.setProperty("--safe-side",side+"px");
+    if (e.data.live) {
+      style.setProperty("--safe-top","0px");
+      style.setProperty("--safe-bottom","env(safe-area-inset-bottom, 0px)");
+      style.setProperty("--safe-side","max(env(safe-area-inset-left, 0px),env(safe-area-inset-right, 0px))");
+    }
+    if (id && id!==document.body.dataset.screen) {
+      last=id;
+      window.showScreen(id);
+      scrollTo(0,0);
+    }
+    last=document.body.dataset.screen;
+  });
+  document.addEventListener("submit",e=>e.preventDefault());
+  last=document.body.dataset.screen;
+}
+function display(f,id) {
+  f.contentWindow.postMessage({type:"display",id,...dimensions(),live:f.closest("article").classList.contains("live")},"*");
+}
+const slots = [0,1].map(i=>{
+  const a = document.createElement("article");
+  a.innerHTML = '<div class="head"><select aria-label="Concept '+(i+1)+'"></select><span class="rank"></span><button class="tool expand" aria-label="View at browser size" title="View at browser size"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button><button class="heart" aria-label="Pick this design" title="Pick this design"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21 3.8 13C-2 7.2 6.4.1 12 6.6 17.6.1 26 7.2 20.2 13Z"/></svg></button></div><div class="frame"><div class="glass"></div></div>';
+  $("stage").append(a);
+  const menu = a.querySelector("select");
+  for (const k of keys) menu.add(new Option(title(k),k));
+  menu.onchange = ()=>choose(i,menu.value);
+  const heart = a.querySelector(".heart");
+  a.querySelector(".expand").onclick=()=>{
+    a.classList.add("live");
+    document.body.classList.add("focus");
+    $("viewTitle").textContent=title(selected[i])+" / "+current.title;
+    display(slots[i].f,current.id);
+    $("leave").focus();
+  };
+  heart.onclick = ()=>{
+    const id=current.id;
+    if (favorites.get(id)===selected[i]) favorites.delete(id);
+    else favorites.set(id,selected[i]);
+    updateMarks();
+  };
+  return {a,menu,heart,glass:a.querySelector(".glass"),frame:a.querySelector(".frame"),rank:a.querySelector(".rank")};
+});
+function choose(i,k) {
+  if (selected[1-i]===k) selected[1-i]=selected[i];
+  selected[i]=k;
+  $("ranked").checked=false;
+  render();
+}
+function updateMarks() {
+  slots.forEach(({heart},i)=>heart.setAttribute("aria-pressed",favorites.get(current.id)===selected[i]));
+  $("picks").textContent="My picks · "+favorites.size;
+  screens.forEach(s=>$("go-"+s.id).querySelector("i").textContent=favorites.get(s.id)?.toUpperCase() || "");
+}
+function resize() {
+  const {w,h,r}=dimensions(), stage=$("stage"), css=getComputedStyle(stage);
+  const width=(stage.clientWidth-2*parseFloat(css.paddingLeft)-(compare?parseFloat(css.columnGap):0))/(compare?2:1);
+  const height=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)-56;
+  const scale=actual?1:Math.min(1,Math.max(100,width-14)/w,Math.max(160,height)/h);
+  $("zoom").textContent=actual?"Fit to view":"Fit "+Math.round(scale*100)+"% · View 1:1";
+  $("radius").textContent=r+" px";
+  for (const {a,frame,glass,f} of slots) {
+    if (a.hidden) continue;
+    a.style.width=Math.max(w*scale,Math.min(width,300))+"px";
+    frame.style.width=w*scale+"px";
+    frame.style.height=h*scale+"px";
+    Object.assign(glass.style,{width:w+"px",height:h+"px",borderRadius:r+"px",transform:"scale("+scale+")"});
+    if (f) display(f);
+  }
+}
+$("leave").onclick=()=>{
+  const a=document.querySelector(".live");
+  document.body.classList.remove("focus");
+  a.classList.remove("live");
+  resize();
+  a.querySelector(".expand").focus();
+};
+function go(id,follow=$("ranked").checked) {
+  if (!get(id)) return;
+  current=get(id);
+  if (follow) selected=best(id).slice(0,2);
+  render();
+}
+function render() {
+  const id=current.id;
+  $("screen").value=id;
+  const live=slots.findIndex(s=>s.a.classList.contains("live"));
+  if (live>=0) $("viewTitle").textContent=title(selected[live])+" / "+current.title;
+  $("prompt").textContent=current.task;
+  $("single").setAttribute("aria-pressed",!compare);
+  $("pair").setAttribute("aria-pressed",compare);
+  document.querySelector("aside [aria-current]")?.removeAttribute("aria-current");
+  $("go-"+id).setAttribute("aria-current","page");
+  if (live<0) $("go-"+id).scrollIntoView({block:"nearest"});
+  for (const [i,s] of slots.entries()) {
+    s.a.hidden=i===1 && !compare;
+    if (s.a.hidden) continue;
+    const k=selected[i];
+    s.menu.value=k;
+    const tied=points(selected[0],id)===points(selected[1],id);
+    s.rank.textContent=$("ranked").checked?(tied?"Joint first":i===0?"First pick":"Runner-up"):"";
+    const source=id==="landing"?"landing":"html";
+    if (s.key!==k || s.source!==source) {
+      const f=document.createElement("iframe");
+      f.title=title(k);
+      f.setAttribute("sandbox","allow-scripts");
+      f.onload=()=>{ if (s.f===f) display(f,current.id); };
+      f.srcdoc=concepts[k][source].replace(/<\/body>/i,()=>"<script>("+bridge.toString()+")()<\/script></body>");
+      s.key=k; s.source=source; s.f=f;
+      s.glass.replaceChildren(f);
+    } else display(s.f,id);
+  }
+  updateMarks();
+  resize();
+}
+addEventListener("message",e=>{
+  if (e.data?.type!=="navigate" || !slots.some(s=>!s.a.hidden && s.f?.contentWindow===e.source)) return;
+  if (get(e.data.id) && current.id!==e.data.id) {
+    $("ranked").checked=false;
+    go(e.data.id,false);
+  }
+});
+function step(delta) {
+  go(screens[(screens.indexOf(current)+delta+screens.length)%screens.length].id);
+}
+$("screen").onchange=e=>go(e.target.value);
+$("next").onclick=()=>step(1);
+$("prev").onclick=()=>step(-1);
+$("single").onclick=()=>{compare=false;render()};
+$("pair").onclick=()=>{compare=true;render()};
+$("ranked").onchange=()=>go(current.id);
+$("device").onchange=resetSize;
+$("reset").onclick=resetSize;
+$("r").oninput=$("insets").onchange=resize;
+for (const id of ["w","h"]) $(id).onchange=e=>{
+  const input=e.target;
+  input.value=Math.max(Number(input.min),Math.min(Number(input.max),Math.round(input.valueAsNumber || input.min)));
+  resize();
+};
+$("zoom").onclick=()=>{actual=!actual;resize()};
+$("tune").onclick=()=>{
+  $("adjust").hidden=!$("adjust").hidden;
+  $("tune").setAttribute("aria-expanded",!$("adjust").hidden);
+};
+new ResizeObserver(resize).observe($("stage"));
+function openPanel(heading,html) {
+  $("heading").textContent=heading;
+  $("detail").innerHTML=html;
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+$("close").onclick=()=>dialog.close();
+$("scores").onclick=()=>{
+  const id=current.id;
+  const external=best(id).sort((a,b)=>sum(concepts[b].peer[id])-sum(concepts[a].peer[id]) ||
+    concepts[b].peer[id][2]-concepts[a].peer[id][2]).slice(0,2);
+  const rows=best(id).map((k,i)=>{
+    const c=concepts[k], self=c.screens[id], other=c.peer[id];
+    const row=(name,values)=>"<tr><td>"+name+"</td>"+values.slice(0,5).map(n=>"<td>"+n+"</td>").join("")+"<td><b>"+sum(values)+"</b></td></tr>";
+    return '<section><div class="eyebrow">'+(i+1)+" of "+keys.length+" · "+points(k,id)+'/100</div><h2>'+esc(title(k))+'</h2><p>'+esc(c.intent)+'</p>'+
+      '<div class="scroll"><table><thead><tr><th>Reviewer</th><th>Craft</th><th>Clarity</th><th>Speed</th><th>Fidelity</th><th>Fit</th><th>/50</th></tr></thead><tbody>'+
+      row(names[k]+" · self",self)+row(peer(k)+" · peer",other)+'</tbody></table></div>'+
+      '<p class="note"><b>'+names[k]+'</b> · '+esc(self[5])+'</p><p class="note"><b>'+peer(k)+'</b> · '+esc(other[5])+'</p>'+
+      '<button data-open="'+k+'">View '+esc(c.name)+'</button></section>';
+  }).join("");
+  openPanel(current.title+" · Grades",'<p>Each model scored five criteria out of ten. Fit includes responsive layout and accessibility. Both totals count equally. Ties favor the peer score, then peer speed, then concept order. The grades capture the review round. Some details have since been refined.</p>'+
+    '<p>Authors may score their own work differently. Using only the other model’s grades puts '+external.map(k=>esc(concepts[k].name)).join(" and ")+' first.</p><button id="peerPicks">Compare peer favorites</button>'+rows);
+  $("peerPicks").onclick=()=>{
+    dialog.close();
+    $("ranked").checked=false;
+    selected=external;
+    compare=true;
+    render();
+  };
+  $("detail").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{dialog.close();choose(0,b.dataset.open)});
+};
+$("picks").onclick=()=>{
+  const chosen=screens.filter(s=>favorites.has(s.id));
+  const buttons=chosen.map(s=>'<button data-go="'+s.id+'">'+esc(s.title)+" · "+esc(title(favorites.get(s.id)))+'</button>').join("");
+  openPanel("My picks",'<p>Choose one heart per screen. Picks last until this file is closed or refreshed. Save them as a text file to keep them.</p>'+buttons+
+    (chosen.length?'<p><button id="save" class="solid">Save my picks</button></p>':'<p>No picks yet.</p>'));
+  $("detail").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    dialog.close();
+    go(b.dataset.go);
+    choose(0,favorites.get(current.id));
+  });
+  if ($("save")) $("save").onclick=()=>{
+    const a=document.createElement("a");
+    const text=chosen.map(s=>s.section+" / "+s.title+" — "+title(favorites.get(s.id))).join("\n");
+    a.href=URL.createObjectURL(new Blob([text+"\n"],{type:"text/plain;charset=utf-8"}));
+    a.download="Macro Tracker picks.txt";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+};
+$("help").onclick=()=>openPanel("Review the designs", `
+  <h2>Start on the landing page</h2>
+  <p>Try the interactive example as a visitor, then follow the sign-in link. Choose Food log to jump straight to a signed-in day. On a laptop, try Desktop and expand the view.</p>
+  <h2>Plan a meal</h2>
+  <p>Check what’s left for dinner. Open Add food, choose a recipe and check the serving. Try the same task on a compact phone. Then look at a longer task such as planning a day or inspecting a flagged barcode.</p>
+  <h2>Compare like for like</h2>
+  <p>Use the screen menu or arrows for the two highest scores on each screen. Selecting a design by name or navigating inside a prototype keeps your choices together. Turn on “Top picks per screen” to resume the shortlist.</p>
+  <p>The expand icon opens a design at the width of your browser. Use Back to return. On phones, Single gives each concept more room. Choose Compare to see both. In 1:1 view you can scroll the canvas. Adjust changes the selected preset’s dimensions and corner radius. Insets are illustrative CSS pixels, not device measurements.</p>
+  <h2>Make your own selection</h2>
+  <p>Mark a heart, then use My picks to save your list. Grades shows both reviewers’ reasoning for every concept.</p>
+  <h2>Design scope</h2>
+  <p>These are interactive studies. Some controls are visual only. Data is fictional. Nothing signs in, saves to an account, scans, uploads, changes a role or runs a benchmark. Permission-sensitive screens show a sample owner view.</p>
+`);
+resetSize();
+render();
+</script>
+</body>
+</html>

@@ -211,7 +211,7 @@ describe("recipe builder shell lazy modal mounting", () => {
   it("only mounts the barcode scanner chunk while a capture flow is active", async () => {
     renderRecipeBuilder();
 
-    fireEvent.click(screen.getByRole("button", { name: "Add food" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add ingredient" }));
     fireEvent.click(screen.getByRole("button", { name: "Scan" }));
 
     const closeScannerButton = await screen.findByRole("button", {
@@ -229,7 +229,7 @@ describe("recipe builder shell lazy modal mounting", () => {
   it("only mounts the preset modal chunk while it is open", async () => {
     renderRecipeBuilder();
 
-    fireEvent.click(screen.getByRole("button", { name: "Add food" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add ingredient" }));
     fireEvent.click(screen.getByRole("button", { name: "Template" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Meal Templates" });

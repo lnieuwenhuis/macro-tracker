@@ -4,6 +4,7 @@ import { useRef } from "react";
 
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 
+import styles from "./account.module.css";
 import { CloseButton } from "./close-button";
 import {
   OverlayPortal,
@@ -41,7 +42,7 @@ export function ProfileSheet({
   return (
     <OverlayPortal>
       <div className="fixed inset-0 z-50">
-        <div className="absolute inset-0 bg-black/35 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-black/60" />
         <div className="absolute inset-y-0 right-0 flex w-full justify-end">
           <div
             ref={panelRef}
@@ -49,98 +50,46 @@ export function ProfileSheet({
             aria-modal="true"
             aria-label="Settings"
             tabIndex={-1}
-            className="flex h-full w-[23rem] max-w-[88vw] flex-col border-l border-[var(--color-border)] bg-[var(--color-surface-strong)] px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] shadow-2xl outline-none"
+            className={styles.sheet}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-                  Settings
-                </p>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">
-                  Themes and account.
-                </p>
-              </div>
+            <div className={styles.header}>
+              <h2 className={styles.sectionTitle}>Settings</h2>
               <CloseButton
                 onClick={onClose}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-muted)] transition hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)]"
                 label="Close settings"
+                iconSize={20}
               />
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto py-5">
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-1 py-5">
+              <div className="space-y-1">
+                <span className={styles.caption}>Account</span>
+                <p className="font-semibold">{userEmail}</p>
+              </div>
               <ThemePicker />
 
-              <div className="space-y-2.5">
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-                  Library
-                </span>
-                <TransitionLink
-                  href={`/library?date=${selectedDate}`}
-                  motion="screen"
-                  onClick={onClose}
-                  className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-                >
-                  Food Library
-                  <span aria-hidden="true">+</span>
-                </TransitionLink>
-                <TransitionLink
-                  href={`/planner?date=${selectedDate}`}
-                  motion="screen"
-                  onClick={onClose}
-                  className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-                >
-                  Meal Planner
-                  <span aria-hidden="true">+</span>
-                </TransitionLink>
-                <TransitionLink
-                  href="/settings/api"
-                  motion="screen"
-                  onClick={onClose}
-                  className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-                >
-                  API Access
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4.5 2.5h7v7" />
-                    <path d="M11.5 2.5 2.5 11.5" />
-                  </svg>
-                </TransitionLink>
-              </div>
-
-              {canAccessAdmin ? (
-                <div className="space-y-2.5">
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-                    Admin
-                  </span>
-                  <TransitionLink
-                    href="/admin"
-                    motion="screen"
-                    onClick={onClose}
-                    className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-                  >
-                    Admin Panel
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4.5 2.5h7v7" />
-                      <path d="M11.5 2.5 2.5 11.5" />
+              <nav aria-label="Settings shortcuts">
+                <span className={styles.caption}>Shortcuts</span>
+                {[
+                  [`/library?date=${selectedDate}`, "Food Library"],
+                  [`/planner?date=${selectedDate}`, "Meal Planner"],
+                  ["/settings/api", "API Access"],
+                  ...(canAccessAdmin ? [["/admin", "Admin Panel"]] : []),
+                ].map(([href, label]) => (
+                  <TransitionLink href={href} key={href} onClick={onClose} className={styles.shortcut}>
+                    {label}
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="m6 3 6 6-6 6" />
                     </svg>
                   </TransitionLink>
-                </div>
-              ) : null}
+                ))}
+              </nav>
             </div>
 
-            <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
-              <div className="flex items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-                <p className="min-w-0 truncate">
-                  {userEmail}
-                </p>
-                <p className="shrink-0 font-semibold tabular-nums">
-                  {APP_VERSION_LABEL}
-                </p>
-              </div>
+            <div className="flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-3">
+              <p className="font-mono text-xs text-[var(--color-muted)]">{APP_VERSION_LABEL}</p>
               <form action="/api/auth/logout" method="post">
-                <button
-                  type="submit"
-                  className="w-full rounded-xl border border-[var(--color-border)] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)] transition hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
-                >
+                <button type="submit" className={styles.dangerAction}>
                   Sign out
                 </button>
               </form>

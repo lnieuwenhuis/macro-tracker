@@ -1,7 +1,50 @@
 @import "tailwindcss";
 
-/* ─── Fallback / Sandstone (default light theme) ────────────────────────── */
+/* Pace is also the first paint before the saved theme is applied. */
 :root,
+[data-theme="pace"] {
+  --color-paper: #111417;
+  --color-paper-soft: #252c31;
+  --color-app-bg: #111417;
+  --color-shell-panel: #15191c;
+  --color-surface: #1a1e22;
+  --color-surface-strong: #20262a;
+  --color-card-muted: #252c31;
+  --color-card-subtle: #191d21;
+  --color-ink: #f3f6f7;
+  --color-muted: #a4aeb7;
+  --color-muted-strong: #c4cbd0;
+  --color-border: #343b41;
+  --color-border-strong: #67737b;
+  --color-accent: #cefa58;
+  --color-accent-strong: #dbff78;
+  --color-danger: #ff9684;
+  --color-success: #cefa58;
+  --color-bar-protein: #59d9ff;
+  --color-bar-carbs: #ff9963;
+  --color-bar-fat: #c5a3ff;
+  --color-bar-calories: #cefa58;
+  --background: var(--color-app-bg);
+  --foreground: var(--color-ink);
+}
+
+:root {
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+  --color-on-accent: #141b08;
+  --safe-side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-gutter: calc(var(--safe-side) + clamp(14px, 5vw, 24px));
+  --nav-depth: calc(68px + env(safe-area-inset-bottom, 0px));
+  --nav-rail: 0px;
+}
+
+@media (min-width: 980px) {
+  :root {
+    --nav-depth: env(safe-area-inset-bottom, 0px);
+    --nav-rail: calc(164px + var(--safe-side));
+  }
+}
+
 [data-theme="sandstone"] {
   --color-paper: #fffaf2;
   --color-paper-soft: #f2e3cd;
@@ -24,15 +67,8 @@
   --color-bar-carbs: #5a8fc2;
   --color-bar-fat: #d4785a;
   --color-bar-calories: #ca6b3a;
-  --background:
-    radial-gradient(circle at top left, rgba(226, 152, 108, 0.2), transparent 28%),
-    radial-gradient(circle at top right, rgba(202, 107, 58, 0.1), transparent 20%),
-    linear-gradient(180deg, #f6ede2 0%, #fbf5ec 48%, #f4ebde 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(202, 107, 58, 0.18), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%);
-  --grid-opacity: 0.18;
 }
 
 /* ─── Ember (former dark theme) ──────────────────────────────────────────── */
@@ -58,15 +94,8 @@
   --color-bar-carbs: #6ba3d6;
   --color-bar-fat: #e08a6a;
   --color-bar-calories: #df7f43;
-  --background:
-    radial-gradient(circle at top left, rgba(223, 127, 67, 0.16), transparent 26%),
-    radial-gradient(circle at bottom right, rgba(120, 155, 123, 0.12), transparent 22%),
-    linear-gradient(180deg, #100d0d 0%, #181313 52%, #120f0f 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(223, 127, 67, 0.14), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent 40%);
-  --grid-opacity: 0.12;
 }
 
 /* ─── Ocean ──────────────────────────────────────────────────────────────── */
@@ -92,15 +121,8 @@
   --color-bar-carbs: #5ca8e0;
   --color-bar-fat: #e0a060;
   --color-bar-calories: #38b2c9;
-  --background:
-    radial-gradient(circle at top left, rgba(56, 178, 201, 0.14), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(78, 201, 160, 0.1), transparent 24%),
-    linear-gradient(180deg, #0a1620 0%, #0e1e30 52%, #0c1822 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(56, 178, 201, 0.12), transparent 26%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent 40%);
-  --grid-opacity: 0.10;
 }
 
 /* ─── Forest ─────────────────────────────────────────────────────────────── */
@@ -126,15 +148,8 @@
   --color-bar-carbs: #6aadcc;
   --color-bar-fat: #c4946a;
   --color-bar-calories: #6aae6a;
-  --background:
-    radial-gradient(circle at top left, rgba(106, 174, 106, 0.12), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(140, 180, 90, 0.08), transparent 22%),
-    linear-gradient(180deg, #0c160e 0%, #111e14 52%, #0e1810 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(106, 174, 106, 0.10), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent 40%);
-  --grid-opacity: 0.10;
 }
 
 /* ─── Sakura ─────────────────────────────────────────────────────────────── */
@@ -160,15 +175,8 @@
   --color-bar-carbs: #6a92cc;
   --color-bar-fat: #d88c6a;
   --color-bar-calories: #d06888;
-  --background:
-    radial-gradient(circle at top left, rgba(208, 104, 136, 0.16), transparent 28%),
-    radial-gradient(circle at top right, rgba(240, 180, 200, 0.12), transparent 22%),
-    linear-gradient(180deg, #f6e8eb 0%, #faf2f4 48%, #f4e6ea 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(208, 104, 136, 0.14), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%);
-  --grid-opacity: 0.14;
 }
 
 /* ─── Lavender ───────────────────────────────────────────────────────────── */
@@ -194,15 +202,8 @@
   --color-bar-carbs: #6888d0;
   --color-bar-fat: #d08a5c;
   --color-bar-calories: #8a5cc6;
-  --background:
-    radial-gradient(circle at top left, rgba(138, 92, 198, 0.15), transparent 28%),
-    radial-gradient(circle at top right, rgba(160, 120, 220, 0.1), transparent 22%),
-    linear-gradient(180deg, #ece4f6 0%, #f4eefa 48%, #e8e0f2 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(138, 92, 198, 0.12), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%);
-  --grid-opacity: 0.14;
 }
 
 /* ─── Midnight ───────────────────────────────────────────────────────────── */
@@ -228,15 +229,8 @@
   --color-bar-carbs: #60a0e8;
   --color-bar-fat: #e8a060;
   --color-bar-calories: #6c6cf0;
-  --background:
-    radial-gradient(circle at top left, rgba(108, 108, 240, 0.12), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(96, 200, 144, 0.06), transparent 22%),
-    linear-gradient(180deg, #060610 0%, #0a0a1a 52%, #080814 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(108, 108, 240, 0.10), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.005), transparent 40%);
-  --grid-opacity: 0.08;
 }
 
 /* ─── Arctic ─────────────────────────────────────────────────────────────── */
@@ -262,15 +256,8 @@
   --color-bar-carbs: #2e88c0;
   --color-bar-fat: #c87850;
   --color-bar-calories: #2e88c0;
-  --background:
-    radial-gradient(circle at top left, rgba(46, 136, 192, 0.12), transparent 28%),
-    radial-gradient(circle at top right, rgba(180, 220, 240, 0.14), transparent 22%),
-    linear-gradient(180deg, #d6eaf6 0%, #eaf5fc 48%, #e2f0f8 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(46, 136, 192, 0.10), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%);
-  --grid-opacity: 0.14;
 }
 
 /* ─── Mint ───────────────────────────────────────────────────────────────── */
@@ -296,15 +283,8 @@
   --color-bar-carbs: #4888c8;
   --color-bar-fat: #cc8040;
   --color-bar-calories: #22a062;
-  --background:
-    radial-gradient(circle at top left, rgba(34, 160, 98, 0.12), transparent 28%),
-    radial-gradient(circle at top right, rgba(130, 210, 170, 0.10), transparent 22%),
-    linear-gradient(180deg, #d0eedd 0%, #e8f9ef 48%, #ddf4e8 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(34, 160, 98, 0.10), transparent 24%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%);
-  --grid-opacity: 0.14;
 }
 
 /* ─── Crimson ────────────────────────────────────────────────────────────── */
@@ -330,15 +310,8 @@
   --color-bar-carbs: #6898c8;
   --color-bar-fat: #c88040;
   --color-bar-calories: #cc3838;
-  --background:
-    radial-gradient(circle at top left, rgba(204, 56, 56, 0.14), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(100, 30, 30, 0.10), transparent 24%),
-    linear-gradient(180deg, #0e0808 0%, #140a0a 52%, #100808 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(204, 56, 56, 0.12), transparent 26%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.005), transparent 40%);
-  --grid-opacity: 0.08;
 }
 
 /* ─── Nord ───────────────────────────────────────────────────────────────── */
@@ -364,15 +337,8 @@
   --color-bar-carbs: #81a1c1;
   --color-bar-fat: #d08770;
   --color-bar-calories: #88c0d0;
-  --background:
-    radial-gradient(circle at top left, rgba(136, 192, 208, 0.12), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(163, 190, 140, 0.08), transparent 24%),
-    linear-gradient(180deg, #1e2430 0%, #252c3a 52%, #202632 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top left, rgba(136, 192, 208, 0.10), transparent 26%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent 40%);
-  --grid-opacity: 0.10;
 }
 
 /* ─── Dusk ───────────────────────────────────────────────────────────────── */
@@ -398,25 +364,17 @@
   --color-bar-carbs: #7888e0;
   --color-bar-fat: #e09050;
   --color-bar-calories: #e07850;
-  --background:
-    radial-gradient(circle at top right, rgba(224, 120, 80, 0.16), transparent 30%),
-    radial-gradient(circle at bottom left, rgba(100, 60, 180, 0.18), transparent 32%),
-    linear-gradient(180deg, #100820 0%, #180d28 52%, #140a22 100%);
+  --background: var(--color-app-bg);
   --foreground: var(--color-ink);
-  --overlay-gradient:
-    radial-gradient(circle at top right, rgba(224, 120, 80, 0.12), transparent 26%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.005), transparent 40%);
-  --grid-opacity: 0.09;
 }
 
 /* Map Tailwind's dark: variant to our dark data-theme values */
-@custom-variant dark (html[data-theme=ember] &, html[data-theme=ocean] &, html[data-theme=forest] &, html[data-theme=midnight] &, html[data-theme=crimson] &, html[data-theme=nord] &, html[data-theme=dusk] &);
+@custom-variant dark (html[data-theme=pace] &, html[data-theme=ember] &, html[data-theme=ocean] &, html[data-theme=forest] &, html[data-theme=midnight] &, html[data-theme=crimson] &, html[data-theme=nord] &, html[data-theme=dusk] &);
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-space-grotesk);
-  --font-serif: var(--font-fraunces);
+  --font-serif: var(--font-sans);
 }
 
 * {
@@ -424,46 +382,55 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  scroll-padding-block: calc(1rem + env(safe-area-inset-top)) calc(1rem + var(--nav-depth));
 }
 
-html[data-theme="ember"],
-html[data-theme="ocean"],
-html[data-theme="forest"],
-html[data-theme="midnight"],
-html[data-theme="crimson"],
-html[data-theme="nord"],
-html[data-theme="dusk"] {
-  color-scheme: dark;
+html:is([data-theme="sandstone"], [data-theme="sakura"], [data-theme="lavender"], [data-theme="arctic"], [data-theme="mint"]) {
+  color-scheme: light;
+  --color-on-accent: #fff;
 }
 
 body {
   background: var(--color-app-bg);
   color: var(--foreground);
-  font-family: var(--font-space-grotesk), sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   min-height: 100vh;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: var(--overlay-gradient);
-  opacity: 0.55;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  button:enabled, select:enabled, summary {
+    cursor: pointer;
+  }
+  input[type="checkbox"], input[type="radio"], input[type="range"] {
+    accent-color: var(--color-accent);
+  }
+  ::selection {
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+  }
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 72%);
-  opacity: var(--grid-opacity);
+.pace-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .36em;
+  font-size: clamp(19px, 5.4vw, 22px);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+.pace-brand > svg {
+  color: var(--color-accent);
+  width: 1.55em;
+  height: auto;
+  flex: none;
 }
 
 a,
@@ -507,15 +474,10 @@ input::-webkit-date-and-time-value {
   margin: 0;
 }
 
-.font-serif {
-  font-family: var(--font-fraunces), serif;
-}
-
 .macro-screen-stage {
-  animation-duration: 420ms;
+  animation-duration: 220ms;
   animation-fill-mode: both;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
 }
 
 .macro-screen-stage[data-screen-motion="none"] {

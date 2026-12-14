@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import styles from "./admin-pace.module.css";
+
 type AdminShellProps = {
   userEmail: string;
   role: AdminRole;
@@ -18,9 +20,7 @@ function getRoleLabel(role: AdminRole) {
 export type AdminNavLink = { href: string; label: string };
 
 function isNavMatch(pathname: string, href: string) {
-  return (
-    pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`))
-  );
+  return pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
 }
 
 // Flat navigation shows one active item: the longest matching href wins, so
@@ -38,6 +38,17 @@ export function getActiveAdminHref(pathname: string, links: AdminNavLink[]) {
   return active;
 }
 
+function pageTitle(pathname: string) {
+  if (pathname.startsWith("/admin/users/")) return "Account details";
+  if (pathname.startsWith("/admin/audit/")) return "Audit event";
+  if (pathname === "/admin/barcodes/review") return "Review queue";
+  if (pathname.startsWith("/admin/barcodes/")) return "Barcode record";
+  if (pathname === "/admin/ai-benchmark") return "Photo benchmark";
+  if (pathname === "/admin/audit") return "Audit log";
+  if (pathname === "/admin/barcodes") return "Barcode catalogue";
+  return "Accounts";
+}
+
 export function AdminShell({ userEmail, role, children }: AdminShellProps) {
   const pathname = usePathname();
   const links = [
@@ -49,74 +60,67 @@ export function AdminShell({ userEmail, role, children }: AdminShellProps) {
     ...(role === "owner" ? [{ href: "/admin/audit", label: "Audit" }] : []),
   ];
 
+  const activeHref = getActiveAdminHref(pathname, links);
+
   return (
-    <main className="min-h-screen bg-[var(--color-app-bg)] text-[var(--color-ink)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-8 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6">
-        <header className="rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] px-5 py-5 shadow-[0_18px_50px_rgba(0,0,0,0.08)]">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-muted-strong)]">
-                Macro Tracker Admin
-              </p>
-              <h1 className="mt-2 font-serif text-3xl text-[var(--color-ink)]">
-                Operations Panel
-              </h1>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                prefetch={false}
-                href="/"
-                className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
-              >
-                Back to app
-              </Link>
-              <span className="rounded-full bg-[var(--color-accent)] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white">
-                {getRoleLabel(role)}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <nav className="flex flex-wrap gap-2">
-              {links.map((link) => {
-                const active = getActiveAdminHref(pathname, links) === link.href;
-
-                return (
-                  <Link
-                    prefetch={false}
-                    key={link.href}
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                      active
-                        ? "bg-[var(--color-accent)] text-white"
-                        : "border border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="flex items-center gap-3">
-              <p className="max-w-[16rem] truncate text-sm text-[var(--color-muted)]">
-                {userEmail}
-              </p>
-              <form action="/api/auth/logout" method="post">
-                <button
-                  type="submit"
-                  className="rounded-full border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-muted-strong)] transition hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
-                >
-                  Sign out
-                </button>
-              </form>
-            </div>
+    <main className={styles.workspace}>
+      <div className={styles.frame}>
+        <header className={styles.masthead}>
+          <Link prefetch={false} href="/" className={styles.back}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M20 12H4m7-7-7 7 7 7" />
+            </svg>
+            Back to app
+          </Link>
+          <div className={styles.account}>
+            <span className={styles.email}>{userEmail}</span>
+            <span className={styles.role}>{getRoleLabel(role)}</span>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit">Sign out</button>
+            </form>
           </div>
         </header>
 
-        <div className="mt-6">{children}</div>
+        <div className={styles.layout}>
+          <nav className={styles.nav} aria-label="Administration">
+            {links.map((link) => (
+              <Link
+                prefetch={false}
+                key={link.href}
+                href={link.href}
+                aria-current={activeHref === link.href ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className={styles.content}>
+            <div className={styles.brand}>
+              <svg
+                aria-hidden="true"
+                width="26"
+                height="20"
+                viewBox="0 0 35 28"
+                fill="currentColor"
+              >
+                <path d="M0 25 10 3h7L7 25zm10 0L20 3h7L17 25zm10 0 9-20 6 20z" />
+              </svg>
+              Macro Tracker Admin
+            </div>
+            <h1 className={styles.title}>
+              {pathname === "/admin" ? "Operations Panel" : pageTitle(pathname)}
+            </h1>
+            {children}
+          </div>
+        </div>
       </div>
     </main>
   );

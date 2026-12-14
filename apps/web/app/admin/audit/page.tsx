@@ -1,7 +1,9 @@
+import styles from "@/components/admin-pace.module.css";
 import { listAdminAuditEvents } from "@macro-tracker/db";
 
 import {
   AdminAuditEventCard,
+  AdminNotice,
   AdminPaginationLinks,
   AdminSection,
 } from "@/components/admin-ui";
@@ -13,9 +15,7 @@ type AdminAuditPageProps = {
   }>;
 };
 
-export default async function AdminAuditPage({
-  searchParams,
-}: AdminAuditPageProps) {
+export default async function AdminAuditPage({ searchParams }: AdminAuditPageProps) {
   const ownerUser = await requireOwnerUser();
   const params = await searchParams;
   const page = Number(params.page ?? "1");
@@ -25,12 +25,15 @@ export default async function AdminAuditPage({
   });
 
   return (
-    <div className="space-y-6">
+    <div className={styles.column}>
       <AdminSection
-        title="Audit Log"
+        title={`${audit.pagination.totalItems} events`}
         description="Owner-only record of privileged actions taken in the admin panel."
       >
-        <div className="space-y-3">
+        {audit.items.length === 0 ? (
+          <AdminNotice>No events recorded yet.</AdminNotice>
+        ) : null}
+        <div>
           {audit.items.map((event) => (
             <AdminAuditEventCard key={event.id} event={event} layout="wide" />
           ))}

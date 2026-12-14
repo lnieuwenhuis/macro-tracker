@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 
 import type {
   GymPageData,
@@ -28,30 +28,10 @@ import { ConfirmDeleteButton } from "./confirm-delete-button";
 import { BuddiesPanel } from "./gym-buddies-panel";
 import { GymOverlapList } from "./gym-overlap-list";
 import { GymSlotFormModal } from "./gym-slot-form-modal";
-import {
-  CARD_CLASS,
-  EMPTY_STATE_CLASS,
-  PRIMARY_BUTTON_CLASS,
-  SECONDARY_BUTTON_CLASS,
-  SECTION_HEADING_CLASS,
-  TrashIcon,
-  WEEKDAY_LABELS,
-} from "./gym-ui";
+import { DumbbellIcon, TrashIcon, WEEKDAY_LABELS } from "./gym-ui";
+import styles from "./gym.module.css";
 
-function statusChipClass(status: GymSlotStatus) {
-  const base =
-    "shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition";
-  switch (status) {
-    case "going":
-      return `${base} bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)] text-[var(--color-accent-strong)]`;
-    case "done":
-      return `${base} bg-[color-mix(in_srgb,var(--color-success)_18%,transparent)] text-[var(--color-success)]`;
-    case "skipped":
-      return `${base} bg-[color-mix(in_srgb,var(--color-danger)_14%,transparent)] text-[var(--color-danger)]`;
-    default:
-      return `${base} bg-[var(--color-card-muted)] text-[var(--color-muted-strong)]`;
-  }
-}
+const statuses = ["going", "maybe", "skipped", "done"] as const;
 
 function slotTimeRange(slot: { startMinute: number; endMinute: number }) {
   return `${formatMinutesAsTime(slot.startMinute)}–${formatMinutesAsTime(slot.endMinute)}`;
@@ -80,11 +60,12 @@ export function GymShell({
   todayStr,
   data,
 }: GymShellProps) {
-  const { run, isPending, error } = useActionRunner();
+  const { run, isPending, error, clearError } = useActionRunner();
   const [activeTab, setActiveTab] = useState<"schedule" | "buddies">("schedule");
-  const [statusOverrides, setStatusOverrides] = useState<
-    Record<string, GymSlotStatus>
-  >({});
+  const [pendingStatus, setPendingStatus] = useOptimistic<{
+    slotId: string;
+    status: GymSlotStatus;
+  } | null>(null);
   const [statusChooser, setStatusChooser] = useState<GymResolvedSlot | null>(null);
   const [slotModal, setSlotModal] = useState<
     | { mode: "create" }
@@ -98,12 +79,11 @@ export function GymShell({
     run(action, {
       fallbackError: "Something went wrong.",
       refresh: true,
-      onError: () => setStatusOverrides({}),
     });
   }
 
   function effectiveStatus(slot: GymResolvedSlot): GymSlotStatus {
-    return statusOverrides[slot.id] ?? slot.status;
+    return pendingStatus?.slotId === slot.id ? pendingStatus.status : slot.status;
   }
 
   function handleStatusPick(slot: GymResolvedSlot, status: GymSlotStatus) {
@@ -111,10 +91,10 @@ export function GymShell({
     if (status === effectiveStatus(slot)) {
       return;
     }
-    setStatusOverrides((current) => ({ ...current, [slot.id]: status }));
-    runAction(() =>
-      setGymSlotStatusAction({ slotId: slot.id, date: selectedDate, status }),
-    );
+    runAction(() => {
+      setPendingStatus({ slotId: slot.id, status });
+      return setGymSlotStatusAction({ slotId: slot.id, date: selectedDate, status });
+    });
   }
 
   function handleDeleteSlot(slot: GymSlot) {
@@ -123,6 +103,9 @@ export function GymShell({
   }
 
   const buddyLists = data.buddies;
+  const slotsById = new Map(data.slots.map((slot) => [slot.id, slot]));
+  const daySlotIds = new Set(data.day.own.map((slot) => slot.id));
+  const otherSlots = data.slots.filter((slot) => !daySlotIds.has(slot.id));
   const pendingInviteCount = buddyLists.pendingIncoming.length;
   const gymTabIds = ["schedule", "buddies"] as const;
   const { tabProps: gymTabProps, panelProps: gymPanelProps } = useTabsKeyboard(
@@ -139,6 +122,48 @@ export function GymShell({
       nowMinute,
     });
 
+  function openSlot(slot?: GymSlot) {
+    clearError();
+    setSlotModal(slot ? { mode: "edit", slot } : { mode: "create" });
+  }
+
+  function slotActions(slot: GymSlot) {
+    return (
+      <div className={styles.actions}>
+        <button
+          type="button"
+          onClick={() => openSlot(slot)}
+          disabled={isPending}
+          aria-label={`Edit ${slot.title}`}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12.5 3.5l2 2L6 14l-2.8.8L4 12z" />
+          </svg>
+        </button>
+        {slot.recurrence === "weekly" ? (
+          <button
+            type="button"
+            onClick={() => setWeeklyDeleteTarget(slot)}
+            disabled={isPending}
+            className={styles.remove}
+            aria-label={`Delete ${slot.title}`}
+          >
+            <TrashIcon />
+          </button>
+        ) : (
+          <ConfirmDeleteButton
+            onConfirm={() => handleDeleteSlot(slot)}
+            ariaLabel={`Delete ${slot.title}`}
+            disabled={isPending}
+            className={styles.remove}
+          >
+            <TrashIcon />
+          </ConfirmDeleteButton>
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
       <AppShell
@@ -153,237 +178,185 @@ export function GymShell({
         gymShortcutActive
         todayStr={todayStr}
       >
-        <div className="mb-4 rounded-[1.45rem] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface-strong)_92%,transparent)] p-1 shadow-[0_16px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl">
-          <div
-            role="tablist"
-            aria-label="Gym schedule views"
-            className="grid h-12 grid-cols-2 gap-2"
-          >
-            {([
-              { id: "schedule", label: "Schedule" },
-              { id: "buddies", label: "Buddies" },
-            ] as const).map((tab, index) => {
-              const isActive = activeTab === tab.id;
-              const showDot = tab.id === "buddies" && pendingInviteCount > 0;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  onClick={() => setActiveTab(tab.id)}
-                  {...gymTabProps(tab.id, index, "gym-views")}
-                  className={[
-                    "relative h-full rounded-[1.05rem] px-4 text-sm font-semibold transition",
-                    isActive
-                      ? "bg-[var(--color-accent)] text-white shadow-[0_10px_24px_rgba(0,0,0,0.14)]"
-                      : "text-[var(--color-muted-strong)] hover:bg-[var(--color-card-muted)]",
-                  ].join(" ")}
-                >
-                  {tab.label}
-                  {showDot ? (
-                    <span
-                      className={[
-                        "absolute right-3 top-3 h-2 w-2 rounded-full",
-                        isActive ? "bg-white" : "bg-[var(--color-accent)]",
-                      ].join(" ")}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+        <h1 className={styles.title}>Gym schedule</h1>
+        <div role="tablist" aria-label="Gym schedule views" className={styles.tabs}>
+          {gymTabIds.map((id, index) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              onClick={() => setActiveTab(id)}
+              {...gymTabProps(id, index, "gym-views")}
+            >
+              {id === "schedule" ? "Schedule" : "Buddies"}
+              {id === "buddies" && pendingInviteCount > 0 ? (
+                <span className={styles.count}>
+                  {pendingInviteCount}<span className="sr-only"> pending invites</span>
+                </span>
+              ) : null}
+            </button>
+          ))}
         </div>
 
-        {error ? (
+        {error && !slotModal ? (
           <p className="mb-4 text-sm text-[var(--color-danger)]" role="alert">
             {error}
           </p>
         ) : null}
 
         {activeTab === "schedule" ? (
-          <div {...gymPanelProps("schedule", "gym-views")} className="space-y-6">
-            {data.overlaps.length > 0 ? (
-              <section>
-                <h2 className={SECTION_HEADING_CLASS}>Gym buddies overlap</h2>
-                <div className="mt-2">
-                  <GymOverlapList overlaps={data.overlaps} />
-                </div>
-              </section>
-            ) : null}
+          <div {...gymPanelProps("schedule", "gym-views")} className={styles.schedule}>
+            <section className={styles.today}>
+              <div className={styles.between}>
+                <h2 className={styles.heading}>Your slots</h2>
+                <button
+                  type="button"
+                  onClick={() => openSlot()}
+                  disabled={isPending}
+                  className={styles.add}
+                >
+                  <span aria-hidden="true">+</span> Add slot
+                </button>
+              </div>
 
-            <section>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className={SECTION_HEADING_CLASS}>
-                  {formatSelectedDate(selectedDate)}
-                </h2>
-              </div>
-              <div className="mt-2 space-y-2">
-                {data.day.own.length === 0 ? (
-                  <div className={EMPTY_STATE_CLASS}>
-                    No gym time planned this day.
-                  </div>
-                ) : (
-                  data.day.own.map((slot) => {
-                    const status = effectiveStatus(slot);
-                    return (
-                      <article
-                        key={slot.id}
-                        className={`${CARD_CLASS} flex items-center justify-between gap-3`}
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
-                            {slot.title}
-                          </p>
-                          <p className="text-xs text-[var(--color-muted)]">
+              {data.day.own.length === 0 ? (
+                <div className={styles.empty}>
+                  <DumbbellIcon />
+                  <p>No gym time planned this day.</p>
+                  <span>Use Add slot to set a one-off or weekly session.</span>
+                </div>
+              ) : (
+                data.day.own.map((slot) => {
+                  const status = effectiveStatus(slot);
+                  const source = slotsById.get(slot.id);
+                  return (
+                    <article key={slot.id} className={styles.session}>
+                      <div className={styles.between}>
+                        <div>
+                          <h3 className={styles.name}>{slot.title}</h3>
+                          <p className={styles.time}>
                             {slotTimeRange(slot)}
-                            {slot.recurrence === "weekly" ? " · repeats weekly" : ""}
+                            {slot.recurrence === "weekly" ? " · Weekly" : ""}
                           </p>
-                          {slot.description ? (
-                            <p className="mt-1 truncate text-xs text-[var(--color-muted)]">
-                              {slot.description}
-                            </p>
-                          ) : null}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setStatusChooser(slot)}
-                          disabled={isPending}
-                          className={statusChipClass(status)}
-                          aria-label={`Change status for ${slot.title}`}
-                        >
-                          {statusLabelFor(slot, status)}
-                        </button>
-                      </article>
-                    );
-                  })
-                )}
-              </div>
+                        {source && slotActions(source)}
+                      </div>
+                      {slot.description && (
+                        <p className={styles.note}>{slot.description}</p>
+                      )}
+                      <div className={styles.statusBar} role="group" aria-label={`${slot.title} status`}>
+                        {statuses.map((choice) => {
+                          const active = status === choice;
+                          return (
+                            <button
+                              key={choice}
+                              type="button"
+                              aria-pressed={active}
+                              aria-label={active ? `Change status for ${slot.title}, ${statusLabelFor(slot, choice)}` : undefined}
+                              aria-haspopup={active ? "dialog" : undefined}
+                              disabled={isPending}
+                              onClick={() =>
+                                active ? setStatusChooser(slot) : handleStatusPick(slot, choice)
+                              }
+                            >
+                              {choice === "skipped" && !active ? "Skip" : statusLabelFor(slot, choice)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </article>
+                  );
+                })
+              )}
             </section>
 
-            {data.day.buddies.map((buddy) => (
-              <section key={buddy.user.id}>
-                <h2 className={SECTION_HEADING_CLASS}>{buddy.user.name}</h2>
-                <div className="mt-2 space-y-2">
+            <div className={styles.shared}>
+              <section>
+                <h2 className={styles.heading}>Buddy overlap</h2>
+                {data.overlaps.length > 0 ? (
+                  <GymOverlapList overlaps={data.overlaps} day={data.day} />
+                ) : (
+                  <p className={styles.hint}>
+                    {buddyLists.accepted.length
+                      ? "No shared sessions of 30 minutes or more on this day."
+                      : "Connect with a buddy to see when you can train together."}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className={styles.link}
+                  onClick={() => {
+                    setActiveTab("buddies");
+                    document.getElementById("gym-views-tab-buddies")?.focus();
+                  }}
+                >
+                  {pendingInviteCount > 0 ? "Review invites" : "Gym buddies"}
+                  <span aria-hidden="true">→</span>
+                </button>
+              </section>
+
+              {data.day.buddies.map((buddy) => (
+                <section key={buddy.user.id}>
+                  <h3 className={styles.name}>{buddy.user.name}</h3>
                   {buddy.slots.length === 0 ? (
-                    <div className={EMPTY_STATE_CLASS}>
-                      No gym time planned this day.
-                    </div>
+                    <p className={styles.hint}>No gym time planned this day.</p>
                   ) : (
                     buddy.slots.map((slot) => (
-                      <article
-                        key={slot.id}
-                        className={`${CARD_CLASS} flex items-center justify-between gap-3`}
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
-                            {slot.title}
-                          </p>
-                          <p className="text-xs text-[var(--color-muted)]">
-                            {slotTimeRange(slot)}
-                          </p>
+                      <article key={slot.id} className={styles.row}>
+                        <div>
+                          <p className={styles.name}>{slot.title}</p>
+                          <p className={styles.time}>{slotTimeRange(slot)}</p>
                         </div>
-                        <span className={statusChipClass(slot.status)}>
+                        <span className={styles.status} data-status={slot.status}>
                           {statusLabelFor(slot, slot.status)}
                         </span>
                       </article>
                     ))
                   )}
-                </div>
-              </section>
-            ))}
+                </section>
+              ))}
+            </div>
 
-            <section>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className={SECTION_HEADING_CLASS}>Your slots</h2>
-                <button
-                  type="button"
-                  onClick={() => setSlotModal({ mode: "create" })}
-                  className={PRIMARY_BUTTON_CLASS}
-                >
-                  Add slot
-                </button>
-              </div>
-              <div className="mt-2 space-y-2">
-                {data.slots.length === 0 ? (
-                  <div className={EMPTY_STATE_CLASS}>
-                    Add a slot to share when you&rsquo;ll be at the gym.
-                  </div>
-                ) : (
-                  data.slots.map((slot) => (
-                    <article
-                      key={slot.id}
-                      className={`${CARD_CLASS} flex items-center justify-between gap-3`}
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
-                          {slot.title}
-                        </p>
-                        <p className="text-xs text-[var(--color-muted)]">
-                          {describeSlotSchedule(slot)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setSlotModal({ mode: "edit", slot })}
-                          disabled={isPending}
-                          className="rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
-                          aria-label={`Edit ${slot.title}`}
-                        >
-                          <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M12.5 3.5l2 2L6 14l-2.8.8L4 12z" />
-                          </svg>
-                        </button>
-                        {slot.recurrence === "weekly" ? (
-                          <button
-                            type="button"
-                            onClick={() => setWeeklyDeleteTarget(slot)}
-                            disabled={isPending}
-                            className="rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-danger)]"
-                            aria-label={`Delete ${slot.title}`}
-                          >
-                            <TrashIcon />
-                          </button>
-                        ) : (
-                          <ConfirmDeleteButton
-                            onConfirm={() => handleDeleteSlot(slot)}
-                            ariaLabel={`Delete ${slot.title}`}
-                            disabled={isPending}
-                          >
-                            <TrashIcon />
-                          </ConfirmDeleteButton>
-                        )}
-                      </div>
-                    </article>
-                  ))
-                )}
-              </div>
-            </section>
+            {otherSlots.length > 0 && (
+              <section className={styles.other}>
+                <h2 className={styles.heading}>Other days</h2>
+                {otherSlots.map((slot) => (
+                  <article key={slot.id} className={styles.row}>
+                    <div>
+                      <h3 className={styles.name}>{slot.title}</h3>
+                      <p className={styles.time}>{describeSlotSchedule(slot)}</p>
+                    </div>
+                    {slotActions(slot)}
+                  </article>
+                ))}
+              </section>
+            )}
           </div>
         ) : (
           <div {...gymPanelProps("buddies", "gym-views")}>
-          <BuddiesPanel
-            lists={buddyLists}
-            friendCode={data.friendCode}
-            isPending={isPending}
-            onInvite={(identifier, done) => {
-              run(() => inviteGymBuddyAction({ identifier }), {
-                fallbackError: "Something went wrong.",
-                refresh: true,
-                onSuccess: (result) =>
-                  done(result.result === "accepted"
-                    ? "You're now gym buddies!"
-                    : "Invite sent."),
-              });
-            }}
-            onRespond={(buddyId, accept) =>
-              runAction(() => respondGymBuddyInviteAction({ buddyId, accept }))
-            }
-            onRemove={(buddyId) =>
-              runAction(() => removeGymBuddyAction({ buddyId }))
-            }
-          />
+            <BuddiesPanel
+              lists={buddyLists}
+              day={data.day}
+              overlaps={data.overlaps}
+              friendCode={data.friendCode}
+              isPending={isPending}
+              onInvite={(identifier, done) => {
+                run(() => inviteGymBuddyAction({ identifier }), {
+                  fallbackError: "Something went wrong.",
+                  refresh: true,
+                  onSuccess: (result) =>
+                    done(result.result === "accepted"
+                      ? "You're now gym buddies!"
+                      : "Invite sent."),
+                });
+              }}
+              onRespond={(buddyId, accept) =>
+                runAction(() => respondGymBuddyInviteAction({ buddyId, accept }))
+              }
+              onRemove={(buddyId) =>
+                runAction(() => removeGymBuddyAction({ buddyId }))
+              }
+            />
           </div>
         )}
       </AppShell>
@@ -395,24 +368,18 @@ export function GymShell({
           onClose={() => setStatusChooser(null)}
         >
           <div className="space-y-2">
-            {(["going", "maybe", "skipped", "done"] as const).map((status) => (
+            {statuses.map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => handleStatusPick(statusChooser, status)}
-                className={[
-                  "flex w-full items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition",
-                  effectiveStatus(statusChooser) === status
-                    ? "border-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] text-[var(--color-accent-strong)]"
-                    : "border-[var(--color-border)] bg-[var(--color-surface-strong)] text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]",
-                ].join(" ")}
+                className={styles.option}
+                aria-pressed={effectiveStatus(statusChooser) === status}
               >
                 {status === "skipped"
                   ? `Skip ${selectedDate === todayStr ? "today" : "this day"}`
                   : statusLabelFor(statusChooser, status)}
-                <span className={statusChipClass(status)}>
-                  {statusLabelFor(statusChooser, status)}
-                </span>
+                {effectiveStatus(statusChooser) === status && <span aria-hidden="true">✓</span>}
               </button>
             ))}
           </div>
@@ -422,12 +389,20 @@ export function GymShell({
       {slotModal ? (
         <GymSlotFormModal
           mode={slotModal.mode}
+          selectedDate={selectedDate}
           slot={slotModal.mode === "edit" ? slotModal.slot : null}
           isPending={isPending}
-          onClose={() => setSlotModal(null)}
-          onSubmit={(input) => {
+          saveError={error}
+          onClose={() => {
             setSlotModal(null);
-            runAction(() => saveGymSlotAction(input));
+            clearError();
+          }}
+          onSubmit={(input) => {
+            run(() => saveGymSlotAction(input), {
+              fallbackError: "Could not save your slot. Please try again.",
+              refresh: true,
+              onSuccess: () => setSlotModal(null),
+            });
           }}
         />
       ) : null}
@@ -447,7 +422,7 @@ export function GymShell({
             <button
               type="button"
               onClick={() => setWeeklyDeleteTarget(null)}
-              className={SECONDARY_BUTTON_CLASS}
+              className={styles.secondary}
             >
               Keep it
             </button>
@@ -455,7 +430,7 @@ export function GymShell({
               type="button"
               onClick={() => handleDeleteSlot(weeklyDeleteTarget)}
               disabled={isPending}
-              className="rounded-full bg-[var(--color-danger)] px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-60"
+              className={styles.danger}
             >
               Delete series
             </button>

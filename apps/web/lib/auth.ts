@@ -11,6 +11,8 @@ import { cache } from "react";
 import { getServerEnv } from "./env";
 import { getSessionUserFromCookies } from "./session";
 
+export const getRequestSession = cache(getSessionUserFromCookies);
+
 async function applyBootstrapOwnerRole(user: AppUser) {
   const { adminOwnerEmails } = getServerEnv();
 
@@ -25,7 +27,7 @@ async function applyBootstrapOwnerRole(user: AppUser) {
 // React shares the in-flight lookup (including owner reconciliation) only within
 // this server render. New requests authenticate again; route handlers stay uncached.
 export const getCurrentAppUser = cache(async function getCurrentAppUser() {
-  const sessionUser = await getSessionUserFromCookies();
+  const sessionUser = await getRequestSession();
 
   if (!sessionUser) {
     return null;

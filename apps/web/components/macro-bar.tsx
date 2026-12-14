@@ -2,6 +2,8 @@ import type { MacroGoals, MacroNumbers } from "@macro-tracker/db";
 
 import { formatMacroValue } from "@/lib/formatting";
 
+import styles from "./macro-bar.module.css";
+
 type MacroBarProps = {
   label: string;
   value: number;
@@ -25,7 +27,7 @@ function MacroBar({
   // A valid API zero goal shows no target; like an unset goal it still
   // scales against the visual fallback so consumption remains visible.
   const hasGoal = goal !== null && goal > 0;
-  const max = hasGoal ? goal! : fallbackMax;
+  const max = hasGoal ? goal : fallbackMax;
   const percentage = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   const projectedValue = value + plannedValue;
   const projectedPercentage =
@@ -34,33 +36,16 @@ function MacroBar({
   const testIdPrefix = label.toLowerCase().replace(/\s+/g, "-");
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold text-[var(--color-ink)]">{label}</span>
-        <span className="flex flex-col items-end tabular-nums">
-          <span className="text-sm text-[var(--color-muted-strong)]">
-            {formatMacroValue(value)}
-            {hasGoal ? (
-              <span className="text-[var(--color-muted)]">
-                {" / "}
-                {formatMacroValue(goal!)}
-              </span>
-            ) : null}
-            {unit}
-          </span>
-          {hasPlannedValue ? (
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">
-              Projected {formatMacroValue(projectedValue)}
-              {unit}
-            </span>
-          ) : null}
-        </span>
-      </div>
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--color-card-muted)]">
+    <div className={styles.meter} data-macro={testIdPrefix}>
+      <span className={styles.label} style={{ color }}>{label}</span>
+      <span className={`${styles.value} tabular-nums`}>
+        {formatMacroValue(value)}
+        <small>{hasGoal ? ` / ${formatMacroValue(goal)}` : ""}{unit}</small>
+      </span>
+      <div aria-hidden="true" className={styles.track}>
         {hasPlannedValue ? (
           <div
             data-testid={`macro-bar-${testIdPrefix}-planned-fill`}
-            className="absolute inset-y-0 left-0 rounded-full transition-all duration-500 ease-out"
             style={{
               width: `${projectedPercentage}%`,
               backgroundColor: color,
@@ -71,11 +56,13 @@ function MacroBar({
         {value > 0 ? (
           <div
             data-testid={`macro-bar-${testIdPrefix}-eaten-fill`}
-            className="absolute inset-y-0 left-0 rounded-full transition-all duration-500 ease-out"
             style={{ width: `${percentage}%`, backgroundColor: color }}
           />
         ) : null}
       </div>
+      {hasPlannedValue && (
+        <span className={styles.projected}>Projected {formatMacroValue(projectedValue)}{unit}</span>
+      )}
     </div>
   );
 }
@@ -109,6 +96,7 @@ type MacroBarGroupProps = {
   caloriesKcal: number;
   plannedTotals?: MacroNumbers | null;
   goals?: MacroGoals | null;
+  dashboard?: boolean;
 };
 
 export function MacroBarGroup({
@@ -118,11 +106,15 @@ export function MacroBarGroup({
   caloriesKcal,
   plannedTotals,
   goals,
+  dashboard = false,
 }: MacroBarGroupProps) {
   const values = { caloriesKcal, proteinG, carbsG, fatG };
+  // The dashboard dial already shows calories. Keep the extra bar for projections.
+  const showCalories = !dashboard || (plannedTotals?.caloriesKcal ?? 0) > 0;
   return (
-    <div className="space-y-4">
+    <div className={dashboard ? styles.dashboard : styles.summary}>
       {MACRO_BAR_CONFIG.map(({ field, label, unit, color, fallbackMax }) => (
+        (field !== "caloriesKcal" || showCalories) &&
         <MacroBar
           key={field}
           label={label}
