@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Macro Tracker</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--t:var(--safe-top,env(safe-area-inset-top,0px));--b:var(--safe-bottom,env(safe-area-inset-bottom,0px));--s:var(--safe-side,max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)));--gap:clamp(16px,5vw,28px);--edge:calc(var(--gap) + var(--s))}
+body{margin:0;font:15px/1.45 'Segoe UI',sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%;accent-color:var(--accent)}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.28;transition:background .16s,opacity .16s}
+button:hover,summary:hover{opacity:.79}
+:focus-visible{outline:3px solid #228fc6;outline-offset:2px}
+svg{display:block;max-width:100%}.ico{flex:none;width:21px;height:21px}
+p,h1,h2,h3,figure,pre{margin:0}p{color:var(--muted);max-width:54ch}
+h1,h2,h3{line-height:1.14;text-wrap:balance}
+small,.small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.45;display:block}
+strong,b{font-weight:650}
+.flex,.between,.actions,.fields,.numbers,.row,.brand,.top,.nav,.tabs,.date{display:flex;align-items:center;gap:12px}
+.between,.top,.date{justify-content:space-between}
+.fill,.fields>*,.actions>*,.numbers>*,.tabs>*{flex:1}
+.stack{display:grid;align-content:start;gap:16px}
+.stack.tight{gap:8px}
+.actions,.fields{flex-wrap:wrap;gap:10px}
+.fields>*{flex-basis:108px}
+.actions>*{flex-basis:104px}
+.btn,.primary,.outline,.quiet{min-height:48px;padding:10px 15px;border-radius:var(--r)}
+.btn{background:var(--wash);color:var(--accent)}
+.primary{background:var(--accent);color:white}
+.outline{border:1px solid var(--line);background:var(--white)}
+.quiet{color:var(--accent);padding-inline:6px}
+.wide{width:100%}
+.icon{width:44px;flex:none;border-radius:50%}
+label{font-weight:600;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;min-height:48px;background:var(--white);border:1px solid var(--line);padding:10px 12px;border-radius:var(--r);font-size:16px;font-weight:500;color:var(--ink)}
+select{padding-right:4px}
+input[type=checkbox]{width:21px;min-height:21px;height:21px;margin:0;flex:none}
+label.check{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:15px;cursor:pointer;min-height:44px}
+.check:has(input:checked) .shopping{text-decoration:line-through;color:var(--muted)}
+.row{width:100%;min-height:62px;padding:12px 0;text-align:left;justify-content:flex-start;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}.row .end{text-align:right;font-size:14px}.row .ico:last-child{color:var(--muted);width:18px}
+.row small{margin-top:3px}.row b{display:block}
+.numbers{align-items:flex-start;gap:8px}.numbers b{font-size:clamp(17px,4.6vw,22px);display:block;line-height:1.3}
+.numbers small{font-size:12px}.accent{color:var(--accent)}
+details{border-block-end:1px solid var(--line);padding:1px 0}
+details[open]{padding-bottom:16px}
+summary{font-weight:600;min-height:48px;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font:22px/1 sans-serif;color:var(--accent)}
+details[open]>summary:after{content:'−'}
+.top{padding:calc(var(--t) + 10px) var(--edge) 10px;gap:8px}
+.brand{font-weight:700;font-size:18px;gap:9px;letter-spacing:-.6px}
+.brand svg{height:30px;width:30px;flex:none}
+.avatar{font-size:14px;letter-spacing:.02em;width:44px;height:44px;border-radius:50%;background:var(--wash);color:var(--accent)}
+.nav{background:var(--white);position:fixed;inset:auto 0 0;z-index:5;gap:0;padding:6px var(--s) calc(6px + var(--b));border-top:1px solid var(--line)}
+.nav button{flex:1;flex-direction:column;gap:4px;font-size:12px;min-height:50px;color:var(--muted);position:relative}
+.nav .on{color:var(--accent);font-weight:700}
+.nav .on:before{content:'';position:absolute;top:-7px;background:currentColor;width:32px;height:3px}
+.nav .brand{display:none}
+main{padding:0 var(--edge) calc(98px + var(--b));margin:auto;max-width:760px}
+main.auth{padding-bottom:calc(30px + var(--b))}
+.tabs{gap:0;flex-wrap:wrap}.tabs button{padding:8px 6px;font-size:14px;color:var(--muted)}
+.tabs .on{color:var(--accent)}
+.section{display:grid;gap:14px;align-content:start}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:0 12px;background:var(--white);border-radius:var(--r)}
+.search input{border:0;background:transparent;padding-inline:0}
+.search:focus-within{outline:2px solid var(--accent)}
+.search input:focus{outline:none}
+.code,pre{font:13px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:var(--ink);padding:16px;color:var(--paper);border-radius:var(--r)}
+.notice{padding:16px;border-inline-start:3px solid var(--accent);background:var(--wash)}
+.notice small,.notice p{color:var(--ink)}
+.danger{color:#ac311f}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(83px + var(--b));z-index:9;width:max-content;max-width:calc(100% - var(--edge)*2);display:flex;align-items:center;gap:12px;padding:6px 12px 6px 18px;background:var(--ink);color:var(--paper);border-radius:var(--r);box-shadow:0 5px 22px #0002}
+[hidden]{display:none!important}
+.step{display:flex;align-items:center;gap:10px}
+.step input{text-align:center}.step button{flex:none;width:48px}
+.graph{width:100%;height:auto}.viewfinder{background:#24232b;border-radius:var(--r);padding:28px 20px;position:relative}
+.viewfinder:before{content:'';position:absolute;top:50%;height:2px;inset-inline:6%;background:#ff675b;box-shadow:0 0 10px #ff675b}
+.viewfinder svg{background:white;padding:13px;width:100%}
+[aria-pressed=true]{font-weight:700}
+@media(min-width:700px){.fields>*{flex-basis:128px}.numbers small{font-size:14px}}
+@media(min-width:960px){main{max-width:1160px;padding-bottom:calc(60px + var(--b))}.split{display:grid;align-items:start;gap:clamp(28px,4vw,60px);grid-template-columns:1fr 1.12fr}.split>aside{position:sticky;top:calc(24px + var(--t))}.toast{bottom:calc(26px + var(--b))}}
+@media(max-width:355px){.actions,.fields,.row,.flex,.between{gap:8px}.row{font-size:14px}.row .end{font-size:13px}.btn,.primary,.outline{padding-inline:10px}.numbers{gap:4px}.numbers small{font-size:11px}.tabs button{font-size:13px}.stack{gap:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.left{justify-content:flex-start;text-align:left}.split{row-gap:20px}.split>aside{margin-bottom:18px}.split>.stack{gap:20px}.desk{display:none}.split>aside:empty{display:none}.date b{text-align:center}.numbers b{overflow-wrap:normal}.art{width:100%;display:block}.art>svg{width:100%;height:auto}.thumb{width:50px;flex:none}.filterrow{display:flex;align-items:center;gap:10px}.filterrow>*{flex:1}.stripe{height:12px;background:var(--wash);display:flex;overflow:hidden;border-radius:5px}.stripe i{display:block;background:var(--accent)}.split>aside>.title:last-child{margin-bottom:0}
+@media(min-width:960px){.desk{display:block}.split>aside{margin-bottom:0}}
+.split>aside>.title:only-child{margin-bottom:0}
+.ticket .hero,.folio .hero{overflow-wrap:anywhere}
+@media(max-width:430px){input[type=date]{padding-inline:6px}.fields:has(input[type=date])>*{flex-basis:135px}.numbers b{overflow-wrap:anywhere}.fields:has(input[type=time])>*{flex-basis:120px}}
+
+.fields.nutrition{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:620px) and (max-width:959px),(min-width:1320px){.fields.nutrition{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:355px){.actions button{font-size:14px;gap:6px}.actions .ico{width:17px}}
+@media(min-width:960px){.split>aside{position:static}.split>aside:has(.bank){position:sticky}}
+.top .brand{white-space:nowrap}
+
+html{scroll-padding-bottom:calc(95px + var(--b));scroll-padding-top:var(--t)}
+@media(max-height:500px) and (min-width:960px){.nav{overflow:auto}}
+@media(max-width:355px){.foldform .fields{align-items:flex-end}.numbers small{line-height:1.55}}
+
+:root{--ink:#221c3c;--muted:#665f7b;--paper:#f6f5fb;--white:#fff;--line:#dedce9;--wash:#ece8ff;--accent:#5336c7;--r:12px;--night:#2c205a;--lime:#d8fd86}
+h1{font-size:clamp(29px,7vw,43px);font-weight:750;letter-spacing:-.048em}
+h2{font-size:21px;letter-spacing:-.04em}h3{font-size:17px}
+.top{background:var(--night);color:white}.top .avatar{background:#ffffff1a;color:white}
+body:not([data-screen=home]):not([data-screen=empty]) .top{background:transparent;color:var(--ink)}
+body:not([data-screen=home]):not([data-screen=empty]) .avatar{background:var(--wash);color:var(--accent)}
+.kicker{font:650 11px/1.45 'Segoe UI',sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.title{display:grid;gap:8px;margin:12px 0 24px}
+.block,.ledger{background:var(--white);border-radius:18px;padding:clamp(15px,4vw,24px);box-shadow:0 1px 3px #2413560c}
+.block .block{padding:0;box-shadow:none}
+.ledger{background:var(--night);color:white;position:relative;overflow:hidden}
+.ledger small,.ledger p,.ledger .kicker{color:#d3cbf2}.ledger .hero{color:var(--lime)}
+.hero{display:block;font:750 clamp(38px,11vw,62px)/1.04 'Segoe UI',sans-serif;letter-spacing:-.055em}
+.ledger .row{border-color:#ffffff30}
+.hero em{font-size:16px;letter-spacing:0;font-weight:500;font-style:normal}
+.tabs{background:#e8e5f3;padding:4px;border-radius:13px}
+.tabs .on{background:white;border-radius:10px;box-shadow:0 1px 4px #26175418}
+.glyph,.repeatmark{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px;background:var(--wash);color:var(--accent)}
+.row .icon{background:var(--wash);color:var(--accent);border-radius:13px}
+.row .icon .ico{color:inherit;width:21px}
+.week{display:flex;justify-content:space-between;gap:2px;margin:0 -4px 18px}
+.week button{flex:1;flex-direction:column;gap:3px;border-radius:13px;min-height:60px;font-size:16px}
+.week span{font-size:11px;font-weight:600;opacity:.8}
+.week [aria-pressed=true]{background:var(--accent);color:white}
+.bank{background:var(--night);color:white;padding:2px var(--edge) 24px;margin:0 calc(-1*var(--edge)) 20px;border-radius:0 0 26px 26px}
+.bank .week [aria-pressed=true]{background:var(--lime);color:var(--night)}
+.bank small{color:#d1caec}.bank .hero{font-size:clamp(47px,13vw,68px);color:var(--lime)}
+.bank .total{text-align:right;font-size:16px;font-weight:600}
+.meter{height:6px;border-radius:4px;background:#ffffff2e;display:block;margin:10px 0 6px;overflow:hidden}
+.meter i{height:100%;display:block;background:var(--color);border-radius:inherit}
+.budget{display:flex;gap:16px;margin-top:19px}
+.budget>span{flex:1}.budget b{font-size:15px}.budget small{font-size:12px}
+.upnext{display:flex;align-items:center;gap:12px;margin:10px 0 16px}
+.upnext .primary{padding:13px 17px}
+.logbox{display:grid;gap:16px}
+.dock{display:flex;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px #2413560d;padding:4px 6px}
+.dock .fill{justify-content:flex-start;padding-inline:10px;color:var(--muted);font-size:14px}
+.dock .icon{color:var(--accent)}
+.dock .icon:last-child{border-radius:10px;background:var(--accent);color:white}
+.receipt{display:flex;gap:3px;align-items:end;height:52px;color:var(--lime)}
+.receipt i{flex:1;background:currentColor;border-radius:3px 3px 0 0;opacity:.8}
+.ticket{background:var(--night);color:white;padding:22px;border-radius:18px}
+.ticket .kicker,.ticket .hero{color:var(--lime)}.ticket small,.ticket p{color:#dfd9f9}
+.ticket .numbers{border-top:1px dashed #ffffff47;padding-top:16px}
+.columns{display:grid;gap:14px}
+@media(min-width:760px) and (max-width:959px){.bank{margin:0 0 24px;border-radius:22px;padding:20px 26px}.top{background:transparent;color:var(--ink)}.top .avatar{background:var(--wash);color:var(--accent)}}
+@media(min-width:960px){
+body:has(.nav){padding-left:calc(190px + var(--s))}
+.nav{inset:0 auto 0 0;width:calc(190px + var(--s));padding:calc(20px + var(--t)) 14px calc(16px + var(--b)) calc(14px + var(--s));flex-direction:column;gap:8px;align-items:stretch;border-right:1px solid var(--line)}
+.nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15px;border-radius:12px}
+.nav .on{background:var(--wash)}.nav .on:before{display:none}
+.nav .brand{display:flex;padding:0;gap:7px;margin-bottom:32px;color:var(--ink);font-size:17px}
+body:has(.nav) .top .brand{display:none}
+.top{background:transparent;color:var(--ink);max-width:1160px;margin:auto;padding-block:calc(var(--t) + 18px) 20px}
+.top .avatar{background:var(--wash);color:var(--accent)}
+.bank{margin:0;border-radius:22px;padding:22px 24px 28px}
+.split{grid-template-columns:minmax(305px,.88fr) minmax(330px,1.12fr);gap:clamp(20px,3vw,40px)}
+.split .logbox{gap:20px}.upnext{margin-top:0}
+.week{margin-bottom:26px}.budget{margin-top:25px}
+.title{margin:0 0 24px}.title h1{font-size:38px}
+.dock{padding:7px}.logbox>.block{padding:22px}
+}
+@media(min-width:1150px){.columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:355px){.budget{gap:8px}.budget b{font-size:14px}.bank{padding-bottom:18px}.week button{min-height:52px}.upnext .primary{padding-inline:12px}}
+
+.bank{margin-bottom:0}.upnext{margin-top:0}.ticket .outline{background:transparent;color:white;border-color:#8277aa}.ticket .hero{font-size:clamp(30px,7vw,46px)}
+@media(max-width:959px){body[data-screen=home] .block,body[data-screen=empty] .block{padding-block:12px;gap:6px}.bank{padding-bottom:18px}.week{margin-bottom:11px}.budget{margin-top:13px}.top .brand{font-size:16px}}
+@media(max-width:355px){.top .brand{font-size:15px}.top .brand svg{width:24px}.top{font-size:13px}}
+
+.title{margin:6px 0 0}
+.ticket,.block{gap:13px}
+.ticket .hero{font-weight:700}
+.ticket .kicker{color:#cec3f4}
+.ticket .hero{color:var(--lime)}
+.ticket .numbers{padding-top:12px}
+.ticket .numbers b{font-size:19px}
+.ticket strong.hero em{font-size:17px}
+.actions,.fields{align-items:flex-end}
+.actions{align-items:stretch}
+.scanline{display:flex;align-items:center;gap:12px}
+.scanline .ico{width:30px;height:30px}
+.quickbar{display:flex;gap:12px;align-items:center}
+.quickbar .primary{flex:1}
+.quickbar .icon{border-radius:12px;background:var(--wash);color:var(--accent)}
+@media(max-width:959px){.split>aside{gap:14px}.ticket,.block{gap:12px}.ticket{padding:17px}.title{margin:4px 0 0}.section{gap:10px}}
+@media(max-width:355px){.ticket .numbers b{font-size:16px}.actions button{padding-inline:7px}}
+
+.repeatmeal{padding:10px 0 6px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.repeatmeal:last-child{border:0}.repeatmeal .icon{color:var(--accent);border-radius:11px;background:var(--wash)}
+.repeatmeal>.fill{align-items:center;justify-content:space-between;text-align:left;font-size:15px}
+.repeatmeal small{margin-top:3px}.repeatmeal .end{font-size:14px;text-align:right}
+@media(max-width:365px){.top{gap:4px}.top .brand{gap:6px;font-size:14px}.top .brand svg{width:21px}.top .avatar,.top .icon{width:42px}}
+@media(max-width:355px){.top>b{font-size:12px}}
+</style></head>
+<body data-screen="home"><div id="app"></div><div role="status" id="toast" class="toast" hidden></div>
+<script>
+const F=false
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const paths={
+ home:'M4 3h16v18H4z M8 3v18 M11 8h6 M11 12h6 M11 16h4',
+ library:'M3 4v16 M8 4v16 M13 5l4-1 4 15-4 1z',
+ goals:'M3 20V4m0 16h18 M7 15l4-5 4 2 6-8',
+ summary:'M4 20V9h3v11z M11 20V4h3v16z M18 20v-7h3v7z',
+ gym:'M3 9v6 M6 6v12 M18 6v12 M21 9v6 M6 12h12 M1 12h2 M21 12h2',
+ plus:'M5 12h14 M12 5v14',minus:'M5 12h14',close:'M5 5l14 14 M19 5L5 19',
+ back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6',
+ scan:'M3 8V4h4m10 0h4v4 M3 16v4h4m10 0h4v-4 M7 8v8m3-8v8m4-8v8m3-8v8',
+ photo:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ repeat:'M20 6H9a6 6 0 0 0 0 12h9 M15 1l5 5-5 5',
+ entry:'M4 20l5-1 12-12-5-5L4 14z M13 5l5 5',
+ check:'M4 12l5 5L20 6',planner:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h2 M13 14h2 M7 17h2',
+ recipes:'M4 19V5q0-2 2-2h14v14H6a2 2 0 0 0 0 4h14 M8 7h8 M8 11h5',
+ templates:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+ settings:'M3 7h4m4 0h10 M3 17h11m4 0h3 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ offline:'M3 3l18 18 M3 10q3-3 6-2 M8 15q2-2 5-1 M12 19h.1 M11 5q6-1 10 4 M16 10l2 2',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l4 2',
+}
+const ic=n=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`
+const btn=(label,to,cls='btn',icon='')=>`<button class="${cls}" data-go="${esc(to)}">${icon?ic(icon):''}${label}</button>`
+const icon=(i,to,label)=>`<button class="icon" data-go="${to}" aria-label="${label}">${ic(i)}</button>`
+const row=(a,b='',c='',to='',i='')=>`<${to?'button':'div'} class="row"${to?` data-go="${esc(to)}"`:''}>${i?`<span class="glyph">${ic(i)}</span>`:''}<span class="fill"><b>${a}</b>${b?`<small>${b}</small>`:''}</span>${c?`<span class="end">${c}</span>`:''}${to?ic('next'):''}</${to?'button':'div'}>`
+const stack=(...x)=>`<div class="stack">${x.join('')}</div>`,actions=(...x)=>`<div class="actions">${x.join('')}</div>`,fields=(...x)=>`<div class="fields">${x.join('')}</div>`,between=(a,b)=>`<div class="between">${a}${b}</div>`
+const input=(label,v='',id='',type='text',extra='')=>`<label>${label}<input type="${type}" value="${esc(v)}"${id?` id="${id}"`:''}${type=='number'?' step="any" min="0" inputmode="decimal"':''} ${extra}></label>`
+const num=(label,v,id)=>input(label,v,id,'number')
+const pick=(label,a,id='',chosen=a[0])=>`<label>${label}<select${id?` id="${id}"`:''}>${a.map(t=>`<option ${t==chosen?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+const check=(label,checked=false,id='')=>`<label class="check"><input type="checkbox" ${checked?'checked':''} ${id?`id="${id}"`:''}><span class="fill">${label}</span></label>`
+const detail=(label,body,open=false)=>`<details${open?' open':''}><summary>${label}</summary>${body}</details>`
+const tabs=(items,selected=page)=>`<div class="tabs">${items.map(([id,n])=>`<button data-go="${id}" class="${id==selected?'on':''}" aria-pressed="${id==selected}">${n}</button>`).join('')}</div>`
+const head=(s,a='')=>between(`<h2>${s}</h2>`,a)
+const notice=x=>`<div class="notice">${x}</div>`
+const search=hint=>`<label class="search">${ic('search')}<input type="search" id="query" aria-label="${hint}" placeholder="${hint}"></label>`
+const numbers=(labels,values)=>`<div class="numbers">${labels.map((n,i)=>`<span><small>${n}</small><b>${values[i]}</b></span>`).join('')}</div>`
+const fmt=n=>Number(n.toFixed(1)).toLocaleString('en-US'), macros=v=>numbers(['kcal','Protein','Carbs','Fat'],v.map((n,i)=>fmt(n)+(i?' g':'')))
+const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const scale=(v,q)=>v.map(n=>n*q),sum=list=>list.reduce((v,r)=>v.map((n,i)=>n+r[i]),[0,0,0,0])
+const groups=['Breakfast','Lunch','Dinner','Snacks']
+const foods=[
+ ['Berry oat bowl','1 serving',[432,26,55,12],'oats'],
+ ['Salmon rice box','1 serving',[604,40,66,20],'salmon'],
+ ['Greek yogurt','200 g',[152,20,9,4],'yogurt'],
+ ['Sesame tofu bowl','1 serving',[512,32,60,16],'tofu'],
+ ['Edamame','100 g',[124,11,11,4],'beans'],
+ ['Soft-boiled egg','1 egg',[76,6,1,5.3],'egg'],
+ ['Short-grain rice','150 g',[195,4,43,0.8],'rice'],
+ ['Miso salmon','125 g',[264,27,3,16],'fish']
+]
+const food=(n,g,status='Eaten')=>({name:foods[n][0],amount:foods[n][1],v:[...foods[n][2]],art:foods[n][3],group:groups[g],status})
+let entries=[food(0,0),food(1,1),food(2,3),food(3,2,'Planned')]
+let goal=[2100,140,250,60],day=2,group='Dinner',chosen=3,page='home',current=3,recipe=3,mode='meals',period=7,role='User',weight=72.4,cart=[],gymState='Going',invite='Pending',recipes=[],templates=[],savedPlan=false,revoked=false,tokens=[],applied=false,theme='',recorded=false
+const dateStr=()=>`2026-09-${14+day}`,dayName=()=>['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][day],dateLabel=()=>`${dayName()}, ${14+day} Sep`
+const history={0:[food(0,0),food(1,1),food(3,2)],1:[food(2,0),food(3,1),food(1,2)],2:entries,3:[food(0,0,'Planned')],4:[],5:[],6:[]}
+const daily=()=>history[day],total=(s='Eaten')=>sum(daily().filter(e=>e.status==s).map(e=>e.v))
+const dest=()=>fields(pick('Meal group',groups,'group',group),pick('Status',['Eaten','Planned'],'status'))
+const mealRow=(e,i)=>row(esc(e.name),`${esc(e.amount)} · ${esc(e.group)} · ${e.status}`,`${fmt(e.v[0])}<small>kcal</small>`,'@meal'+i)
+const foodRow=n=>row(foods[n][0],foods[n][1],`${foods[n][2][0]} kcal`,'@food'+n)
+const repeat=n=>`<div class="row">${thumb(foods[n][3])}<button class="fill left" data-go="@food${n}"><span><b>${foods[n][0]}</b><small>${foods[n][1]} · ${foods[n][2][0]} kcal</small></span></button>${icon('plus','@repeat'+n,'Repeat '+foods[n][0])}</div>`
+const ranges={Today:'home add search entry scan product photo meal',Plan:'library templates recipes new edit portion planner shopping',Progress:'goals calculator weight weighin summary stats',Gym:'gym slot buddies',Account:'login callback onboarding profile tokens docs offline empty',Admin:'admin users user barcodes barcode review benchmark audit event'}
+const area=()=>Object.keys(ranges).find(k=>ranges[k].split(' ').includes(page))
+const nav=()=>`<nav class="nav" aria-label="Main">${brand()}${[['home','Diary'],['library','Library'],['goals','Progress'],['summary','Summary'],['gym','Gym']].map(([id,t],i)=>btn(t,id,(i==0&&['Today'].includes(area())||i==1&&area()=='Plan'||i==2&&area()=='Progress'&&!['summary','stats'].includes(page)||i==3&&['summary','stats'].includes(page)||i==4&&area()=='Gym')?'on':'',id)).join('')}</nav>`
+const brand=()=>`<button class="brand" data-go="${auth()?'login':'home'}">${mark()}Macro Tracker</button>`
+const avatar=()=>'<button class="avatar" aria-label="Profile and settings" data-go="profile">RK</button>'
+const auth=()=>['login','callback','onboarding'].includes(page)
+const first=()=>['home','empty'].includes(page)
+const week=()=>`<div class="week">${times(7,i=>`<button data-go="@day${i}" aria-pressed="${day==i}" aria-label="${14+i} September"><span>${'MTWTFSS'[i]}</span><b>${14+i}</b></button>`)}</div>`
+const amountStep=(v,unit='Portions')=>`<label>${unit}<span class="step">${btn(ic('minus')+'<span class="sr">Decrease</span>','@less') }<input aria-label="${unit}" id="qty" type="number" step="any" min="0.1" value="${v}">${btn(ic('plus')+'<span class="sr">Increase</span>','@more')}</span></label>`
+const optDate=(label='Date',v=dateStr(),id='date')=>input(label,v,id,'date')
+const editMacros=(v,prefix='m')=>fields(...['Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)'].map((l,i)=>num(l,Number(v[i].toFixed(1)),prefix+i))).replace('class="fields"','class="fields nutrition"')
+const link=(text,id)=>btn(text,id,'quiet')
+const next=(text,id)=>btn(text,id,'primary wide')
+const section=(label,body)=>`<section class="section"><h2>${label}</h2>${body}</section>`
+const filtered=body=>`<div id="results">${body}<p hidden id="noresults">No matches. Try a shorter search.</p></div>`
+const backMap={add:'home',search:'add',entry:'add',scan:'add',product:'scan',photo:'add',meal:'home',templates:'library',recipes:'library',new:'recipes',edit:'recipes',portion:'recipes',planner:'library',shopping:'planner',calculator:'goals',weighin:'weight',slot:'gym',buddies:'gym',tokens:'profile',docs:'tokens',admin:'profile',users:'admin',user:'users',barcodes:'admin',barcode:'barcodes',review:'admin',benchmark:'admin',audit:'admin',event:'audit',profile:'home',offline:'home'}
+const back=()=>icon('back',backMap[page]||'home','Back')
+const sortRows=(a,b)=>a.status.localeCompare(b.status)
+
+function mark(){return `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7957f8"/><path d="M5 22l6-14h5l-6 14zm8 0 6-14h5l-6 14z" fill="#fff"/><path d="M21 22l4-9 3 9z" fill="#d8fd86"/></svg>`}
+function thumb(art){return `<span class="repeatmark">${ic(art=='tofu'||art=='salmon'?'recipes':'repeat')}</span>`}
+function cover(art='salmon',n=1){return ''}
+function panel(...a){return `<div class="block stack">${a.join('')}</div>`}
+function story(label,title,body='',art='',extra=''){return `<section class="ticket stack"><span class="kicker">${label}</span><strong class="hero">${title}</strong>${body?`<p>${body}</p>`:''}${extra}</section>`}
+function pageShell(title,lead,focus,work){
+ return `<div class="split"><aside class="stack"><div class="title"><span class="kicker">${area()}${area()=='Admin'?' / Owner access':''}</span><h1>${title}</h1>${lead?`<p>${lead}</p>`:''}</div>${focus}</aside><div class="stack">${work}</div></div>`
+}
+function shell(content){
+ return `<header class="top">${backMap[page]?back():brand()}${first()?`<b>Sep 2026</b>`:backMap[page]?brand():''}${auth()?'':avatar()}</header><main class="${auth()?'auth':''}">${content}</main>${auth()?'':nav()}`
+}
+function repeatMeal(e,i){return `<div class="repeatmeal"><button class="fill" data-go="@meal${i}"><span><b>${esc(e.name)}</b><small>${esc(e.amount)} · ${esc(e.group)} · ${e.status}</small></span><span class="end">${fmt(e.v[0])}<small>kcal</small></span></button>${icon('repeat','@again'+i,'Repeat '+esc(e.name))}</div>`}
+function home(){
+ let empty=page=='empty',v=empty?[0,0,0,0]:total(),left=goal[0]-v[0],items=empty?[]:daily(),planned=items.filter(e=>e.status=='Planned'),eaten=items.filter(e=>e.status=='Eaten')
+ let list=items.map((e,i)=>({e,i})).reverse(),plan=list.filter(x=>x.e.status=='Planned'),done=list.filter(x=>x.e.status!='Planned')
+ let bank=`<section class="bank">${week()}${between(`<div><strong class="hero">${fmt(Math.abs(left))}</strong><b>kcal ${left<0?'over':'left'}</b></div>`,`<div class="total">${fmt(v[0])} <small>of ${fmt(goal[0])} kcal eaten</small></div>`)}<div class="budget">${['Protein','Carbs','Fat'].map((n,i)=>`<span style="--color:${['#b59dff','#ffb691','#89ded8'][i]}"><small>${n}</small><span class="meter"><i style="width:${Math.min(100,v[i+1]/goal[i+1]*100)}%"></i></span><b>${fmt(v[i+1])}</b> <small style="display:inline">/ ${fmt(goal[i+1])} g</small></span>`).join('')}</div></section>`
+ let dock=`<div class="dock">${btn('Search foods','search','fill','search')}${icon('scan','scan','Scan barcode')}${icon('photo','photo','Photo estimate')}</div>`
+ return `<div class="split"><aside class="stack">${bank}<div class="desk">${panel(head('Daily report',link('Goals','goals')),row('Planned','Excluded from eaten',fmt(sum(planned.map(e=>e.v))[0])+' kcal','planner'),row('Eaten',`${eaten.length} items`,fmt(v[0])+' kcal','summary'))}</div></aside><div class="logbox"><section><div class="upnext"><div class="fill"><span class="kicker">${empty?'First entry':day==2?'Up next':'Food log'}</span><h1>${empty?'Breakfast':day==2?esc(group):dayName()}</h1></div>${btn('Add food','add','primary','plus')}</div>${dock}</section>${empty?panel(head('Your first day'),'<p>No food logged yet. Start with a food or set your daily goals.</p>',next('Add breakfast','add'),link('Set daily goals','goals')):plan.length?panel(head('Planned',link('Planner','planner')),`<div>${plan.map(({e,i})=>mealRow(e,i)).join('')}</div>`,actions(btn('Mark eaten','@eat'+plan[0].i,'primary','check'),btn('Skip','@skip'+plan[0].i,'outline'))):''}${done.length?section('Food log',`<div class="block">${done.map(({e,i})=>repeatMeal(e,i)).join('')}</div>`):!empty?'<p>No entries yet for this day.</p>':''}${empty?'':section('Quick repeat',`<div class="block">${[2,4,0].map(repeat).join('')}</div>`)}</div></div>`
+}
+
+function today(){
+ let e=daily()[current]||food(3,2,'Planned'),f=foods[chosen],where=`${dateLabel()} · ${esc(group)}`,m=pageShell
+ switch(page){
+ case 'add':return m('Add food',where,stack(pick('Add to',groups,'group',group),btn('Search food history','search','primary wide','search'),F?section('Recently logged',`<div>${[2,0].map(repeat).join('')}</div>`):actions(btn('Scan','scan','outline','scan'),btn('Photo','photo','outline','photo'))),stack(panel(F?'':head('Quick repeat'),F?'':`<div>${[2,4,0].map(repeat).join('')}</div>`,F?actions(btn('Scan','scan','outline','scan'),btn('Photo','photo','outline','photo')):''),`<div>${row('Custom entry','Enter quantity and macros','','entry','entry')}${row('Meal templates','Saved food items and days','','templates','templates')}${row('Pick a recipe','Scale by portion or weight','','recipes','recipes')}</div>`))
+ case 'search':return m('Search history',where,stack(search('Search all logged days'),actions(btn('Scan barcode','scan','outline','scan'),btn('Custom','entry','outline','plus'))),panel(head('Quick picks',link('Library','library')),filtered([2,4,3,1,0,5,6,7].map(repeat).join(''))))
+ case 'entry':{
+ let edit=editing,base=edit?e:food(chosen,2),qty=parseFloat(base.amount),unit=base.amount.endsWith(' g')?'g':base.amount.includes('egg')?'count':'serving'
+ return m(edit?'Edit food':'Custom entry',dateLabel(),panel(input('Name',base.name,'name'),fields(num('Quantity',qty,'quantity'),pick('Unit',['g','ml','serving','count'],'unit',unit)),pick('Group',[...groups,'Ungrouped'],'group',edit?e.group:group),pick('Status',['Eaten','Planned','Skipped'],'status',edit?e.status:'Eaten')),panel(head('Nutrition'),'<p>For the full quantity entered</p>',editMacros(base.v),check('Save as food template',false,'saveTemplate'),next(edit?'Save changes':'Add to log','@entry')))
+ }
+ case 'meal':return m(esc(e.name),`${esc(e.group)} · ${dateLabel()}`,story(e.status,`${fmt(e.v[0])} <em>kcal</em>`,esc(e.amount),e.art,macros(e.v)),panel(head('Meal status'),notice(e.status=='Eaten'?'Included in today’s totals.':`${e.status} items do not count toward eaten totals.`),actions(...['Eaten','Planned','Skipped'].filter(s=>s!=e.status).map((s,i)=>btn(s=='Skipped'?'Skip':'Mark '+s.toLowerCase(),'@state'+s,i?'outline':'primary'))),row('Edit food','Quantity, group and macros','','@edit','entry'),actions(btn('Duplicate','@duplicate','btn','repeat'),btn('Delete','@delete','outline danger'))))
+ case 'scan':return m('Scan a barcode',where,stack(`<div class="viewfinder">${barcodeArt()}</div>`,'<p>Center the barcode inside the frame.</p>',next('Review scanned product','product')),panel(head('Enter manually'),input('Barcode','2000000000015','code','text','inputmode="numeric"'),btn('Look up product','@lookup','btn wide'),link('Add custom food','entry')))
+ case 'product':return m('Greek yogurt','Vale Dairy · 2000000000015',story('Per 100 g','76 <em>kcal</em>','Plain · 2% fat','yogurt',macros([76,10,4.5,2])),panel(amountStep(200,'Serving size (g)'),`<div id="scaled">${macros(foods[2][2])}</div>`,detail('Edit nutrition directly',stack('<small>Editing pauses serving size scaling.</small>',editMacros(foods[2][2]))),dest(),next('Add to log','@product'),link('Scan another','scan')))
+ case 'photo':return m('Photo estimate',where,stack(F?'':photoPlate(),story('Estimated meal','Salmon rice box','Rice, grilled salmon, egg and vegetables','salmon'),actions(btn('Take picture','@picture','outline','photo'),btn('Choose photo','@picture','outline'))),panel(head('Add the missing detail'),pick('How much rice?',['150 g','100 g','200 g'],'rice'),head('Estimated nutrition'),editMacros(foods[1][2]),dest(),check('Save as food template',false,'saveTemplate'),next('Add to log','@photo')))
+ }
+}
+function barcodeArt(){return `<svg viewBox="0 0 300 122" role="img" aria-label="Barcode 2000000000015">${times(70,i=>`<rect x="${10+i*4}" y="3" width="${[1,3,2,1,1,2,3][i%7]}" height="${i<3||i>66||i==35?99:90}" fill="#151515"/>`)}<text x="150" y="117" text-anchor="middle" font-family="monospace" font-size="17" letter-spacing="5">2000000000015</text></svg>`}
+
+function photoPlate(){
+ return `<svg viewBox="0 0 340 164" aria-label="Illustrated photo estimate of salmon, egg and vegetables over rice" role="img" style="border-radius:16px;width:100%"><rect width="340" height="164" fill="#c6b6a5"/><path d="M5 0L42 164H148L123 0Z" fill="#717980"/>${times(11,i=>`<path d="M${10+i*10} 0l38 164" stroke="#9aa2a5" stroke-width=".8"/>`)}<circle cx="170" cy="85" r="115" fill="#675d55"/><circle cx="165" cy="79" r="113" fill="#efe9e1"/><circle cx="165" cy="79" r="100" fill="#ded5bd"/><circle cx="165" cy="79" r="94" fill="#f3edda"/>${times(85,i=>`<ellipse cx="${165+Math.sin(i*17)*83*Math.sqrt(i/85)}" cy="${79+Math.cos(i*17)*83*Math.sqrt(i/85)}" rx="4" ry="2" fill="#d9cdb6"/>`)}${times(20,i=>`<circle cx="${107+i*4}" cy="${114+Math.sin(i*15)*15}" r="14" fill="${['#729356','#54734a','#9ba95b'][i%3]}"/>`)}<g transform="translate(95 49) rotate(-17)"><rect x="0" y="6" width="135" height="52" rx="14" fill="#794538"/><rect width="135" height="52" rx="14" fill="#ec8856"/>${times(8,i=>`<path d="M${i*15+6} 4q-3 23 14 43" fill="none" stroke="#ffc295" stroke-width="3"/>`)}</g><ellipse cx="221" cy="107" rx="34" ry="26" fill="#fffae9" transform="rotate(-32 221 107)"/><circle cx="223" cy="106" r="17" fill="#ed9a2c"/><path d="M298 0l-20 164m36-164-26 164" stroke="#5d4034" stroke-width="6"/><path d="M14 37V14h23m266 0h23v23M14 127v23h23m266 0h23v-23" stroke="white" fill="none" stroke-width="3"/></svg>`
+}
+
+
+let ingredients=[['Firm tofu',150,[180,19,5,9.33]],['Cooked rice',150,[195,4,43,.8]],['Edamame & sesame',100,[137,9,12,5.87]]]
+let yieldCount=2,recipeTitle='Sesame tofu bowl',batch=800,recipeNutrients=[512,32,60,16],dynamicRecipe=null
+const recipesList=()=>[...recipes,[recipeTitle,'400 g',recipeNutrients,'tofu'],foods[1],foods[0]]
+const currentRecipe=()=>dynamicRecipe||recipesList()[recipes.length]
+const recipeTotal=()=>sum(ingredients.map(([n,w,v],i)=>scale(v,(+$('#ing'+i)?.value||0)/w)))
+const recipeEditor=editing=>{
+ let items=editing?ingredients:[]
+ return pageShell(editing?'Edit recipe':'New recipe',editing?'Adjust ingredient weights to update each portion.':'Set a yield, then add your ingredients.',stack(panel(input('Recipe name',editing?recipeTitle:'','rname','text','placeholder="Name your recipe"'),fields(num('Portions',editing?yieldCount:2,'yield'),num('Cooked weight (g)',editing?batch:'','cooked'))),`<div id="recipePreview">${editing?story('Per portion',`${fmt(recipeNutrients[0])} <em>kcal</em>`,`${batch/yieldCount} g per portion`,F?'tofu':'',macros(recipeNutrients)):notice('Nutrition appears after the first ingredient.')}</div>`),panel(head('Ingredients'),`<div id="ingredients">${items.map(([name,w,v],i)=>`<div class="row"><span class="fill"><b>${name}</b><small id="ingcal${i}">${fmt(v[0]*2)} kcal</small></span><span style="width:92px">${num('Grams',w*2,'ing'+i)}</span></div>`).join('')}</div>`,detail('Add ingredient',stack(pick('From template',foods.slice(2).map(f=>f[0]),'ingredient'),btn('Add to recipe','@ingredient','btn wide','plus'),detail('Add custom',stack(input('Ingredient name','','customName'),num('Weight (g)',100,'customG'),editMacros([0,0,0,0],'custom'),btn('Include ingredient','@custom','outline wide')))),!editing),next(editing?'Save recipe':'Create recipe','@saveRecipe'),link('Cancel','recipes')))
+}
+function plan(){
+ const m=pageShell,rr=currentRecipe()
+ let lib=tabs([['library','Foods'],['templates','Templates'],['recipes','Recipes']])
+ let pl=tabs([['planner','Templates'],['shopping','Shopping']])
+ switch(page){
+ case 'library':return m('Food library','',stack(lib,search('Search library'),F?row('New recipe','Combine saved ingredients','','new','plus'):next('New recipe','new')),stack(panel(head('Saved foods',link('Planner','planner')),filtered([2,4,5,6,7,0].map(repeat).join(''))),row('Day templates','Save or reuse a full day','','templates','planner')))
+ case 'templates':return m('Saved templates','',stack(lib,tabs([['@meals','Food items'],['@days','Days']],'@'+mode),mode=='meals'?story('Food item','Berry oat bowl','1 serving · 432 kcal','oats',next('Use template','@food0')):story('Day template','Training day','3 meals · 1,548 kcal','salmon',next('Choose a day','planner'))),panel(head(mode=='meals'?'Food items':'Full days'),mode=='meals'?`<div>${templates.map((t,i)=>row(esc(t.name),esc(t.amount),fmt(t.v[0])+' kcal','@template'+i)).join('')}${[3,1,2].map(foodRow).join('')}</div>`:`<div>${row('Training day','Breakfast, lunch and dinner','1,548 kcal','planner')}${savedPlan?row('Saved day','From your food log','','planner'):''}</div>`,link('Manage day templates','planner')))
+ case 'recipes':return m('Recipes','',stack(lib,next('New recipe','new'),F?cover('tofu'):search('Search recipes')),stack(F?search('Search recipes'):'',panel(head('Per portion'),filtered(recipesList().map(([n,a,v,art],i)=>`<div class="row">${F?thumb(art):''}<button class="fill left" data-go="@recipe${i}"><span><b>${esc(n)}</b><small>${esc(a)} · ${fmt(v[0])} kcal · ${fmt(v[1])} g protein</small></span></button>${i==recipes.length?icon('entry','edit','Edit recipe'):''}${icon('plus','@recipe'+i,'Log '+esc(n))}</div>`).join(''))),row('Meal planner','Use a recipe in a day plan','','planner','planner')))
+ case 'new':case 'edit':return recipeEditor(page=='edit')
+ case 'portion':return m('Log recipe',esc(rr[0]),`<div id="portionPreview">${story('One portion',`${fmt(rr[2][0])} <em>kcal</em>`,esc(rr[1]),rr[3],macros(rr[2]))}</div>`,panel(amountStep(1),dest(),optDate(),next('Add to log','@portion'),link('Back to recipes','recipes')))
+ case 'planner':return m('Meal planner','',stack(pl,panel(optDate('Apply to'),week(),detail('Save currently selected day',stack(input('Template name','','planName'),btn('Save day','@saveDay','outline wide'))))),stack(head('Day templates'),story('Training day','1,548 <em>kcal</em>','3 meals · Applied as planned entries',F?'salmon':'',macros([1548,98,181,48])),detail('Included meals',`<div>${[0,1,3].map(foodRow).join('')}</div>`,!F),next('Apply as planned','@apply'),savedPlan?row(esc(savedPlan.name),`${savedPlan.items.length} foods`,'Apply','@applySaved'):'',link('View shopping list','shopping')))
+ case 'shopping':return m('Shopping list','Planned items only',stack(pl,panel(fields(optDate('Start','2026-09-16','start'),optDate('End','2026-09-17','end')),F?cover('tofu'):'',notice('Quantities combine matching items across the selected days.'))),panel(head('To pick up'),`<div id="shoppingRows">${shoppingRows('2026-09-16','2026-09-17')}</div>`,btn('Clear checkmarks','@clear','outline wide')))
+ }
+}
+function shoppingRows(a,b){
+ let selected=Object.values(history).flatMap((list,i)=>`2026-09-${14+i}`>=a&&`2026-09-${14+i}`<=b?list.filter(e=>e.status=='Planned'):[]),items={}
+ for(let e of selected){
+ let parts=e.art=='tofu'?[['Firm tofu',150,'g'],['Short-grain rice',150,'g'],['Edamame & sesame',100,'g']]:e.art=='oats'?[['Rolled oats',60,'g'],['Greek yogurt',150,'g'],['Mixed berries',100,'g']]:[[e.name,parseFloat(e.amount)||1,e.amount.split(' ').slice(1).join(' ')]]
+ for(let [name,v,u] of parts){let key=name+' '+u;items[key]??={name,q:0,u};items[key].q+=v}
+ }
+ return Object.values(items).map(({name,q,u})=>`<label class="check row">${F?thumb(name.includes('tofu')?'tofu':name.includes('rice')?'rice':name.includes('berries')?'oats':'beans'):''}<span class="shopping fill">${esc(name)}</span><b>${fmt(q)} ${esc(u)}</b><input type="checkbox"></label>`).join('')||'<p>No planned items in this range.</p>'
+}
+
+
+let weightNotes='',weighDate='2026-09-16',fat=18.6,weightGoal=70,draftGoals=null,weights=[73.2,73,73.1,72.9,72.7,72.8,72.4]
+function graph(data,label,baseline=0){
+ let max=Math.max(...data,baseline),min=baseline?0:Math.min(...data)-.1,n=data.length,x=i=>16+i*288/(n-1),y=d=>116-(d-min)/(max-min)*94
+ let points=data.map((d,i)=>`${x(i)},${y(d)}`).join(' ')
+ let bars=times(n,i=>`<rect x="${x(i)-Math.min(11,105/n)}" y="${y(data[i])}" width="${Math.min(22,210/n)}" height="${116-y(data[i])}" fill="${data[i]>=baseline?'var(--accent)':F?'var(--leaf)':'#8670da'}" rx="${F?1:4}"/>`)
+ return `<svg class="graph" viewBox="0 0 320 147" role="img" aria-label="${esc(label)}. ${data.join(', ')}">${times(4,i=>`<path d="M4 ${26+i*30}H316" stroke="var(--line)" stroke-dasharray="3 4"/>`)}${baseline?bars+`<path d="M0 ${y(baseline)}H320" stroke="var(--ink)" stroke-dasharray="5 3" stroke-width="1.5"/>`:`<polygon points="16,116 ${points} 304,116" fill="var(--wash)"/><polyline fill="none" stroke="var(--accent)" stroke-linejoin="round" stroke-width="3" points="${points}"/>${times(n,i=>`<circle cx="${x(i)}" cy="${y(data[i])}" r="4" fill="var(--paper)" stroke="var(--accent)" stroke-width="2"/>`)}`}${times(n,i=>i%(n==7?1:5)==0||i==n-1?`<text x="${x(i)}" y="139" fill="var(--muted)" text-anchor="middle" font-size="12">${new Date(Date.UTC(2026,8,17-n+i)).getUTCDate()}</text>`:'')}</svg>`
+}
+const avg=a=>a.reduce((s,n)=>s+n,0)/a.length
+const trendData=[2070,1984,2106,2150,2040,1830,2076,1956,2110,1990,2130,1794,2000,1950,1910,2050,2070,2094,2008,2168,2050,2010,2112,1960,2080,2010,1890,2210,2090,1188]
+const activities=['Sedentary','Lightly active','Moderately active','Very active','Extra active'],paces=['Aggressive cut','Moderate cut','Maintain','Lean bulk','Aggressive bulk']
+function calc(){
+ let w=+$('#mass').value,h=+$('#height').value,a=+$('#age').value,sex=$('#sex').value,act=$('#activity').selectedIndex,p=$('#pace').selectedIndex
+ if(!w||!h||!a)return null
+ let bmr=10*w+6.25*h-5*a+(sex=='Male'?5:-161),tdee=Math.round(bmr*[1.2,1.375,1.55,1.725,1.9][act]),r=25*(h/100)**2,protein=+(Math.min(w,r+.25*(w-r))*[2,1.8,1.6,1.6,1.6][p]).toFixed(1),target=Math.max(Math.ceil(protein*4),tdee+[-1000,-500,0,250,500][p]),rest=target-protein*4,c=[.5,.5,.6,.65,.65][p]
+ return {bmr:Math.round(bmr),tdee,v:[target,protein,+(rest*c/4).toFixed(1),+(rest*(1-c)/9).toFixed(1)]}
+}
+function progress(){
+ let m=pageShell,prog=tabs([['goals','Goals'],['weight','Weight']]),stats=tabs([['summary','Summary'],['stats','History']])
+ let v=trendData.slice(-period),a=avg(v),b=avg(trendData)
+ switch(page){
+ case 'goals':return m('Daily goals','',stack(prog,story('Saved targets',`${fmt(goal[0])} <em>kcal</em>`,'Active every day','',macros(goal)),row('Macro calculator','Estimate your targets','','calculator','goals')),panel(head(draftGoals?'Suggested targets':'Edit targets'),draftGoals?notice('Review the suggestion before saving.'):'',editMacros(draftGoals||goal),next('Save goals','@goals'),link('View summary','summary')))
+ case 'calculator':return m('Macro calculator','Estimates only. Review before changing your goals.',panel(fields(pick('Sex',['Female','Male'],'sex'),num('Age',31,'age')),fields(num('Height (cm)',174,'height'),num('Weight (kg)',weight,'mass')),pick('Activity',activities,'activity',activities[2]),pick('Goal pace',paces,'pace','Maintain')),stack('<div id="suggestion"></div>',next('Review suggested targets','@suggest'),link('Keep current goals','goals')))
+ case 'weight':return m('Weight','',stack(prog,story('Latest · '+weighDate,`${fmt(weight)} <em>kg</em>`,`${fmt(Math.abs(weight-weightGoal))} kg ${weight>=weightGoal?'above':'below'} goal`,'',numbers(['7-entry mean','Goal'],[fmt(avg(weights))+' kg',fmt(weightGoal)+' kg'])),next('Record weight','weighin')),stack(panel(head('Weight trend'),graph(weights,'Weight in kg'),between('<small>10–16 Sep · kg</small>',`<b>${fmt(weight-weights[0])} kg</b>`),detail('Projection',`<p>At the recent rate of 0.4 kg per week, your estimated time to goal is ${Math.ceil(Math.abs(weight-weightGoal)/.4)} weeks.</p>`)),panel(head('History'),row(weighDate,`${fat?fmt(fat)+'% body fat':''} ${esc(weightNotes)}`,`${fmt(weight)} kg`,'weighin'),row('15 Sep','18.7% body fat','72.8 kg'),row('14 Sep','18.9% body fat','72.7 kg'),detail('Goal weight',stack(num('Goal (kg)',weightGoal,'goalWeight'),next('Update goal','@goalWeight'))))))
+ case 'weighin':return m('Record weight','',stack(story('Last measurement',`${fmt(weight)} <em>kg</em>`,weighDate),F?graph(weights,'Previous weights'):''),panel(optDate(),fields(num('Weight',weight,'weight'),pick('Unit',['kg','lb'],'unit')),num('Body fat % · optional',fat,'fat'),input('Notes · optional',weightNotes,'notes'),next('Save weight','@weight')))
+ case 'summary':return m('Summary','',stack(stats,story('7-day average',`${fmt(avg(trendData.slice(-7)))} <em>kcal</em>`,'10–16 Sep · Includes today','',numbers(['30 days','Daily goal'],[fmt(b),fmt(goal[0])])),next('Explore history','stats')),stack(panel(head('Daily calories'),graph(trendData.slice(-7),'10–16 September, kcal',goal[0]),`<small>Dashed line · ${fmt(goal[0])} kcal goal</small>`),panel(head('Macro trends'),between('<b>Daily average</b>','<small>7 days / 30 days</small>'),row('Protein','','124 / 129 g'),row('Carbs','','235 / 239 g'),row('Fat','','56 / 58 g'),row('Weight trend','Latest record',fmt(weight)+' kg','weight'))))
+ case 'stats':return m('History','',stack(stats,tabs([['@7','7 days'],['@30','30 days']],'@'+period),story(period==7?'10–16 Sep':'18 Aug – 16 Sep',`${fmt(a)} <em>kcal</em>`,'Average daily intake','',numbers(['Within 10% of goal','Highest day'],[`${v.filter(n=>Math.abs(n-goal[0])<=goal[0]*.1).length} / ${period}`,fmt(Math.max(...v))]))),stack(panel(head('Calorie history'),graph(v,'Calories',goal[0]),`<small>Dashed line · ${fmt(goal[0])} kcal goal</small>`),panel(head('Most logged'),row('Greek yogurt','200 g',period==7?'5 times':'19 times','product'),row('Berry oat bowl','1 serving',period==7?'4 times':'13 times','@food0'),detail('Daily records',v.map((n,i)=>row(new Date(Date.UTC(2026,8,17-v.length+i)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),'',fmt(n)+' kcal')).reverse().join('')))))
+ }
+}
+
+
+let session={name:'Upper body',from:'18:00',until:'19:15',repeat:'Every week',date:'2026-09-16',note:'Strength training'},sent='',buddy=true
+function overlap(){
+ let s=session,from=s.from>'18:30'?s.from:'18:30',until=s.until<'20:00'?s.until:'20:00'
+ return !buddy||until<=from||s.date!='2026-09-16'?'No overlap':`${from}–${until}`
+}
+function gym(){
+ let m=pageShell,s=session,tt=tabs([['gym','Schedule'],['buddies','Buddies']]),ov=overlap()
+ let schedule=stack(between('<b>You</b>',`<span>${s.from}–${s.until}</span>`),`<div class="stripe"><i style="width:62.5%"></i></div>`,between('<b>Mina</b>','<span>18:30–20:00</span>'),'<div class="stripe"><i style="margin-left:25%;width:75%;background:#609574"></i></div>')
+ switch(page){
+ case 'gym':return m('Gym schedule','',stack(tt,week(),day==Number(s.date.slice(-2))-14?story(dayName()+' · '+gymState,`${s.from}–${s.until}`,`${esc(s.name)} · ${s.repeat}`,'',btn('Edit session','slot','outline wide','entry')):notice('No gym time planned for this day.'),next('Add slot','@newSlot')),stack(panel(head('Your status'),pick('Session status',['Going','Maybe','Skipped','Done'],'gymState',gymState)),panel(head('Buddy overlap'),buddy&&day==2?stack(row('Mina Sato','Going · Wednesday',ov,'buddies'),s.from=='18:00'&&s.until=='19:15'?schedule:''):row('No overlapping visits','View buddies','','buddies'))))
+ case 'slot':return m('Session details',dateLabel(),panel(input('Title',newSlot?'Gym':s.name,'title'),input('Description',newSlot?'':s.note,'note'),pick('Repeats',['Every week','One day'],'repeats',newSlot?'One day':s.repeat),`<div id="when">${newSlot||s.repeat=='One day'?optDate():pick('Day of the week',['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],'weekday',dayName())}</div>`),panel(head('Time'),fields(input('From',s.from,'from','time'),input('Until',s.until,'until','time')),notice('Buddies can see your session. Moving it to another day resets its day statuses.'),next(newSlot?'Add slot':'Save session','@slot'),link('Cancel','gym')))
+ case 'buddies':return m('Gym buddies','',stack(tt,story('Your friend code','AK72–RM38','Only accepted buddies can see your schedule.'),panel(input('Email or friend code','','friend','text','placeholder="AB23-CD45"'),next('Invite a buddy','@invite'),sent?row(esc(sent),'Sent invitation','Pending'):'')),stack(panel(head('Your buddies'),buddy?stack(row('Mina Sato','Wed · 18:30–20:00',ov,'gym'),btn('Remove buddy','@removeBuddy','outline danger')):'<p>No current buddies.</p>'),panel(head('Invites for you'),row('Jo Bell','jo@example.test',invite),invite=='Pending'?actions(btn('Accept','@accept','primary'),btn('Decline','@decline','outline')):invite=='Declined'?link('Allow future invitations','@allow'):'<p>Jo can now see your schedule.</p>')))
+ }
+}
+
+
+const themes=['Sandstone','Ember','Ocean','Forest','Sakura','Lavender','Midnight','Arctic','Mint','Crimson','Nord','Dusk']
+const scopeNames=['read:account','read:daily','write:daily','read:foods','write:foods','read:templates','write:templates','read:recipes','write:recipes','read:weight','write:weight','read:goals','write:goals','read:stats']
+let preset='Read-only dashboard'
+const scopeList=()=>scopeNames.map((s,i)=>check(`<code>${s}</code>`,preset=='Full automation'||(preset=='Read-only dashboard'?s.startsWith('read:'):[0,1,2,3,5,7,11,13].includes(i)),'scope'+i)).join('')
+const endpoints=[['GET','/sync/healthkit','read:daily','List eaten entries awaiting Apple Health sync.'],['POST','/sync/healthkit/ack','write:daily','Mark entries as synced to Apple Health.'],['GET','/goals','read:goals','Read daily macro goals.'],['GET','/days/{date}','read:daily','Read a day by YYYY-MM-DD.'],['POST','/days/{date}/entries','write:daily','Create a food entry.'],['GET','/foods/search','read:foods','Search saved foods.'],['GET','/recipes','read:recipes','List recipes.'],['GET','/weight','read:weight','Read weight history.'],['GET','/stats','read:stats, read:weight, read:goals','Read statistics.']]
+function account(){
+ let m=pageShell,themeField=pick('Theme',themes,'theme',theme||'Sandstone')
+ switch(page){
+ case 'login':return m('Macro Tracker','Sign in to log meals, review daily totals and compare your weekly and monthly averages.',F?cover('salmon'):story('Food log','Dinner','Sesame tofu bowl · 1 serving','tofu',macros(foods[3][2])),panel(head('Sign in'),next('Continue with Google','onboarding'),themeField))
+ case 'callback':return m('Sign-in interrupted','Your Google sign-in could not finish.',F?cover('empty'):notice('Session expired'),panel(head('Try again'),'<p>Return to sign in and choose your Google account again.</p>',next('Back to sign in','login')))
+ case 'onboarding':return m('Set up your tracker','You can change these settings later.',panel(head('Daily goals'),editMacros(goal),head('Weight'),fields(num('Current',weight,'weight'),num('Goal',weightGoal,'goalWeight'),pick('Unit',['kg','lb'],'unit'))),panel(head('Preferences'),input('Starter template · optional','','starter','text','placeholder="Favorite food"'),themeField,next('Start tracking','@start')))
+ case 'profile':return m('Profile','',stack(story('Owner','Ren Kato','ren@example.test'),panel(head('Appearance'),themeField,`<div class="stripe" id="swatch"><i style="width:48%"></i></div>`)),stack(panel(head('Library'),`<div>${row('Food library','Foods, templates and recipes','','library','library')}${row('Meal planner','Saved days and shopping list','','planner','planner')}</div>`),panel(head('Account'),`<div>${row('API access','Personal tokens','','tokens','settings')}${row('Admin panel','Owner access','','admin','templates')}</div>`,btn('Sign out','login','outline wide danger'))))
+ case 'tokens':return m('API access','Personal tokens can access your account data.',stack(panel(head('Tokens'),...tokens.map((t,i)=>detail(esc(t.name),stack(`<p>${esc(t.exp)} · ${esc(t.scopes.join(', '))}</p>`,btn('Revoke','@revoke'+i,'outline danger')))),head('Health shortcut'),'<small>Expires 15 Dec 2026</small>','<code>read:daily · write:daily</code>',revoked?notice('Revoked'):btn('Revoke token','@revoke','outline danger')),row('API reference','Endpoints and permissions','','docs','recipes')),panel(head('New token'),pick('Preset',['Read-only dashboard','Shortcut logger','Full automation'],'preset',preset),input('Token name',preset,'tokenName'),pick('Expiry',['90 days','30 days','Never expires'],'expiry'),detail('Permissions',`<div id="scopeList">${scopeList()}</div>`,F),next('Create token','@createToken')))
+ case 'docs':return m('API v1','Personal access tokens · User-owned data only',stack(panel(head('Authentication'),'<pre>GET /api/v1/goals\nAuthorization: Bearer $API_TOKEN</pre>',detail('Response format','<code>{ ok, data } or { ok, error }</code>'),detail('Scopes',`<pre>${scopeNames.join('\n')}</pre>`)),link('Manage API access','tokens')),panel(head('Endpoints'),search('Search paths or permissions'),filtered(endpoints.map(([method,path,scope,description],i)=>detail(`<span class="code"><b class="accent">${method}</b> ${path}</span>`,stack(`<code>${scope}</code>`,`<p>${description}</p>`),i==0)).join(''))))
+ case 'offline':return m('You’re offline','Changes may not be saved.',stack(F?cover('empty'):ic('offline'),notice('<b>Save unconfirmed</b><p>Check your connection before trying again.</p>')),panel(head('Recovery'),'<p>Review the food log before repeating your last entry.</p>',next('Retry connection','@retry'),link('View food log','home')))
+ }
+}
+
+
+let productName='Greek yogurt',brandName='Vale Dairy',codeValue='2000000000015',nutrition=[76,10,4.5,2],deleted=false,recordBrand='Vale Dairy',benchmarkRun=false
+let users=[['Mina Sato','mina@example.test','User'],['Ren Kato','ren@example.test','Owner'],['Jo Bell','jo@example.test','Admin']]
+let person=0,eventId=0
+let auditRows=[['Barcode updated','Ren Kato','14:32','Greek yogurt','Calories per 100 g','72 kcal','76 kcal'],['Role changed','Ren Kato','13:06','Jo Bell','Role','User','Admin'],['Barcode restored','Jo Bell','09:20','Plain skyr','State','Deleted','Active']]
+function admin(){
+ let m=pageShell,u=users[person],ev=auditRows[eventId],sample=recordBrand=='Vale Dairy'
+ let productForm=(create=false)=>stack(input('Barcode',create?'':codeValue,'barcode'),input('Name',create?'':productName,'productName'),input('Brand',create?'':brandName,'brand'),num('Serving size (g)',create?'':200,'serving'),head('Per 100 g'),editMacros(create?[0,0,0,0]:nutrition),next(create?'Create record':'Save nutrition','@saveBarcode'))
+ switch(page){
+ case 'admin':return m('Admin','Signed in as Ren Kato · Owner',stack(story('Barcode review','2 flagged','Low confidence and missing serving size','',btn('Review queue','review','outline wide')),panel(head('User health'),numbers(['Users','Owners','Admins'],['128','1','3']),row('Active in 30 days','12 new accounts','96','users'))),panel(head('Operations'),`<div>${row('Users','Access levels and activity','128','users')}${row('Barcode catalogue','846 active · 7 deleted','','barcodes')}${row('Photo benchmark','Compare model estimates','','benchmark')}${row('Audit log','Owner only','','audit')}</div>`,head('Recent activity'),row('Barcode updated','Ren Kato · 14:32','Greek yogurt','@event0')))
+ case 'users':return m('Users','Accounts and role assignments',stack(search('Name or email'),fields(pick('Role',['All roles','Owner','Admin','User'],'roles'),pick('Activity',['All activity','Active in 30 days'],'activityFilter')),notice('Only an owner can change account roles.')),panel(head('Recent accounts'),filtered(users.map(([name,email,r],i)=>row(name,`${email} · Today`,r,'@user'+i)).join(''))))
+ case 'user':return m(u[0],u[1],stack(story('Current role',u[2],'Last active today · 14:24','',numbers(['Meals','Weights','Recipes'],['184','26','8'])),detail('Recent meals',row('Salmon rice box','16 Sep','604 kcal')),detail('Recent weights',row('16 Sep','','72.4 kg'))),panel(head('Change role'),person==1?notice('You cannot change your own owner role.'):stack(pick('New role',['User','Admin','Owner'],'role',u[2]=='User'?'Admin':'User'),`<div id="roleWarning">${roleWarning(u[2]=='User'?'Admin':'User')}</div>`,btn('Change role','@role','primary wide')),link('Back to users','users')))
+ case 'barcodes':return m('Barcode catalogue','',stack(search('Product name, brand or code'),pick('Record state',['All records','Active','Deleted'],'recordFilter'),detail('Create barcode record',productForm(true))),stack(panel(head('Recent records'),filtered(row(esc(productName),`${esc(brandName)} · ${esc(codeValue)}`,deleted?'Deleted':'Active','@barcode0')+row('Plain skyr','Field · 2000000000022','Deleted','@barcode1'))),row('Review queue','Computed signals','2 flagged','review')))
+ case 'barcode':return m(esc(productName),`${esc(brandName)} · ${esc(codeValue)}`,stack(story(deleted?'Deleted':'Active','Per 100 g','Submitted by Mina Sato · 12 Sep','',macros(nutrition)),detail('Revision history',stack(row('Calories changed','Ren Kato · 16 Sep, 14:32','72 → 76 kcal','@event0'),row('Submitted','Mina Sato · 12 Sep','62% confidence')),true)),panel(head('Product details'),productForm(),btn(deleted?'Restore record':'Delete record','@toggleRecord','outline wide danger')))
+ case 'review':return m('Review queue','Computed from catalogue changes and source confidence.',stack(story('Needs review','2 records','Most recent signal · 16 Sep, 14:32'),link('All barcodes','barcodes')),stack(panel(head('Greek yogurt'),'<small>Vale Dairy · 2000000000015</small>',notice('Low confidence · Frequent revisions'),numbers(['Confidence','Revisions / 30d'],['62%','5']),next('Open revision history','@barcode0')),panel(head('Plain skyr'),'<small>Field · 2000000000022</small>',notice('Recently deleted · Missing serving size'),row('View record','16 Sep · 09:20','Deleted','@barcode1'))))
+ case 'benchmark':return m('Photo benchmark','',panel(head('Run settings'),input('Candidate model','gpt-6-luna(low)','candidate'),num('Fixture count',12,'count'),check('Reuse current-model baseline from last 24h',true,'baseline'),check('Candidate only',false,'candidateOnly'),next('Run benchmark','@benchmark')),stack(story('Latest run · 16 Sep','12 fixtures','Current model vs gpt-6-luna(low) · 14:15'),panel(head('Current / candidate'),row('Average error','','9.4% / 8.1%'),row('Reliability','','12 of 12 / 11 of 12'),row('Average latency','','2.1 s / 2.4 s'),detail('Fixture 04 · Rice box',stack(F?cover('salmon'):'',numbers(['Expected','Current','Candidate'],['604','665','628']),'<small>kcal · Original image</small>'),F))))
+ case 'audit':return m('Audit log','Owner only · 16 Sep 2026',stack(search('Actor, action or target'),pick('Action',['All actions','Role changed','Barcode updated','Barcode restored'],'eventFilter'),notice('Times shown in Amsterdam time.')),panel(head('Recent events'),filtered(auditRows.map(([name,actor,time,target],i)=>row(name,`${actor} · ${target}`,time,'@event'+i)).join(''))))
+ case 'event':return m(ev[0],`Owner only · 16 Sep 2026, ${ev[2]} CEST`,stack(story('Actor',ev[1],ev[1]=='Ren Kato'?'Owner':'Admin'),panel(row('Target',ev[3]),row('Event ID','','EV-031'+eventId))),panel(head(ev[4]),row('Before','','<s>'+ev[5]+'</s>'),row('After','',`<b class="accent">${ev[6]}</b>`),detail('Change details',`<pre>${esc(JSON.stringify({field:ev[4],from:ev[5],to:ev[6]},null,2))}</pre>`,true),link('Back to audit log','audit')))
+ }
+}
+function roleWarning(role){return notice({User:'Removes moderation and audit access.',Admin:'Grants user and barcode moderation access. Role changes and the full audit log remain owner-only.',Owner:'Grants role management and full audit access.'}[role])}
+
+
+let editing=false,newSlot=false,timer,extraIngredients=[],foodChoice=null
+const val=id=>document.getElementById(id)?.value||'',readM=(p='m')=>[0,1,2,3].map(i=>+val(p+i))
+function toast(msg){
+ clearTimeout(timer);$('#toast').hidden=false;$('#toast').innerHTML=`<span>${esc(msg)}</span>${icon('close','@dismiss','Dismiss')}`;timer=setTimeout(()=>$('#toast').hidden=true,4200)
+}
+function render(){
+ let content=first()?home():today()||plan()||progress()||gym()||account()||admin()
+ $('#app').innerHTML=shell(content)
+ if(page=='calculator')updateCalc()
+ if(page=='entry'&&foodChoice){$('#name').value=foodChoice.name;$('#quantity').value=parseFloat(foodChoice.amount);setMacros(foodChoice.v)}
+ if(page=='empty'){document.querySelectorAll('.week button').forEach(el=>el.disabled=true)}
+}
+window.showScreen=function(id){
+ if(!Object.values(ranges).some(s=>s.split(' ').includes(id)))return
+ page=id;document.body.dataset.screen=id;$('#toast').hidden=true
+ if(id=='meal'&&!daily()[current]){if(!daily().length)day=2;current=0}
+ if(id=='new'||id=='edit')extraIngredients=[]
+ render();window.scrollTo(0,0)
+ if(id!='entry'){editing=false;foodChoice=null}
+ if(id!='slot')newSlot=false
+}
+const go=id=>window.showScreen(id)
+const selectDay=()=>{let d=val('date');if(!d)return true;let idx=Number(d.slice(-2))-14;if(!d.startsWith('2026-09-')||idx<0||idx>6){toast('Choose 14–20 September for this sample week.');return false}day=idx;return true}
+function log(e,goHome=true){
+ if(!e.name.trim()||e.v.some(n=>n<0)||!e.v[0])return toast('Check the name and nutrition values.')
+ if($('#saveTemplate')?.checked)templates.unshift(e)
+ if(editing&&page=='entry')daily()[current]=e;else daily().push(e)
+ if(F)selectedGroup=e.group
+ if(goHome)go('home');else render()
+ toast(`${e.name} · ${e.status.toLowerCase()}`)
+}
+function setMacros(v){v.forEach((n,i)=>$('#m'+i).value=+n.toFixed(1))}
+function updateScaled(){
+ let q=+val('qty')
+ if(page=='product'){let v=scale(foods[2][2],q/200);$('#scaled').innerHTML=macros(v);setMacros(v)}
+ else if(page=='portion'){let f=currentRecipe(),v=scale(f[2],q);$('#portionPreview').innerHTML=story(`${fmt(q)} × ${esc(f[1])}`,`${fmt(v[0])} <em>kcal</em>`,esc(f[0]),f[3],macros(v))}
+}
+function updateCalc(){
+ let result=calc()
+ $('#suggestion').innerHTML=result?story('Suggested · not saved',`${fmt(result.v[0])} <em>kcal</em>`,`BMR ${fmt(result.bmr)} · TDEE ${fmt(result.tdee)}`,'',macros(result.v)):notice('Age, height and weight are required.')
+}
+function recipeValues(){
+ let list=page=='edit'?[...ingredients,...extraIngredients]:extraIngredients
+ return sum(list.map(([name,w,v],i)=>{let n=scale(v,+val('ing'+i)/w);$('#ingcal'+i).textContent=fmt(n[0])+' kcal';return n}))
+}
+function updateRecipe(){
+ let v=scale(recipeValues(),1/(+val('yield')||1))
+ $('#recipePreview').innerHTML=story('Per portion',`${fmt(v[0])} <em>kcal</em>`,val('cooked')?fmt(+val('cooked')/(+val('yield')||1))+' g per portion':'','',macros(v))
+}
+function filter(){
+ let q=val('query').trim().toLowerCase(),f=val('roles')||val('recordFilter')||val('eventFilter')
+ let children=$$('#results > :not(#noresults)'),n=0
+ children.forEach(r=>{let match=r.textContent.toLowerCase().includes(q)&&(!f||f.startsWith('All')||r.textContent.includes(f));r.hidden=!match;if(match)n++})
+ if($('#noresults'))$('#noresults').hidden=!!n
+}
+function onInput(e){
+ let id=e.target.id
+ if(['query','roles','recordFilter','eventFilter'].includes(id))filter()
+ if(id=='group')group=val('group')
+ if(id=='qty')updateScaled()
+ if(page=='product'&&/^m\d$/.test(id)){$('#qty').disabled=true;$('#scaled').innerHTML=macros(readM())}
+ if(id=='rice')setMacros(sum([foods[1][2],scale(foods[6][2],(parseInt(val('rice'))-150)/150)]))
+ if(page=='calculator')updateCalc()
+ if(['edit','new'].includes(page)&&(/^(ing\d|yield|cooked)/.test(id)))updateRecipe()
+ if(id=='start'||id=='end')$('#shoppingRows').innerHTML=shoppingRows(val('start'),val('end'))
+ if(id=='unit'&&['weighin','onboarding'].includes(page))for(let item of ['weight','goalWeight']){let el=$('#'+item);if(el)el.value=(+el.value*(val('unit')=='kg'?1/2.20462:2.20462)).toFixed(1)}
+ if(id=='gymState') {gymState=val(id);render()}
+ if(id=='repeats')$('#when').innerHTML=val(id)=='One day'?optDate():pick('Day of the week',['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],'weekday',dayName())
+ if(id=='theme'){theme=val(id);let c=['#995028','#b04427','#155c85','#346149','#973b60','#6a4698','#33375e','#2a637a','#246659','#a3323b','#455778','#634461'][themes.indexOf(theme)];document.documentElement.style.setProperty('--accent',c)}
+ if(id=='preset'){preset=val(id);$('#scopeList').innerHTML=scopeList();$('#tokenName').value=preset;$('#expiry').value=preset=='Full automation'?'Never expires':'90 days'}
+ if(id=='role'){$('#roleWarning').innerHTML=roleWarning(val(id));let b=$('[data-go="@role"]');b.dataset.confirm='';b.textContent='Change role'}
+}
+document.addEventListener('input',onInput)
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){$('#toast').hidden=true;let d=e.target.closest('details');if(d)d.open=false}})
+document.addEventListener('click',ev=>{
+ let b=ev.target.closest('button[data-go]');if(!b)return
+ let a=b.dataset.go
+ if(!a.startsWith('@')){
+ if(page=='empty'&&['add','search','scan','photo'].includes(a)){history[day]=[];group='Breakfast';if(F)selectedGroup='Breakfast'}
+ if(a=='entry'){editing=false;chosen=2}
+ if(a=='portion')dynamicRecipe=null
+ return go(a)
+ }
+ let n=Number(a.match(/\d+$/)?.[0]||0),key=a.replace(/\d+$/,''),e=daily()[current]
+ function confirm(label){if(b.dataset.confirm)return true;b.dataset.confirm='yes';b.textContent=label;return false}
+ if(a.startsWith('@state')){if(e)e.status=a.slice(6);go('home');return}
+ if(a=='@7'||a=='@30'){period=n;return render()}
+ switch(key){
+ case '@dismiss':$('#toast').hidden=true;break
+ case '@prev':case '@next':case '@day':day=key=='@day'?n:(day+(key=='@prev'?6:1))%7;if(F)selectedGroup=daily()[0]?.group||'Breakfast';go(page);break
+ case '@group':selectedGroup=groups[n];group=groups[n];render();break
+ case '@meal':current=n;go('meal');break
+ case '@eat':case '@skip':daily()[n].status=key=='@eat'?'Eaten':'Skipped';render();toast('Meal status updated');break
+ case '@food':chosen=n;editing=false;foodChoice=null;go('entry');break
+ case '@again':log({...daily()[n],group,status:'Eaten'},false);break
+ case '@repeat':log({...food(n,2),group},page!='home');break
+ case '@edit':editing=true;go('entry');break
+ case '@entry':if(!+val('quantity'))return toast('Enter a quantity.');log({name:val('name'),amount:val('quantity')+' '+val('unit'),v:readM(),group:val('group'),status:val('status'),art:editing?e?.art:foods[chosen][3]});break
+ case '@duplicate':if(e)log({...e});break
+ case '@delete':if(confirm('Confirm delete')){daily().splice(current,1);go('home')};break
+ case '@less':case '@more':{let s=page=='product'?25:.5;if($('#qty').disabled)return toast('Serving size scaling is paused.');$('#qty').value=Math.max(s,+val('qty')+(key=='@more'?s:-s));updateScaled();break}
+ case '@lookup':val('code')=='2000000000015'?go('product'):toast('Product not found. Try again or add a custom food.');break
+ case '@picture':toast('Sample photo selected · Salmon rice box');break
+ case '@photo':case '@product':log({...food(key=='@photo'?1:2,2),amount:key=='@photo'?'1 serving':val('qty')+' g',v:readM(),group:val('group'),status:val('status')});break
+ case '@meals':case '@days':mode=key.slice(1);render();break
+ case '@template':foodChoice=templates[n];chosen=2;go('entry');break
+ case '@recipe':dynamicRecipe=recipesList()[n];go('portion');break
+ case '@portion':if(selectDay()){let f=currentRecipe();log({name:f[0],amount:`${val('qty')} × ${f[1]}`,v:scale(f[2],+val('qty')),group:val('group'),status:val('status'),art:f[3]})}break
+ case '@ingredient':case '@custom':{
+ let f=foods[$('#ingredient').selectedIndex+2],x=key=='@custom'?[val('customName'),+val('customG'),readM('custom')]:[f[0],parseFloat(f[1]),f[2]]
+ if(!x[0]||!x[1])return toast('Enter a name and quantity.')
+ let i=(page=='edit'?ingredients.length:0)+extraIngredients.length;extraIngredients.push(x)
+ $('#ingredients').insertAdjacentHTML('beforeend',`<div class="row"><span class="fill"><b>${esc(x[0])}</b><small id="ingcal${i}"></small></span><span style="width:92px">${num('Amount',x[1],'ing'+i)}</span></div>`);updateRecipe();break}
+ case '@saveRecipe':{
+ let y=+val('yield'),name=val('rname');if(!Number.isInteger(y)||y<1||y>999||!name||!recipeValues()[0])return toast('Add a name, portions and an ingredient.')
+ let v=scale(recipeValues(),1/y)
+ if(page=='edit'){recipeTitle=name;batch=+val('cooked');yieldCount=y;recipeNutrients=v}
+ else recipes.unshift([name,val('cooked')?fmt(+val('cooked')/y)+' g':'1 serving',v,'tofu'])
+ go('recipes');toast('Recipe saved');break}
+ case '@saveDay':if(!val('planName'))return toast('Name this template.');savedPlan={name:val('planName'),items:daily().map(e=>({...e}))};render();toast('Day template saved');break
+ case '@apply':case '@applySaved':if(selectDay()){daily().push(...(key=='@applySaved'?savedPlan.items:[food(0,0),food(1,1),food(3,2)]).map(e=>({...e,status:'Planned'})));go('home');toast('Planned entries added')}break
+ case '@clear':$$('#shoppingRows input').forEach(c=>c.checked=false);break
+ case '@suggest':if(calc()){draftGoals=calc().v;go('goals')}break
+ case '@goals':if(readM().some(n=>n<=0))return toast('Enter positive daily targets.');goal=readM();draftGoals=null;render();toast('Daily goals saved');break
+ case '@goalWeight':weightGoal=+val('goalWeight');render();break
+ case '@start':case '@weight':if(!+val('weight'))return toast('Enter your weight.');weight=+(+val('weight')/(val('unit')=='lb'?2.20462:1)).toFixed(1);weights[6]=weight
+ if(key=='@weight'){fat=+val('fat');weighDate=val('date');weightNotes=val('notes');go('weight');toast('Weight recorded')}
+ else{goal=readM();weightGoal=+(+val('goalWeight')/(val('unit')=='lb'?2.20462:1)).toFixed(1);if(val('starter'))templates.unshift({name:val('starter'),v:[0,0,0,0],amount:'1 serving'});go('empty')}break
+ case '@newSlot':newSlot=true;go('slot');break
+ case '@slot':if(val('from')>=val('until'))return toast('End time must be after start time.');if($('#weekday'))day=$('#weekday').selectedIndex;else if(!selectDay())return;session={name:val('title'),from:val('from'),until:val('until'),repeat:val('repeats'),date:dateStr(),note:val('note')};gymState='Going';go('gym');break
+ case '@invite':if(val('friend')){sent=val('friend');render()}else toast('Enter an email or friend code.');break
+ case '@removeBuddy':if(confirm('Confirm removal')){buddy=false;render()}break
+ case '@accept':case '@decline':case '@allow':invite={'@accept':'Accepted','@decline':'Declined','@allow':'Pending'}[key];render();break
+ case '@retry':go('home');toast('Back online · Check the latest entry');break
+ case '@revoke':if(confirm('Confirm revocation')){if(a=='@revoke')revoked=true;else tokens.splice(n,1);render();toast('Token revoked')}break
+ case '@createToken':{let scopes=scopeNames.filter((s,i)=>$('#scope'+i).checked);if(!scopes.length||!val('tokenName'))return toast('Add a name and at least one permission.');tokens.push({name:val('tokenName'),exp:val('expiry'),scopes});render();toast('Token added to sample list');break}
+ case '@user':person=n;go('user');break
+ case '@role':if(confirm('Tap again to change role')){users[person][2]=val('role');render();toast('Role changed')}break
+ case '@event':eventId=n;go('event');break
+ case '@barcode':productName=n?'Plain skyr':'Greek yogurt';brandName=n?'Field':'Vale Dairy';codeValue=n?'2000000000022':'2000000000015';deleted=!!n;nutrition=n?[60,11,4,0]:[76,10,4.5,2];go('barcode');break
+ case '@saveBarcode':if(!val('productName')||!val('barcode'))return toast('Enter a name and barcode.');productName=val('productName');brandName=val('brand');codeValue=val('barcode');nutrition=readM();go('barcode');toast('Record saved');break
+ case '@toggleRecord':if(confirm('Confirm change')){deleted=!deleted;render()}break
+ case '@benchmark':toast('Sample run · '+val('count')+' fixtures · '+val('candidate'));break
+ }
+})
+
+showScreen(location.hash==='#login'?'login':'home')
+</script></body></html>

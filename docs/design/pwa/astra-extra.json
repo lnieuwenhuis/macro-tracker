@@ -1,0 +1,686 @@
+{
+  "e": {
+    "name": "Relay",
+    "intent": "Put the next meal, remaining budget and one-tap repeats within easy reach of a busy thumb.",
+    "screens": {
+      "home": [
+        9,
+        9,
+        9,
+        9,
+        8,
+        "One-tap repeats pair with the remaining budget. The last entry follows the planned meal."
+      ],
+      "add": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        "History, scan and photo stay above templates. Recipes need a scroll."
+      ],
+      "search": [
+        8,
+        9,
+        9,
+        8,
+        8,
+        "Repeat is one tap, but results lack the original logging date."
+      ],
+      "entry": [
+        7,
+        8,
+        8,
+        9,
+        8,
+        "Quantity and unit sit together. Nutrition requires a second glance down the form."
+      ],
+      "scan": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        "A large code and manual fallback clarify framing. No live camera feedback."
+      ],
+      "product": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        "Scaling updates immediately. Direct overrides are tucked inside a disclosure."
+      ],
+      "photo": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Portion clarification updates the illustrated estimate. Camera choices share one sample."
+      ],
+      "meal": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        "Planned status and correction actions are prominent. Removal needs a second tap."
+      ],
+      "library": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        "Search and recipe creation are fast, with day planning outside the food list."
+      ],
+      "templates": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Explicit food and day switches avoid mistakes. Only one full day is illustrated."
+      ],
+      "recipes": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        "Portion size and protein line up with logging. Editing is shown for the main recipe."
+      ],
+      "new": [
+        7,
+        8,
+        8,
+        8,
+        8,
+        "Yield and ingredient creation are separate. The first ingredient needs scrolling."
+      ],
+      "edit": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        "Per-portion values react to grams, though they can scroll out of sight."
+      ],
+      "portion": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        "Amounts update totals and destination stays explicit. Date comes last."
+      ],
+      "planner": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        "Week and date are visible together. The saved plan needs a second section."
+      ],
+      "shopping": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        "Quantities and checks are aligned. A long range needs more scrolling."
+      ],
+      "goals": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        "Saved and proposed values stay visually separate. The calculator precedes editing."
+      ],
+      "calculator": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        "The review step protects saved goals. Estimates sit below inputs on phones."
+      ],
+      "weight": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        "The latest record and moving mean are distinct. Projection is tucked away."
+      ],
+      "weighin": [
+        8,
+        9,
+        9,
+        8,
+        8,
+        "A compact decimal form makes units explicit. Existing notes are only one line."
+      ],
+      "summary": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        "Seven and thirty days share a clear baseline. Today is still incomplete."
+      ],
+      "stats": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Period changes redraw the chart. The thirty-day view packs the labels closely."
+      ],
+      "gym": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        "The next visit and time overlap are concrete. The comparison graphic covers one fixture."
+      ],
+      "slot": [
+        7,
+        8,
+        8,
+        9,
+        8,
+        "One-off and weekly date controls switch directly. Recurring exceptions are only described."
+      ],
+      "buddies": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Code, overlap and invitation state are explicit. No copy shortcut is simulated."
+      ],
+      "login": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Google is the only sign-in route. A sample meal competes with the button."
+      ],
+      "callback": [
+        7,
+        9,
+        8,
+        8,
+        8,
+        "Recovery is unambiguous. Only an expired session is demonstrated."
+      ],
+      "onboarding": [
+        7,
+        8,
+        8,
+        8,
+        8,
+        "Optional food is marked. A single form makes setup long on smaller screens."
+      ],
+      "profile": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        "Admin, API and sign-out are grouped. The theme preview is accent-only."
+      ],
+      "tokens": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Existing permissions and revoke lead. Full scope review needs expansion."
+      ],
+      "docs": [
+        8,
+        9,
+        8,
+        8,
+        8,
+        "Search matches paths and scopes. Examples cover a subset of the API."
+      ],
+      "offline": [
+        7,
+        9,
+        8,
+        8,
+        8,
+        "Save uncertainty is explicit. Retry demonstrates one recovery path."
+      ],
+      "empty": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        "A zero budget history leaves a clear starting action. Search is also visible."
+      ],
+      "admin": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        "Flagged records lead directly to review. Operations follow user health."
+      ],
+      "users": [
+        7,
+        8,
+        8,
+        8,
+        8,
+        "Search and role narrowing are direct. The sample list has only recent accounts."
+      ],
+      "user": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        "Role consequences and double confirmation are explicit. Recent history is abbreviated."
+      ],
+      "barcodes": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "State and code are searchable. Creation fields are folded away."
+      ],
+      "barcode": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Provenance and revision history precede edits. Long forms slow corrections."
+      ],
+      "review": [
+        8,
+        9,
+        9,
+        8,
+        8,
+        "Reasons and confidence are prominent. History opens on a separate screen."
+      ],
+      "benchmark": [
+        7,
+        8,
+        8,
+        7,
+        8,
+        "Run settings and model comparison are distinct. Only one fixture is expanded."
+      ],
+      "audit": [
+        8,
+        8,
+        9,
+        8,
+        8,
+        "Actor and time scan quickly. Only recent events are represented."
+      ],
+      "event": [
+        8,
+        9,
+        8,
+        9,
+        8,
+        "Before and after are easy to compare. Raw detail repeats the field name."
+      ]
+    }
+  },
+  "f": {
+    "name": "Komorebi",
+    "intent": "Make the diary tangible with a seasonal lunch box, hand-drawn ingredients and a quiet fold-out record of each meal.",
+    "screens": {
+      "home": [
+        9,
+        9,
+        8,
+        8,
+        9,
+        "The selected meal has a clear visual identity. The latest snack is farther down."
+      ],
+      "add": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Familiar foods come first, pushing the capture tools lower."
+      ],
+      "search": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Ingredient drawings help scanning, while the history list fits fewer rows."
+      ],
+      "entry": [
+        8,
+        7,
+        8,
+        8,
+        8,
+        "The second sheet separates nutrition from destination at the cost of height."
+      ],
+      "scan": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The manual path is clear but the sample code dominates small phones."
+      ],
+      "product": [
+        8,
+        7,
+        8,
+        8,
+        8,
+        "The bowl separates product from serving. Scaling starts lower on the screen."
+      ],
+      "photo": [
+        9,
+        8,
+        8,
+        8,
+        8,
+        "The meal breakdown supports review. Camera and library use a single sample."
+      ],
+      "meal": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        "The miniature tray preserves context. Secondary edits are below status."
+      ],
+      "library": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "Illustrated foods are recognizable. Planner access competes with new recipe."
+      ],
+      "templates": [
+        9,
+        8,
+        7,
+        8,
+        8,
+        "A preview helps distinguish a single item from a day, but crowds the list."
+      ],
+      "recipes": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The featured tray makes the first recipe memorable but slows comparison."
+      ],
+      "new": [
+        8,
+        7,
+        8,
+        8,
+        8,
+        "A distinct ingredient sheet clarifies sequence. Blank yield has little guidance."
+      ],
+      "edit": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The tray gives the recipe identity. A long ingredient list separates totals from edits."
+      ],
+      "portion": [
+        9,
+        8,
+        8,
+        8,
+        8,
+        "The serving illustration changes with quantity, with limited scaling above one."
+      ],
+      "planner": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The included meals fold away to simplify applying a day. Checking them adds a tap."
+      ],
+      "shopping": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        "Food marks and large check rows support shopping. Range changes reset checks."
+      ],
+      "goals": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "A quiet target summary precedes the edit sheet. The active value repeats."
+      ],
+      "calculator": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Result and input groups read separately. The formula is not explained."
+      ],
+      "weight": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The chart and latest value are easily distinguished. The trend takes a scroll."
+      ],
+      "weighin": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The recent curve adds context but competes with recording a number."
+      ],
+      "summary": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The week reads as a small report. Macro detail is separated from the average."
+      ],
+      "stats": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The period is attached to the figure, with daily records behind a fold."
+      ],
+      "gym": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The weekly strip and overlap read cleanly. Status editing requires a select."
+      ],
+      "slot": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The time sheet draws attention to sharing. Weekly details sit in a separate group."
+      ],
+      "buddies": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Accepted buddies and requests are separated, with more scrolling to respond."
+      ],
+      "login": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        "A single bento anchors the brand. Sign-in sits below the artwork."
+      ],
+      "callback": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The empty tray connects the recovery screen to the diary but adds height."
+      ],
+      "onboarding": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Preferences are separated from measurements. Saving is at the end of the form."
+      ],
+      "profile": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The account identity is clear. Only the accent updates in the appearance study."
+      ],
+      "tokens": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Permissions are open by default, increasing the distance to create a token."
+      ],
+      "docs": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "Readable endpoint disclosures keep paths separate. Long code wraps on phones."
+      ],
+      "offline": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The empty artwork signals interruption but delays the retry control."
+      ],
+      "empty": [
+        9,
+        9,
+        8,
+        8,
+        8,
+        "An empty tray gives first use a distinct state. Goals come after adding food."
+      ],
+      "admin": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The operations file distinguishes moderation from account health but sits lower."
+      ],
+      "users": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "A separate account file emphasizes role labels. Limited space for long emails."
+      ],
+      "user": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The permissions file sets off the role change. Activity requires opening a section."
+      ],
+      "barcodes": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "The catalogue sheet groups records clearly. Long codes wrap at narrow widths."
+      ],
+      "barcode": [
+        8,
+        8,
+        7,
+        8,
+        8,
+        "A separate editing file protects context. Revision history pushes fields lower."
+      ],
+      "review": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The review file groups signals by product. The second record is abbreviated."
+      ],
+      "benchmark": [
+        8,
+        8,
+        7,
+        7,
+        8,
+        "An illustrated fixture helps interpret errors. Metrics are a fixed sample run."
+      ],
+      "audit": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The owner file emphasizes context. Event rows wrap when the target is long."
+      ],
+      "event": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        "The change reads as a case file. The raw comparison takes extra room."
+      ]
+    }
+  }
+}
