@@ -1,9 +1,11 @@
+import styles from "@/components/admin-pace.module.css";
 import Link from "next/link";
 
 import { listAdminUsers } from "@macro-tracker/db";
 
 import {
   AdminFilterInput,
+  AdminNotice,
   AdminFilterSelect,
   AdminFilterSubmitButton,
   AdminPaginationLinks,
@@ -23,9 +25,7 @@ type AdminUsersPageProps = {
   }>;
 };
 
-export default async function AdminUsersPage({
-  searchParams,
-}: AdminUsersPageProps) {
+export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
   const adminUser = await requireAdminUser();
   const params = await searchParams;
   const page = Number(params.page ?? "1");
@@ -37,9 +37,7 @@ export default async function AdminUsersPage({
     q,
     role: role === "user" || role === "admin" || role === "owner" ? role : "all",
     activity:
-      activity === "active7" ||
-      activity === "inactive7" ||
-      activity === "inactive30"
+      activity === "active7" || activity === "inactive7" || activity === "inactive30"
         ? activity
         : "all",
     health:
@@ -53,37 +51,33 @@ export default async function AdminUsersPage({
   });
 
   return (
-    <div className="space-y-6">
-      <AdminSection
-        title="Users"
-        description="Inspect accounts, login activity, and role assignments."
-      >
-        <form className="grid gap-3 md:grid-cols-[1.5fr_0.7fr_0.8fr_1fr_auto]">
+    <div className={styles.column}>
+      <AdminSection title={`${result.pagination.totalItems} users`}>
+        <form className={styles.filters}>
           <AdminFilterInput
             type="search"
             name="q"
             placeholder="Search email or display name"
             defaultValue={q}
           />
-          <AdminFilterSelect
-            name="role"
-            defaultValue={role}
-          >
+          <AdminFilterSelect aria-label="Filter by role" name="role" defaultValue={role}>
             <option value="all">All roles</option>
             <option value="user">Users</option>
             <option value="admin">Admins</option>
             <option value="owner">Owners</option>
           </AdminFilterSelect>
           <AdminFilterSelect
+            aria-label="Filter by activity"
             name="activity"
             defaultValue={activity}
           >
             <option value="all">All activity</option>
-            <option value="active7">Active in 7 days</option>
-            <option value="inactive7">Inactive in 7 days</option>
-            <option value="inactive30">Inactive in 30 days</option>
+            <option value="active7">Active · 7 days</option>
+            <option value="inactive7">Inactive · 7 days</option>
+            <option value="inactive30">Inactive · 30 days</option>
           </AdminFilterSelect>
           <AdminFilterSelect
+            aria-label="Filter by health"
             name="health"
             defaultValue={health}
           >
@@ -96,46 +90,48 @@ export default async function AdminUsersPage({
           <AdminFilterSubmitButton />
         </form>
 
-        <div className="mt-5 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-[11px] uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-              <tr>
-                <th className="pb-3 pr-4">User</th>
-                <th className="pb-3 pr-4">Role</th>
-                <th className="pb-3 pr-4">Created</th>
-                <th className="pb-3">Last login</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border)]">
-              {result.items.map((user) => (
-                <tr key={user.id}>
-                  <td className="py-3 pr-4">
-                    <Link
-                      prefetch={false}
-                      href={`/admin/users/${user.id}`}
-                      className="font-semibold text-[var(--color-ink)] underline-offset-4 hover:underline"
-                    >
-                      {user.email}
-                    </Link>
-                    {user.displayName ? (
-                      <p className="mt-1 text-xs text-[var(--color-muted)]">
-                        {user.displayName}
-                      </p>
-                    ) : null}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <AdminRoleBadge role={user.role} />
-                  </td>
-                  <td className="py-3 pr-4 text-[var(--color-muted)]">
-                    {formatAdminTimestamp(user.createdAt)}
-                  </td>
-                  <td className="py-3 text-[var(--color-muted)]">
-                    {formatAdminTimestamp(user.lastLoginAt)}
-                  </td>
+        <div className="mt-4">
+          {result.items.length === 0 ? (
+            <AdminNotice>No users match these filters.</AdminNotice>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Created</th>
+                  <th>Last login</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.items.map((user) => (
+                  <tr key={user.id}>
+                    <td>
+                      <Link
+                        prefetch={false}
+                        href={`/admin/users/${user.id}`}
+                        className="font-semibold text-[var(--color-ink)] underline-offset-4 hover:underline"
+                      >
+                        {user.email}
+                      </Link>
+                      {user.displayName ? (
+                        <p className="mt-1 text-xs text-[var(--color-muted)]">
+                          {user.displayName}
+                        </p>
+                      ) : null}
+                    </td>
+                    <td data-label="Role">
+                      <AdminRoleBadge role={user.role} />
+                    </td>
+                    <td data-label="Created">{formatAdminTimestamp(user.createdAt)}</td>
+                    <td data-label="Last login">
+                      {formatAdminTimestamp(user.lastLoginAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         <AdminPaginationLinks

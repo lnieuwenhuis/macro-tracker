@@ -148,7 +148,7 @@ describe("UI-12 service-worker manifest freshness", () => {
     const worker = runWorker(async () =>
       fakeResponse('{"name":"v2"}', { "cache-control": "public, max-age=3600" }),
     );
-    const cache = await worker.caches.open("macro-tracker-v3");
+    const cache = await worker.caches.open("macro-tracker-v4");
     await cache.put(manifestRequest(), fakeResponse('{"name":"v1"}'));
     worker.puts.length = 0;
 
@@ -165,7 +165,7 @@ describe("UI-12 service-worker manifest freshness", () => {
     const worker = runWorker(async () =>
       fakeResponse('{"name":"v2"}', { "cache-control": "no-store" }),
     );
-    const cache = await worker.caches.open("macro-tracker-v3");
+    const cache = await worker.caches.open("macro-tracker-v4");
     await cache.put(manifestRequest(), fakeResponse('{"name":"v1"}'));
     worker.puts.length = 0;
 
@@ -182,7 +182,7 @@ describe("UI-12 service-worker manifest freshness", () => {
     const worker = runWorker(async () => {
       throw new TypeError("offline");
     });
-    const cache = await worker.caches.open("macro-tracker-v3");
+    const cache = await worker.caches.open("macro-tracker-v4");
     await cache.put(manifestRequest(), fakeResponse('{"name":"v1"}'));
 
     const response = await dispatchFetch(worker.listeners, manifestRequest());
@@ -192,11 +192,11 @@ describe("UI-12 service-worker manifest freshness", () => {
 
   it("ignores non-GET requests and cleans up old cache versions", async () => {
     const worker = runWorker(async () => fakeResponse("never"));
-    await (await worker.caches.open("macro-tracker-v2")).put(
+    await (await worker.caches.open("macro-tracker-v3")).put(
       manifestRequest(),
       fakeResponse("old"),
     );
-    await worker.caches.open("macro-tracker-v3");
+    await worker.caches.open("macro-tracker-v4");
 
     const post = await dispatchFetch(worker.listeners, {
       ...manifestRequest(),
@@ -205,6 +205,6 @@ describe("UI-12 service-worker manifest freshness", () => {
     expect(post).toBeUndefined();
 
     await dispatchActivate(worker.listeners);
-    expect(await worker.caches.keys()).toEqual(["macro-tracker-v3"]);
+    expect(await worker.caches.keys()).toEqual(["macro-tracker-v4"]);
   });
 });

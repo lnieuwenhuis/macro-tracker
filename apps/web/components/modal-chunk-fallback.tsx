@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, useContext } from "react";
 
+import styles from "./capture.module.css";
 import { CompactModal } from "./compact-modal";
 import {
   OverlayPortal,
@@ -37,7 +38,7 @@ export function ModalChunkFallback({ title }: { title: string }) {
 
   return (
     <CompactModal ariaLabel={title} title={title} onClose={onDismiss}>
-      <div className="py-8 text-center">
+      <div role="status" className="py-8 text-center">
         <p className="text-sm text-[var(--color-muted)]">Loading…</p>
       </div>
     </CompactModal>
@@ -53,7 +54,7 @@ export function OverlayBackdropFallback() {
     <OverlayPortal>
       <button
         type="button"
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+        className={styles.backdrop}
         aria-label="Cancel loading modal"
         onClick={onDismiss}
       />

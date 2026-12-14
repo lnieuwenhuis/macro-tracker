@@ -3,6 +3,8 @@
 import { createShooAuth } from "@shoojs/auth";
 import { useEffect, useState } from "react";
 
+import styles from "./account.module.css";
+
 type ShooLoginButtonProps = {
   shooBaseUrl: string;
   clearIdentityOnMount?: boolean;
@@ -62,12 +64,18 @@ export function ShooLoginButton({
         type="button"
         onClick={handleSignIn}
         disabled={pending}
-        className="flex w-full items-center justify-center rounded-full bg-[var(--color-ink)] px-5 py-3 text-sm font-semibold text-[var(--color-paper)] transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
+        className={styles.primary}
+        aria-busy={pending}
       >
         {pending ? "Redirecting to Google..." : "Continue with Google"}
+        {!pending && (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M3 12h17m-7-7 7 7-7 7" />
+          </svg>
+        )}
       </button>
       {error ? (
-        <p className="text-sm text-[var(--color-danger)]">{error}</p>
+        <p role="alert">{error}</p>
       ) : null}
     </div>
   );

@@ -1,7 +1,5 @@
-// Bumped with the caching rules below: entries written by v2 predate the
-// `Cache-Control` check, so anything the server marked uncacheable is still
-// sitting in that cache. `activate` deletes every cache that is not this one.
-const CACHE_NAME = "macro-tracker-v3";
+// Rotate cached install icons and manifest with the Pace release.
+const CACHE_NAME = "macro-tracker-v4";
 const APP_SHELL = [
   "/manifest.webmanifest",
   "/icon.svg",

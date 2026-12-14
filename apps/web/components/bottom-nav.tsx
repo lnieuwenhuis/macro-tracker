@@ -2,6 +2,7 @@
 
 import type { ScreenMotion } from "@/lib/navigation-motion";
 
+import styles from "./app-shell.module.css";
 import { LinkPendingPulse, TransitionLink } from "./transition-link";
 
 type Tab = "log" | "progress" | "recipes" | "summary";
@@ -37,10 +38,8 @@ export function BottomNav({
       label: "Food Log",
       href: `/?date=${selectedDate}`,
       icon: (
-        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 3h11v11H3z" />
-          <path d="M3 7h11" />
-          <path d="M7 7v7" />
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-4 6-4 11h4m0-11v18" />
         </svg>
       ),
     },
@@ -49,10 +48,8 @@ export function BottomNav({
       label: "Progress",
       href: `/progress?date=${selectedDate}&tab=goals`,
       icon: (
-        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2.5 12.5h12" />
-          <path d="M4.5 10.5l2.3-3 2.3 1.7 3.4-4.2" />
-          <circle cx="12.5" cy="5" r="1" fill="currentColor" stroke="none" />
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 20h18M6 15V9m6 6V3m6 12V6" />
         </svg>
       ),
     },
@@ -61,11 +58,8 @@ export function BottomNav({
       label: "Food Library",
       href: `/library?date=${selectedDate}`,
       icon: (
-        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2.5" y="2.5" width="12" height="12" rx="2" />
-          <path d="M5 6h7" />
-          <path d="M5 9h7" />
-          <path d="M5 12h4" />
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 4v16M9 4v16m5-16 5 16M14 13v7" />
         </svg>
       ),
     },
@@ -74,10 +68,8 @@ export function BottomNav({
       label: "Summary",
       href: `/summary?date=${selectedDate}`,
       icon: (
-        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2.5" y="9.5" width="2.5" height="5" />
-          <rect x="7.25" y="6" width="2.5" height="8.5" />
-          <rect x="12" y="2.5" width="2.5" height="12" />
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 3v11h11a9 9 0 1 1-11-11Zm4-1v8h8a9 9 0 0 0-8-8Z" />
         </svg>
       ),
     },
@@ -87,11 +79,8 @@ export function BottomNav({
   const rightItems = items.slice(2);
 
   return (
-    <nav
-      aria-label="Primary"
-      className="pointer-events-auto h-[4.3rem] rounded-[1.55rem] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface-strong)_88%,transparent)] px-1.5 py-1 shadow-[0_16px_30px_rgba(0,0,0,0.15)] backdrop-blur-xl"
-    >
-      <div className="grid h-full grid-cols-[1fr_1fr_auto_1fr_1fr] items-stretch gap-0">
+    <nav aria-label="Primary" className={styles.nav}>
+      <div className={styles.items}>
         {leftItems.map((item) => (
           <NavLink
             key={item.id}
@@ -101,19 +90,12 @@ export function BottomNav({
           />
         ))}
 
-        <div className="flex h-full items-center justify-center px-0.5">
-          <button
-            type="button"
-            onClick={onAdd}
-            aria-label="Add food"
-            className="flex h-[3rem] w-[3rem] items-center justify-center rounded-full bg-[var(--color-accent)] text-white shadow-[0_12px_24px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5"
-          >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </button>
-        </div>
+        <button type="button" onClick={onAdd} aria-label="Add food" className={styles.add}>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M12 3v18M3 12h18" />
+          </svg>
+          <span>Add food</span>
+        </button>
 
         {rightItems.map((item) => (
           <NavLink
@@ -149,21 +131,13 @@ function NavLink({
       href={item.href}
       motion={motion}
       prefetch
-      className={[
-        "flex h-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-[0.95rem] px-1 py-0.5 text-center transition",
-        active
-          ? "bg-[color-mix(in_srgb,var(--color-accent)_14%,transparent)] text-[var(--color-accent)]"
-          : "text-[var(--color-muted)] hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)]",
-      ].join(" ")}
+      className={styles.link}
+      aria-label={item.label}
       aria-current={active ? "page" : undefined}
     >
-      <LinkPendingPulse className="flex min-w-0 flex-col items-center justify-center gap-0.5">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full">
-          {item.icon}
-        </span>
-        <span className="text-[7.5px] font-semibold uppercase leading-tight tracking-[0.08em]">
-          {item.label}
-        </span>
+      <LinkPendingPulse className={styles.label}>
+        {item.icon}
+        {item.label.replace("Food ", "")}
       </LinkPendingPulse>
     </TransitionLink>
   );

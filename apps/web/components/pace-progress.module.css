@@ -1,0 +1,459 @@
+.header, .between, .line, .goalForm, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header {
+  margin-bottom: 22px;
+}
+
+.title {
+  min-width: 0;
+  border-left: 3px solid var(--color-accent);
+  padding-left: 15px;
+}
+
+.title h1, .heading, .historyTitle, .readout, .metrics strong, .macros strong {
+  font-weight: 750;
+  letter-spacing: -.05em;
+  line-height: 1.08;
+}
+
+.title h1 {
+  margin-top: 5px;
+  font-size: clamp(2rem, 8vw, 3.75rem);
+}
+
+.heading {
+  font-size: clamp(1.42rem, 5vw, 1.9rem);
+}
+
+.historyTitle {
+  border-top: 1px solid var(--color-border-strong);
+  margin: clamp(24px, 5vw, 56px) 0 24px;
+  padding-top: 26px;
+  font-size: clamp(1.8rem, 6vw, 2.75rem);
+}
+
+.caption, .fields label > span:first-child, .key, .axis {
+  display: block;
+  color: var(--color-muted);
+  font: 600 .75rem/1.45 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.title .caption, .key {
+  color: var(--color-accent);
+}
+
+.note, .error {
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.columns, .stack, .flow, .calculatorBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.columns, .flow {
+  gap: clamp(30px, 4vw, 48px);
+}
+
+@media (min-width: 800px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.line {
+  min-height: 48px;
+  padding-block: 12px;
+  font-size: .91rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.line strong {
+  font: 600 .9rem/1.4 var(--font-mono);
+  text-align: right;
+}
+
+.history .line {
+  padding-block: 9px;
+}
+
+.between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  letter-spacing: 0;
+}
+
+.key {
+  margin-top: 10px;
+}
+
+.key::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  margin-right: 8px;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 24px;
+}
+
+.tabs button {
+  flex: 1;
+  min-height: 46px;
+  padding: 8px 2px;
+  color: var(--color-muted);
+  font: 600 .875rem/1.3 var(--font-mono);
+  border-bottom: 3px solid transparent;
+}
+
+.tabs button[aria-selected="true"] {
+  color: var(--color-accent);
+  border-bottom-color: currentColor;
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  padding: clamp(14px, 3vw, 24px);
+}
+
+.readout {
+  font-size: clamp(2.7rem, 10vw, 4.5rem);
+  margin-block: 6px;
+  overflow-wrap: anywhere;
+}
+
+.readout small {
+  color: var(--color-muted);
+  font: 500 1rem var(--font-mono);
+  letter-spacing: 0;
+}
+
+.metrics, .macros, .fields, .periods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.macros {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+.macros > div, .metrics > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.macros > div:nth-child(1) .caption { color: var(--color-bar-protein); }
+.macros > div:nth-child(2) .caption { color: var(--color-bar-carbs); }
+.macros > div:nth-child(3) .caption { color: var(--color-bar-fat); }
+
+.macros strong, .metrics strong {
+  font-size: clamp(1.12rem, 4.8vw, 1.55rem);
+  display: block;
+  margin-block: 5px;
+}
+
+.metrics small {
+  color: var(--color-muted);
+  font-size: .8rem;
+}
+
+.fields label, .goalForm label {
+  min-width: 0;
+}
+
+.fields label > span:first-child, .goalForm .caption {
+  margin-bottom: 6px;
+}
+
+.fields input, .goalForm input, .calculator select {
+  min-width: 0;
+  width: 100%;
+  height: 48px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-card-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.fields label > div input {
+  padding-right: 40px;
+  appearance: textfield;
+}
+
+.fields input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.fields input:focus, .goalForm input:focus, .calculator select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.fields input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.entry label:first-child, .entry label:last-child {
+  grid-column: 1 / -1;
+}
+
+.goalForm {
+  align-items: end;
+}
+
+.primary, .secondary, .jump, .days summary, .choices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 7px;
+  min-height: 48px;
+  padding: 10px 18px;
+  font-size: .94rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.secondary, .choices button {
+  background: var(--color-card-muted);
+  color: var(--color-ink);
+  border: 1px solid transparent;
+}
+
+.primary:disabled, .secondary:disabled, .calculator button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.jump, .days summary {
+  color: var(--color-accent);
+  padding-inline: 0;
+  font-size: .875rem;
+}
+
+.days summary {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.days summary::after { content: "+"; }
+.days[open] summary::after { content: "−"; }
+
+.actions .primary {
+  flex: 1;
+}
+
+.periods {
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 10px;
+}
+
+.periods button {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 12px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  font-size: .8rem;
+}
+
+.periods strong {
+  font-weight: 750;
+  font-size: clamp(1.8rem, 7vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+
+.periods button[aria-pressed="true"], .choices button[aria-pressed="true"] {
+  color: var(--color-accent);
+  border-color: currentColor;
+  background: var(--color-card-muted);
+  box-shadow: inset 0 -3px currentColor;
+}
+
+.periods button[aria-pressed="true"] .caption {
+  color: inherit;
+}
+
+.breakdown {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+  font: .9rem/1.4 var(--font-mono);
+  text-align: right;
+}
+
+.breakdown th:first-child { text-align: left; }
+.breakdown thead th { color: var(--color-muted); font-weight: 400; }
+
+.breakdown td, .breakdown th {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bars {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: 1%;
+  height: clamp(100px, 24vw, 150px);
+  margin: 8px 0 12px;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: repeating-linear-gradient(to top, transparent 0 calc(33.33% - 1px), var(--color-border) calc(33.33% - 1px) 33.33%);
+}
+
+.bars span {
+  flex: 1;
+  background: var(--color-accent);
+  min-height: 3px;
+}
+
+.bars span[data-empty="true"] {
+  background: var(--color-border-strong);
+}
+
+.bars i {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--color-ink);
+  pointer-events: none;
+}
+
+.calculator {
+  container-type: inline-size;
+  border-top: 1px solid var(--color-border);
+  padding-top: 28px;
+  scroll-margin-block: 20px;
+}
+
+.calculatorBody {
+  margin-top: 18px;
+  gap: 24px;
+}
+
+@container (max-width: 343px) {
+  .calculator .fields label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 700px) {
+  .calculatorBody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(30px, 4vw, 48px);
+  }
+}
+
+@container (min-width: 344px) {
+  .calculator .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.preset {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.preset[aria-pressed="true"] {
+  color: var(--color-accent);
+  border-bottom-color: currentColor;
+}
+
+.preset small {
+  grid-column: 1 / -1;
+  font-weight: 400;
+  font-size: .8rem;
+  color: var(--color-muted);
+}
+
+.insight {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.insight strong {
+  display: block;
+  margin-block: 4px;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .breakdown, .tabs button { font-size: .8rem; }
+  .caption, .fields label > span:first-child { font-size: .69rem; }
+  .macros { gap: 6px; }
+  .readout { font-size: 2.5rem; }
+}
+
+@media (hover: hover) {
+  .preset:hover, .jump:hover, .tabs button:hover, .days summary:hover {
+    color: var(--color-accent);
+  }
+
+  .periods button:hover, .secondary:hover, .choices button:hover {
+    border-color: var(--color-accent);
+  }
+}

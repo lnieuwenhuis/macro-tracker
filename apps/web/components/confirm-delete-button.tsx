@@ -79,9 +79,9 @@ export function ConfirmDeleteButton({
 
   const idleClass =
     className ??
-    "shrink-0 rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-danger)] disabled:opacity-50";
+    "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-danger)] disabled:opacity-50";
   const armedClass =
-    "shrink-0 rounded-lg p-1.5 bg-[var(--color-danger)]/15 text-[var(--color-danger)] ring-1 ring-[var(--color-danger)]/40 transition disabled:opacity-50";
+    "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-1.5 bg-[var(--color-danger)]/15 text-[var(--color-danger)] ring-1 ring-[var(--color-danger)]/40 transition disabled:opacity-50";
 
   return (
     <>

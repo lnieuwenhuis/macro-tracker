@@ -22,6 +22,7 @@ import {
   type PresetTemplateKind,
 } from "@/lib/preset-modal-state";
 
+import styles from "./capture.module.css";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
 import { CloseButton } from "./close-button";
 import { NumberInputField } from "./number-input-field";
@@ -132,7 +133,7 @@ function describeBlockingInput(input: HTMLInputElement): string {
 }
 
 const PRESET_NUMBER_INPUT_CLASS =
-  "w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2 pr-9 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2 pr-9 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-60";
 
 function PresetMacroFields({
   draft,
@@ -294,7 +295,7 @@ export function PresetModal({
   return (
     <OverlayPortal>
       <div
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+        className={styles.backdrop}
         onClick={dismissModal}
         aria-hidden="true"
       />
@@ -306,31 +307,26 @@ export function PresetModal({
         aria-label="Meal Templates"
         aria-busy={mutation ? "true" : "false"}
         tabIndex={-1}
-        className="fixed inset-x-4 top-[8%] z-50 mx-auto max-h-[82vh] max-w-sm overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5 shadow-2xl"
+        className={styles.panel}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-bold text-[var(--color-ink)]">Meal Templates</h2>
-          <CloseButton
-            onClick={onClose}
-            disabled={mutationsDisabled}
-            className="rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
-            iconSize={18}
-          />
+        <div className={styles.heading}>
+          <h2>Meal Templates</h2>
+          <CloseButton onClick={onClose} disabled={mutationsDisabled} />
         </div>
 
         {errorMessage ? (
-          <p className="mb-4 rounded-xl border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
+          <p className="mb-4 rounded-lg border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
             {errorMessage}
           </p>
         ) : null}
 
         {validationError ? (
-          <p role="alert" className="mb-4 rounded-xl border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
+          <p role="alert" className="mb-4 rounded-lg border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
             {validationError}
           </p>
         ) : null}
 
-        <div className="mb-4 grid grid-cols-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-muted)] p-1">
+        <div className="mb-2 grid grid-cols-2 border-b border-[var(--color-border)]">
           {[
             { kind: "food" as const, label: "Food items", count: foodItemPresets.length },
             { kind: "day" as const, label: "Days", count: dayPresets.length },
@@ -344,10 +340,10 @@ export function PresetModal({
                 disabled={mutationsDisabled}
                 aria-pressed={isActive}
                 className={[
-                  "rounded-lg px-3 py-2 text-xs font-bold transition",
+                  "border-b-2 px-1 py-2 text-sm font-semibold transition",
                   isActive
-                    ? "bg-[var(--color-surface-strong)] text-[var(--color-accent)] shadow-sm"
-                    : "text-[var(--color-muted)] hover:text-[var(--color-ink)]",
+                    ? "border-[var(--color-accent)] text-[var(--color-accent)]"
+                    : "border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink)]",
                 ].join(" ")}
               >
                 {option.label} ({option.count})
@@ -363,7 +359,7 @@ export function PresetModal({
         )}
 
         {visiblePresets.length > 0 && (
-          <div className="space-y-2">
+          <div>
             {visiblePresets.map((preset) => {
               const totals = getTemplateMacroTotals(preset.items);
               const canEditPreset = canEditAsSingleFoodTemplate(preset);
@@ -372,7 +368,7 @@ export function PresetModal({
               return editingId === preset.id ? (
                 <div
                   key={preset.id}
-                  className="rounded-xl border border-[var(--color-accent)]/40 bg-[var(--color-card-subtle)] p-3"
+                  className="border-b border-[var(--color-border)] py-4"
                 >
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
@@ -383,18 +379,18 @@ export function PresetModal({
                       value={editDraft.label}
                       disabled={mutationsDisabled}
                       onChange={(e) => setEditDraft({ ...editDraft, label: e.target.value })}
-                      className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                      className={styles.field}
                     />
                   </label>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <PresetMacroFields draft={editDraft} disabled={mutationsDisabled} onPatch={(patch) => { setEditDraft({ ...editDraft, ...patch }); setValidationError(null); }} />
                   </div>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
                       disabled={mutationsDisabled}
-                      className="flex-1 rounded-xl border border-[var(--color-border-strong)] px-4 py-2 text-sm font-semibold text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
+                      className={styles.secondary}
                     >
                       Cancel
                     </button>
@@ -402,7 +398,7 @@ export function PresetModal({
                       type="button"
                       onClick={handleUpdate}
                       disabled={!editDraft.label.trim() || mutationsDisabled}
-                      className="flex-1 rounded-xl bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                      className={styles.primary}
                     >
                       {mutation?.type === "update" && mutation.presetId === preset.id ? "Saving..." : "Save"}
                     </button>
@@ -411,59 +407,63 @@ export function PresetModal({
               ) : (
                 <div
                   key={preset.id}
-                  className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-subtle)] px-3 py-2.5"
+                  role="group"
+                  aria-label={preset.label}
+                  className={styles.result}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
+                    <p className={styles.resultName}>
                       {preset.label}
                     </p>
-                    <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5">
-                      <span className="text-[10px] font-semibold text-[var(--color-bar-protein)]">P {totals.proteinG}g</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-bar-carbs)]">C {totals.carbsG}g</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-bar-fat)]">F {totals.fatG}g</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-muted)]">{totals.caloriesKcal} kcal</span>
+                    <div className={styles.facts}>
+                      <span className="text-xs font-semibold text-[var(--color-bar-protein)]">P {totals.proteinG}g</span>
+                      <span className="text-xs font-semibold text-[var(--color-bar-carbs)]">C {totals.carbsG}g</span>
+                      <span className="text-xs font-semibold text-[var(--color-bar-fat)]">F {totals.fatG}g</span>
+                      <span className="text-xs font-semibold text-[var(--color-muted)]">{totals.caloriesKcal} kcal</span>
                       {itemCount > 1 ? (
-                        <span className="text-[10px] font-semibold text-[var(--color-muted)]">{itemCount} items</span>
+                        <span className="text-xs font-semibold text-[var(--color-muted)]">{itemCount} items</span>
                       ) : null}
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onSelect(preset)}
-                    disabled={mutationsDisabled}
-                    className="shrink-0 rounded-lg bg-[var(--color-accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-0.5"
-                  >
-                    {mutation?.type === "apply" && mutation.presetId === preset.id
-                      ? "Adding..."
-                      : "Add"}
-                  </button>
-
-                  {canEditPreset ? (
+                  <div className={styles.resultControls}>
                     <button
                       type="button"
-                      onClick={() => startEdit(preset)}
+                      onClick={() => onSelect(preset)}
                       disabled={mutationsDisabled}
-                      className="shrink-0 rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-accent)]"
-                      aria-label={`Edit ${preset.label}`}
+                      className={styles.smallAction}
                     >
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" />
-                      </svg>
+                      {mutation?.type === "apply" && mutation.presetId === preset.id
+                        ? "Adding..."
+                        : "Add"}
                     </button>
-                  ) : null}
 
-                  <ConfirmDeleteButton
-                    onConfirm={() => void onDelete(preset.id)}
-                    disabled={mutationsDisabled}
-                    ariaLabel={`Delete ${preset.label}`}
-                    className="shrink-0 rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-danger)]"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                      <line x1="3" y1="3" x2="11" y2="11" />
-                      <line x1="11" y1="3" x2="3" y2="11" />
-                    </svg>
-                  </ConfirmDeleteButton>
+                    {canEditPreset ? (
+                      <button
+                        type="button"
+                        onClick={() => startEdit(preset)}
+                        disabled={mutationsDisabled}
+                        className="flex shrink-0 items-center justify-center rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-accent)]"
+                        aria-label={`Edit ${preset.label}`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" />
+                        </svg>
+                      </button>
+                    ) : null}
+
+                    <ConfirmDeleteButton
+                      onConfirm={() => void onDelete(preset.id)}
+                      disabled={mutationsDisabled}
+                      ariaLabel={`Delete ${preset.label}`}
+                      className="flex shrink-0 items-center justify-center rounded-lg p-1.5 text-[var(--color-muted)] transition hover:text-[var(--color-danger)]"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                        <line x1="3" y1="3" x2="11" y2="11" />
+                        <line x1="11" y1="3" x2="3" y2="11" />
+                      </svg>
+                    </ConfirmDeleteButton>
+                  </div>
                 </div>
               );
             })}
@@ -475,7 +475,7 @@ export function PresetModal({
             type="button"
             onClick={() => { setShowCreateForm(!showCreateForm); setEditingId(null); }}
             disabled={mutationsDisabled}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--color-border-strong)] px-4 py-2.5 text-sm font-medium text-[var(--color-muted)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+            className={`${styles.secondary} mt-4 flex items-center justify-center gap-2`}
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {showCreateForm ? (
@@ -492,7 +492,7 @@ export function PresetModal({
         ) : null}
 
         {activeKind === "food" && showCreateForm && (
-          <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-subtle)] p-3">
+          <div className="mt-3">
             <label className="block">
               <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
                 Name
@@ -503,7 +503,7 @@ export function PresetModal({
                 disabled={mutationsDisabled}
                 onChange={(e) => setDraft({ ...draft, label: e.target.value })}
                 placeholder="Chicken breast..."
-                className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                className={styles.field}
               />
             </label>
 
@@ -515,7 +515,7 @@ export function PresetModal({
               type="button"
               onClick={handleSave}
               disabled={!draft.label.trim() || mutationsDisabled}
-              className="mt-3 w-full rounded-xl bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`${styles.primary} mt-3`}
             >
               {mutation?.type === "save" ? "Saving template..." : "Save template"}
             </button>

@@ -4,6 +4,9 @@ import { createShooAuth } from "@shoojs/auth";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import styles from "./account.module.css";
+import { PaceMark } from "./pace-brand";
+
 type AuthCallbackClientProps = {
   shooBaseUrl: string;
 };
@@ -95,19 +98,17 @@ export function AuthCallbackClient({
   }, [shooBaseUrl]);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-12">
-      <div className="rounded-[2rem] border border-white/70 bg-white/85 p-8 shadow-[0_24px_90px_rgba(66,37,23,0.14)] backdrop-blur">
-        <h1 className="font-serif text-3xl text-[var(--color-ink)]">
-          Macro Tracker
-        </h1>
-        <p className="mt-4 text-sm leading-6 text-[var(--color-muted)]">
-          {message}
-        </p>
+    <main className={`${styles.page} ${styles.authPage}`}>
+      <div className={styles.auth}>
+        <PaceMark className={styles.mark} />
+        <h1>Macro Tracker</h1>
+        <p role="status">{message}</p>
         <Link
           prefetch={false}
           href="/login"
-          className="mt-6 inline-flex text-sm font-semibold text-[var(--color-accent)]"
+          className={`${styles.link} mt-5`}
         >
+          <span aria-hidden="true">←</span>
           Back to login
         </Link>
       </div>

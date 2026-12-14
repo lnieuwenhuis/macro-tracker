@@ -1,6 +1,7 @@
 export const STORAGE_KEY = "macro-tracker-theme";
 
 export type ThemeId =
+  | "pace"
   | "sandstone"
   | "ember"
   | "ocean"
@@ -24,6 +25,13 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ThemeMeta[] = [
+  {
+    id: "pace",
+    label: "Pace",
+    colorScheme: "dark",
+    description: "Graphite & electric lime",
+    swatch: ["#cefa58", "#111417"],
+  },
   {
     id: "sandstone",
     label: "Sandstone",
@@ -110,7 +118,7 @@ export const THEMES: ThemeMeta[] = [
   },
 ];
 
-export const DEFAULT_THEME: ThemeId = "sandstone";
+export const DEFAULT_THEME: ThemeId = "pace";
 
 const THEME_IDS = THEMES.map((t) => t.id);
 

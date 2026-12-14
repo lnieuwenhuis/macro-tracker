@@ -2,8 +2,13 @@
 
 import type { RecipeRecord } from "@macro-tracker/db";
 
-import { AppShell, SettingsButton } from "./app-shell";
-import { LibraryHubNav } from "./library-hub-nav";
+import { useState } from "react";
+
+import { filterLibraryItemsByQuery } from "@/lib/library-search";
+
+import styles from "./planning.module.css";
+import { AppShell } from "./app-shell";
+import { LibraryHeading, LibraryHubNav } from "./library-hub-nav";
 import { RecipeCard } from "./recipe-card";
 import { TransitionLink } from "./transition-link";
 
@@ -22,36 +27,8 @@ export function RecipesShell({
   recipes,
   todayStr,
 }: RecipesShellProps) {
-  const content = (
-    <div className="space-y-5">
-      <LibraryHubNav active="recipes" selectedDate={selectedDate} />
-
-      {recipes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-shell-panel)] px-5 py-8 text-center">
-          <p className="text-sm text-[var(--color-muted)]">
-            No recipes yet — create one to get started.
-          </p>
-          <TransitionLink
-            href={`/recipes/new?date=${selectedDate}`}
-            motion="screen"
-            className="mt-3 inline-flex rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5"
-          >
-            Create recipe
-          </TransitionLink>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {recipes.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              recipe={recipe}
-              selectedDate={selectedDate}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  const [query, setQuery] = useState("");
+  const visibleRecipes = filterLibraryItemsByQuery(recipes, query, (recipe) => recipe.label);
 
   return (
     <AppShell
@@ -62,31 +39,41 @@ export function RecipesShell({
       activeTab="recipes"
       todayStr={todayStr}
       topBar={({ openSettings }) => (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <TransitionLink
-            href={`/recipes/new?date=${selectedDate}`}
-            motion="screen"
-            className="flex h-12 items-center gap-1.5 rounded-full bg-[var(--color-accent)] px-4 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            >
-              <line x1="7" y1="2" x2="7" y2="12" />
-              <line x1="2" y1="7" x2="12" y2="7" />
-            </svg>
-            New Recipe
-          </TransitionLink>
-          <SettingsButton onClick={openSettings} />
-        </div>
+        <LibraryHeading
+          title="Recipes"
+          selectedDate={selectedDate}
+          openSettings={openSettings}
+          userEmail={userEmail}
+        />
       )}
     >
-      {content}
+      <div className={styles.page}>
+        <LibraryHubNav active="recipes" selectedDate={selectedDate} />
+        <div className={`${styles.inline} mb-5`}>
+          <input
+            type="search"
+            aria-label="Search recipes"
+            placeholder="Search recipes"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <TransitionLink href={`/recipes/new?date=${selectedDate}`} className={styles.primary}>
+            <span aria-hidden="true">＋</span> New Recipe
+          </TransitionLink>
+        </div>
+
+        {recipes.length === 0 ? (
+          <p className={styles.empty}>No recipes yet — create one to get started.</p>
+        ) : visibleRecipes.length === 0 ? (
+          <p className={styles.empty}>No recipes found.</p>
+        ) : (
+          <div className={styles.recipeList}>
+            {visibleRecipes.map((recipe) => (
+              <RecipeCard key={recipe.id} recipe={recipe} selectedDate={selectedDate} />
+            ))}
+          </div>
+        )}
+      </div>
     </AppShell>
   );
 }

@@ -1,0 +1,401 @@
+.landing {
+  --color-app-bg: #111417;
+  --color-ink: #f3f6f7;
+  --color-muted: #acb6bf;
+  --color-border: #394148;
+  --color-accent: #cefa58;
+  --color-on-accent: #141b08;
+  --color-bar-protein: #59d9ff;
+  --color-bar-carbs: #ff9963;
+  --color-bar-fat: #c5a3ff;
+  --mono: Consolas, "Courier New", monospace;
+  --gutter: calc(clamp(16px, 5vw, 84px) + max(env(safe-area-inset-left), env(safe-area-inset-right)));
+  color-scheme: dark;
+  isolation: isolate;
+  background: var(--color-app-bg);
+  color: var(--color-ink);
+  font: 16px/1.45 Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.header, .main, .end {
+  width: min(1296px, 100% - var(--gutter) * 2);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.header, .header nav, .links, .head, .label, .end, .calc, .summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header {
+  padding: calc(18px + env(safe-area-inset-top)) 0 18px;
+  border-bottom: 1px solid var(--color-border);
+  gap: 10px;
+}
+
+.header .brand {
+  font-size: clamp(22px, 1.9vw, 30px);
+}
+
+.header nav, .links { gap: clamp(22px, 2.7vw, 46px); }
+
+.landing :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 10px;
+  cursor: pointer;
+  font: 600 15px/1.2 Arial, sans-serif;
+  touch-action: manipulation;
+}
+
+.landing :is(a, button) svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  flex: none;
+}
+
+.landing .primary {
+  padding: 0 22px;
+  min-height: 48px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.landing :focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.header a { white-space: nowrap; }
+
+.demo, .details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: clamp(42px, 6.4vw, 108px);
+}
+
+.demo {
+  grid-template-areas:
+    "dial head"
+    "dial title"
+    "dial intro"
+    "dial meals"
+    "dial dinner";
+  padding: clamp(35px, 4vw, 66px) 0;
+  reading-flow: grid-rows;
+}
+
+.head {
+  grid-area: head;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.label {
+  justify-content: flex-start;
+  gap: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+  font: 14px/1.3 var(--mono);
+}
+
+.head .label::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  transform: skewX(-13deg);
+}
+
+.landing .reset {
+  color: var(--color-muted);
+  font: 14px var(--mono);
+  gap: 7px;
+}
+
+.landing .reset svg { width: 16px; }
+
+.demo h1 {
+  grid-area: title;
+  font-size: clamp(48px, 6.3vw, 98px);
+  line-height: 0.98;
+  font-weight: 900;
+  letter-spacing: -0.061em;
+  text-transform: uppercase;
+  transform: skewX(-9deg);
+  margin: 0 0 14px 0.04em;
+}
+
+.instrument {
+  grid-area: dial;
+  align-self: center;
+}
+
+.nutrients {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  margin-top: 32px;
+}
+
+.nutrients strong {
+  font-size: clamp(24px, 2.18vw, 33px);
+  letter-spacing: -0.05em;
+}
+
+.nutrients small {
+  font-size: clamp(14px, 1.12vw, 18px);
+  color: var(--color-muted);
+}
+
+.bar {
+  background: #32383e;
+  mask-image: repeating-linear-gradient(90deg, black 0 3%, transparent 3% 4.2%);
+  height: 16px;
+  margin-top: 6px;
+}
+
+.bar span { display: block; height: 100%; }
+
+.intro {
+  grid-area: intro;
+  color: var(--color-muted);
+  font-size: clamp(16px, 1.25vw, 19px);
+  max-width: 45ch;
+  text-wrap: pretty;
+  margin-bottom: 24px;
+}
+
+.meals { grid-area: meals; }
+
+.landing .meal {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+  padding: clamp(14px, 1.42vw, 22px) 4px;
+  border-top: 1px solid var(--color-border);
+}
+
+.meal:last-child { border-bottom: 1px solid var(--color-border); }
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid #79838d;
+  border-radius: 50%;
+  color: var(--color-muted);
+}
+
+.meal[aria-pressed="true"] .mark {
+  color: var(--color-accent);
+  background: #26301d;
+  border-color: #485c2b;
+}
+
+.state {
+  display: block;
+  color: var(--color-muted);
+  font: 14px/1.2 var(--mono);
+  margin-bottom: 5px;
+}
+
+.name {
+  display: block;
+  font-size: clamp(18px, 1.57vw, 24px);
+  letter-spacing: -0.032em;
+}
+
+.calories { text-align: right; font: 500 clamp(21px, 1.8vw, 28px)/1.1 var(--mono); }
+
+.calories small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.strip { display: flex; gap: 2px; width: min(100%, 104px); height: 4px; margin-top: 11px; }
+
+.landing .dinner {
+  grid-area: dinner;
+  width: 100%;
+  margin-top: 18px;
+  justify-content: space-between;
+  min-height: 58px;
+  font-size: 18px;
+  border: 1px solid transparent;
+}
+
+.dinner[data-logged="true"] {
+  background: transparent;
+  color: var(--color-accent);
+  border-color: #627442;
+}
+
+.dinner span:last-child { font: 500 16px var(--mono); white-space: nowrap; }
+
+.details {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  padding: clamp(44px, 6vw, 92px) 0;
+}
+
+.landing h2 {
+  font-size: clamp(38px, 4.2vw, 66px);
+  letter-spacing: -0.065em;
+  line-height: 1.02;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.details p {
+  color: var(--color-muted);
+  max-width: 43ch;
+  font-size: clamp(16px, 1.28vw, 19px);
+  margin: 20px 0;
+  text-wrap: pretty;
+}
+
+.landing .details a { display: inline-flex; color: var(--color-accent); }
+.split { display: flex; gap: 4px; height: 24px; margin-bottom: 18px; }
+.calc, .summary { padding: 14px 0; gap: 10px; font-size: 18px; }
+.calc { border-bottom: 1px solid var(--color-border); }
+.rule { font: 15px var(--mono); color: var(--color-muted); margin-left: auto; margin-right: 6%; }
+.value { font: 17px var(--mono); text-align: right; min-width: 8ch; }
+.summary { font-weight: 700; }
+.summary .value { color: var(--color-accent); font-weight: 700; }
+
+.footer {
+  --space: clamp(44px, 6vw, 88px);
+  background: var(--color-accent);
+  color: var(--color-app-bg);
+  padding: var(--space) 0 calc(var(--space) + env(safe-area-inset-bottom));
+}
+
+.end { gap: 24px; flex-wrap: wrap; }
+.end .links { flex-wrap: wrap; }
+.end .primary { background: var(--color-app-bg); color: var(--color-ink); min-height: 54px; }
+.end a:focus-visible { outline-color: var(--color-app-bg); }
+
+@media (hover: hover) {
+  .header a:hover, .landing .reset:hover, .details a:hover { color: white; }
+  .landing .primary:hover { color: #111417; background: white; }
+  .meal:hover { background: #20252a; }
+  .meal:hover .mark { border-color: var(--color-accent); }
+  .end a:hover { text-decoration: underline; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing :is(a, button) { transition: background 160ms, color 160ms; }
+  .bar span { transition: width 220ms; }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .demo, .details { gap: 0 4vw; }
+  .landing .meal { gap: 9px; grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .mark { width: 31px; height: 31px; }
+  .nutrients { gap: 12px; }
+  .nutrients small { font-size: 13px; }
+  .head { margin-bottom: 8px; }
+  .state, .label { font-size: 13px; }
+  .intro { font-size: 16px; margin-bottom: 16px; }
+}
+
+@media (max-width: 860px) {
+  .header, .main, .end { max-width: 580px; }
+  .header { padding: calc(12px + env(safe-area-inset-top)) 0 12px; }
+  .header .explain { display: none; }
+  .header .brand { font-size: clamp(19px, 5.1vw, 25px); }
+  .header .links { gap: 16px; }
+  .header a { font-size: 14px; }
+  .landing .primary { min-height: 44px; padding: 0 16px; }
+  .demo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title head" "dial dial" "dinner dinner" "intro intro" "meals meals";
+    padding: 22px 0 32px;
+    column-gap: 4px;
+  }
+  .demo h1 { font-size: clamp(34px, 10.3vw, 58px); margin: 0 0 0 0.025em; align-self: center; }
+  .head { justify-content: end; margin: 0; }
+  .head .label { font-size: 12px; letter-spacing: 0.05em; gap: 7px; }
+  .landing .reset { width: 44px; }
+  .reset span { display: none; }
+  .landing .reset svg { width: 19px; }
+  .instrument { margin-top: 16px; }
+  .nutrients { margin-top: 22px; gap: 18px; }
+  .nutrients .label { font-size: 12px; }
+  .nutrients strong { font-size: 23px; }
+  .nutrients small { font-size: 13px; }
+  .bar { height: 12px; margin-top: 4px; }
+  .landing .dinner { min-height: 52px; font-size: 16px; margin-top: 22px; }
+  .intro { margin: 14px auto 20px; text-align: center; font-size: 15px; text-wrap: balance; }
+  .landing .meal { gap: 12px; padding: 16px 0; grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .mark { width: 32px; height: 32px; }
+  .state { font-size: 13px; }
+  .name { font-size: 18px; }
+  .strip { margin-top: 8px; }
+  .details { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .details p { margin: 14px 0 8px; }
+  .end { display: grid; }
+  .end .links { justify-content: flex-start; }
+  .rule { margin-right: 0; }
+}
+
+@media (max-width: 520px) {
+  .head .label::before { display: none; }
+  .head { gap: 3px; margin-right: -8px; }
+  .calc .label { font-size: 13px; letter-spacing: 0.06em; }
+  .rule, .value { font-size: 14px; }
+  .summary { font-size: 16px; }
+}
+
+@container (max-width: 470px) {
+  .header .primary svg, .header .suffix { display: none; }
+}
+
+@container (max-width: 335px) {
+  .header .links { gap: 10px; }
+  .header .primary { padding: 0 11px; }
+  .header a { font-size: 13px; }
+  .header .brand { font-size: 17px; }
+  .demo { padding-top: 12px; }
+  .demo h1 { font-size: 10.4cqi; }
+  .head { gap: 0; }
+  .head .label, .nutrients .label { font-size: 11px; }
+  .instrument { margin-top: 8px; }
+  .nutrients { gap: 10px; margin-top: 16px; }
+  .nutrients strong { font-size: 20px; }
+  .nutrients small { font-size: 12px; }
+  .bar { height: 10px; }
+  .landing .dinner { min-height: 48px; margin-top: 16px; padding: 0 15px; }
+  .dinner span:last-child { font-size: 14px; }
+  .intro { font-size: 14px; margin: 12px auto 16px; }
+  .name { font-size: 16px; }
+  .state { font-size: 12px; }
+  .landing .meal { gap: 8px; }
+  .calc { gap: 6px; flex-wrap: wrap; }
+  .calc .label, .rule { font-size: 12px; }
+}
+
+@container (max-width: 279px) {
+  .header .brand { font-size: 15px; }
+  .header .primary { display: none; }
+  .landing .dinner { font-size: 14px; padding: 0 10px; }
+  .dinner span:last-child { font-size: 13px; }
+  .head .label { max-width: 7ch; }
+  .nutrients { gap: 8px; }
+  .nutrients small { font-size: 11px; }
+  .nutrients strong { font-size: 18px; }
+}

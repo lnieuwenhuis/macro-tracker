@@ -1,3 +1,4 @@
+import styles from "@/components/admin-pace.module.css";
 import type { Metadata } from "next";
 
 import { AdminAiBenchmarkClient } from "@/components/admin-ai-benchmark-client";
@@ -16,10 +17,10 @@ export default async function AdminAiBenchmarkPage() {
   const currentModel = getConfiguredFoodPhotoModel();
 
   return (
-    <div className="space-y-6">
+    <div className={styles.column}>
       <AdminSection
-        title="AI Model Benchmark"
-        description="Compare a candidate vision model against the configured production food-photo model."
+        title="Compare models"
+        description="Run the same food photos through a candidate model and the current model."
       >
         <AdminAiBenchmarkClient currentModel={currentModel} />
       </AdminSection>

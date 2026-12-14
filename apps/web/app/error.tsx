@@ -19,8 +19,8 @@ export default function Error({
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--color-app-bg)] px-4 py-16 text-[var(--color-ink)]">
-      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-6 text-center shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-danger)]/10 text-[var(--color-danger)]">
+      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-6 text-center shadow-sm">
+        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[var(--color-danger)]/10 text-[var(--color-danger)]">
           <svg
             width="24"
             height="24"
@@ -53,14 +53,14 @@ export default function Error({
           <button
             type="button"
             onClick={reset}
-            className="flex-1 rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5"
+            className="flex-1 rounded-md bg-[var(--color-accent)] px-4 py-3 text-sm font-semibold text-[var(--color-on-accent)] shadow-sm transition hover:-translate-y-0.5"
           >
             Try again
           </button>
           <Link
             prefetch={false}
             href="/"
-            className="flex-1 rounded-full border border-[var(--color-border-strong)] px-4 py-2 text-sm font-semibold text-[var(--color-muted-strong)] transition hover:text-[var(--color-ink)]"
+            className="flex-1 rounded-md border border-[var(--color-border-strong)] px-4 py-3 text-sm font-semibold text-[var(--color-muted-strong)] transition hover:text-[var(--color-ink)]"
           >
             Back to home
           </Link>

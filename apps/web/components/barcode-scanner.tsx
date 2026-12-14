@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { lookupBarcode, type OpenFoodFactsProduct } from "@/lib/openfoodfacts";
+import styles from "./capture.module.css";
+import { CloseButton } from "./close-button";
 import { ModalSurface } from "./modal-surface";
 import { OverlayPortal } from "./overlay-portal";
 
@@ -34,6 +36,8 @@ export function BarcodeScanner({
   const onNotFoundRef = useRef(onNotFound);
   onNotFoundRef.current = onNotFound;
 
+  const [manual, setManual] = useState(false);
+  const [manualCode, setManualCode] = useState("");
   const [status, setStatus] = useState<ScannerStatus>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   // Kept so an auth failure can retry the same code without rescanning.
@@ -42,8 +46,7 @@ export function BarcodeScanner({
 
   useEffect(() => {
     // Set on setup as well as cleared on cleanup: React StrictMode runs
-    // setup → cleanup → setup in development, and without this the second
-    // setup would leave retryBarcodeLookup permanently short-circuiting.
+    // setup → cleanup → setup in development, so retries must be re-enabled.
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -62,8 +65,7 @@ export function BarcodeScanner({
     setErrorMessage(LOOKUP_AUTH_MESSAGE);
   }
 
-  async function retryBarcodeLookup() {
-    const barcode = failedBarcode;
+  async function submitBarcode(barcode: string | null) {
     if (!barcode) {
       return;
     }
@@ -91,6 +93,8 @@ export function BarcodeScanner({
   }
 
   useEffect(() => {
+    if (manual) return;
+
     let cancelled = false;
     let isProcessing = false;
     let stream: MediaStream | null = null;
@@ -135,6 +139,12 @@ export function BarcodeScanner({
         const reader = new BrowserMultiFormatReader(hints, {
           delayBetweenScanAttempts: 80,
         });
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setStatus("error");
+          setErrorMessage("Camera access is unavailable in this browser. You can enter the barcode below.");
+          return;
+        }
 
         // Acquire the stream ourselves: ZXing 0.1.x globally retains streams created through decodeFromConstraints.
         stream = await navigator.mediaDevices.getUserMedia({
@@ -215,128 +225,121 @@ export function BarcodeScanner({
       lookupController.abort();
       stopScanning();
     };
-  }, []);
+  }, [manual]);
+
+  const validCode = /^[0-9]{4,20}$/.test(manualCode);
+  const busy = status === "looking-up";
+  const showCamera = !manual && (status === "loading" || status === "scanning");
+
+  function switchInput() {
+    setManual(!manual);
+    setStatus("loading");
+    setErrorMessage(null);
+  }
 
   return (
     <OverlayPortal>
+      <div className={styles.backdrop} aria-hidden="true" onClick={onClose} />
       <ModalSurface
         ariaLabel="Barcode scanner"
         onClose={onClose}
-        className="fixed inset-0 z-50 bg-black outline-none"
+        className={styles.panel}
       >
-        <video
-          ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover"
-          autoPlay
-          playsInline
-          muted
-        />
-
-        {/* Darkened overlay with a transparent scanning cutout via box-shadow */}
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center">
-          <div
-            className="relative"
-            style={{
-              width: 284,
-              height: 164,
-              boxShadow: "0 0 0 9999px rgba(0,0,0,0.60)",
-            }}
-          >
-            <span className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-white/90" />
-            <span className="absolute right-0 top-0 h-6 w-6 border-r-2 border-t-2 border-white/90" />
-            <span className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-white/90" />
-            <span className="absolute bottom-0 right-0 h-6 w-6 border-b-2 border-r-2 border-white/90" />
-
-            {status === "scanning" && (
-              <div className="scan-line absolute inset-x-2 h-px bg-[var(--color-accent)] opacity-80 shadow-[0_0_6px_1px_var(--color-accent)]" />
-            )}
-          </div>
-
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-8 flex min-h-[56px] flex-col items-center gap-3 px-8 text-center"
-          >
-            {status === "loading" && (
-              <p className="text-sm text-white/60">Starting camera…</p>
-            )}
-            {status === "scanning" && (
-              <p className="text-sm text-white/70">
-                Point the barcode at the frame
-              </p>
-            )}
-            {status === "looking-up" && (
-              <p className="text-sm font-medium text-white">
-                Looking up product…
-              </p>
-            )}
-            {status === "error" && (
-              <>
-                {/* Fixed light red, not --color-danger: this overlay is always
-                    black, so the themed token can drop below contrast. */}
-                <p className="text-sm text-red-400">
-                  {errorMessage ?? "Could not access camera."}
-                </p>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-xl bg-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/30"
-                >
-                  Go back
-                </button>
-              </>
-            )}
-            {status === "auth-error" && (
-              <>
-                <p className="text-sm text-red-400">
-                  {errorMessage ?? LOOKUP_AUTH_MESSAGE}
-                </p>
-                <div className="flex items-center gap-2">
-                  <a
-                    href="/login"
-                    className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/85"
-                  >
-                    Sign in
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => void retryBarcodeLookup()}
-                    className="rounded-xl bg-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/30"
-                  >
-                    Retry
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="rounded-xl bg-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/30"
-                  >
-                    Go back
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+        <div className={styles.heading}>
+          <h2>Barcode scanner</h2>
+          <CloseButton onClick={onClose} label="Close scanner" />
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
-          aria-label="Close scanner"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <line x1="4" y1="4" x2="14" y2="14" />
-            <line x1="14" y1="4" x2="4" y2="14" />
-          </svg>
-        </button>
+        <div className="space-y-4">
+          {showCamera && (
+            <div className="relative grid h-[clamp(128px,38dvh,340px)] place-items-center overflow-hidden rounded-lg bg-black">
+              <video
+                ref={videoRef}
+                className="absolute inset-0 h-full w-full object-cover"
+                autoPlay
+                playsInline
+                muted
+              />
+              <div
+                aria-hidden="true"
+                className="relative h-1/2 w-4/5 text-white shadow-[0_0_0_999px_rgba(0,0,0,0.6)]"
+              >
+                <span className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2" />
+                <span className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2" />
+                <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2" />
+                <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2" />
+                {status === "scanning" && (
+                  <span className="scan-line absolute inset-x-1 top-1/2 h-0.5 bg-[#ff6044] motion-reduce:animate-none" />
+                )}
+              </div>
+            </div>
+          )}
+
+          <div role="status" aria-live="polite" className="text-center text-sm text-[var(--color-muted)]">
+            {showCamera && (status === "loading" ? "Starting camera…" : "Point the barcode at the frame")}
+            {busy && "Looking up product…"}
+            {errorMessage && <p className="text-[var(--color-danger)]">{errorMessage}</p>}
+          </div>
+
+          {status === "auth-error" ? (
+            <div className="grid grid-cols-2 gap-2">
+              <a href="/login" className={`${styles.primary} grid min-h-11 place-items-center`}>
+                Sign in
+              </a>
+              <button
+                type="button"
+                onClick={() => void submitBarcode(failedBarcode)}
+                className={styles.secondary}
+              >
+                Retry
+              </button>
+            </div>
+          ) : !busy && (
+            <>
+              {manual && (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (validCode) void submitBarcode(manualCode);
+                  }}
+                  className="space-y-3"
+                >
+                  <label className="block">
+                    <span className={styles.kicker}>Barcode number</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      value={manualCode}
+                      onChange={(event) => setManualCode(event.target.value.replace(/\s/g, ""))}
+                      className={`${styles.field} mt-1 font-mono`}
+                      aria-describedby="barcode-format"
+                    />
+                  </label>
+                  <p id="barcode-format" className="text-sm text-[var(--color-muted)]">
+                    Enter 4 to 20 digits, including any leading zeros.
+                  </p>
+                  <button
+                    className={styles.primary}
+                    type="submit"
+                    disabled={!validCode}
+                  >
+                    Look up product
+                  </button>
+                </form>
+              )}
+              <button type="button" className={styles.secondary} onClick={switchInput}>
+                {manual ? "Use camera" : "Enter barcode manually"}
+              </button>
+            </>
+          )}
+
+          {(status === "error" || status === "auth-error") && (
+            <button type="button" onClick={onClose} className={styles.secondary}>
+              Go back
+            </button>
+          )}
+        </div>
       </ModalSurface>
     </OverlayPortal>
   );

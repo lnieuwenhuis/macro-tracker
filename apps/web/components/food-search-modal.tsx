@@ -14,6 +14,7 @@ import { buildMealEntryCopyInput } from "@/lib/meal-entry-copy";
 import { createClientMutationIdStore } from "@/lib/client-mutation-id";
 import { getLocalDateString } from "@/lib/startup-date";
 import { useCopiedFlash } from "@/lib/use-copied-flash";
+import styles from "./capture.module.css";
 import { CompactModal } from "./compact-modal";
 
 type FoodSearchModalProps = {
@@ -209,10 +210,11 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search all logged days"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search all logged days..."
-            className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] py-2.5 pl-9 pr-9 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+            className={`${styles.field} ${styles.search}`}
           />
           {isSearching && (
             <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
@@ -222,7 +224,7 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
         </div>
 
         {visibleError && (
-          <p className="mb-3 rounded-xl border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
+          <p className="mb-3 rounded-lg border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
             {visibleError}
           </p>
         )}
@@ -240,20 +242,20 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
         )}
 
         {visibleProducts.length > 0 && (
-          <div className="mb-4 space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
+          <div className="mb-4">
+            <p className={styles.kicker}>
               Products
             </p>
             {visibleProducts.map((product) => (
               <div
                 key={product.id}
-                className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-subtle)] px-3 py-2.5"
+                className={styles.result}
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
+                  <p className={styles.resultName}>
                     {product.name}
                   </p>
-                  <p className="text-[10px] text-[var(--color-muted)]">
+                  <p className={styles.facts}>
                     {product.brand || product.scope} · {product.caloriesPer100} kcal / 100
                   </p>
                 </div>
@@ -261,7 +263,7 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
                   type="button"
                   onClick={() => handleAddProduct(product)}
                   disabled={copyingId === product.id || copiedIds.has(product.id)}
-                  className="rounded-lg bg-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-70"
+                  className={styles.smallAction}
                 >
                   {copiedIds.has(product.id) ? "Added" : "Add"}
                 </button>
@@ -271,7 +273,8 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
         )}
 
         {visibleResults.length > 0 && (
-          <div className="space-y-2">
+          <div>
+            <p className={styles.kicker}>Food log</p>
             {visibleResults.map((entry) => {
               const isCopying = copyingId === entry.id;
               const isCopied = copiedIds.has(entry.id);
@@ -279,20 +282,20 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
               return (
                 <div
                   key={entry.id}
-                  className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-subtle)] px-3 py-2.5"
+                  className={styles.result}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--color-ink)]">
+                    <p className={styles.resultName}>
                       {entry.label}
                     </p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                      <span className="text-[10px] font-medium text-[var(--color-muted)]">
+                    <div className={styles.facts}>
+                      <span className="text-xs font-medium text-[var(--color-muted)]">
                         {formatSelectedDateWithYear(entry.date)}
                       </span>
-                      <span className="text-[10px] font-semibold text-[var(--color-bar-protein)]">P {entry.proteinG}g</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-bar-carbs)]">C {entry.carbsG}g</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-bar-fat)]">F {entry.fatG}g</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-muted)]">{entry.caloriesKcal} kcal</span>
+                      <span className="text-xs font-semibold text-[var(--color-bar-protein)]">P {entry.proteinG}g</span>
+                      <span className="text-xs font-semibold text-[var(--color-bar-carbs)]">C {entry.carbsG}g</span>
+                      <span className="text-xs font-semibold text-[var(--color-bar-fat)]">F {entry.fatG}g</span>
+                      <span className="text-xs font-semibold text-[var(--color-muted)]">{entry.caloriesKcal} kcal</span>
                     </div>
                   </div>
 
@@ -301,14 +304,14 @@ export function FoodSearchModal({ onClose, onViewDate, onEntrySaved }: FoodSearc
                       type="button"
                       onClick={() => handleCopyToToday(entry)}
                       disabled={isCopying || isCopied}
-                      className="rounded-lg border border-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-70"
+                      className={styles.smallAction}
                     >
                       {isCopied ? "Added ✓" : isCopying ? "Adding…" : "Add today"}
                     </button>
                     <button
                       type="button"
                       onClick={() => onViewDate(entry.date)}
-                      className="rounded-lg bg-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-white transition hover:-translate-y-0.5"
+                      className={styles.secondary}
                     >
                       View day
                     </button>

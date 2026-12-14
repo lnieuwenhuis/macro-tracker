@@ -7,22 +7,7 @@ import type {
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-const ADMIN_FILTER_CONTROL_CLASS =
-  "rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-4 py-3 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]";
-const ADMIN_FILTER_BUTTON_CLASS =
-  "rounded-2xl bg-[var(--color-accent)] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90";
-
-function roleStyles(role: AdminRole) {
-  if (role === "owner") {
-    return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
-  }
-
-  if (role === "admin") {
-    return "bg-sky-500/15 text-sky-700 dark:text-sky-300";
-  }
-
-  return "bg-[var(--color-card-muted)] text-[var(--color-muted-strong)]";
-}
+import styles from "./admin-pace.module.css";
 
 // Built once: constructing an Intl formatter is costly relative to formatting with one, and this runs per table row.
 const adminTimestampFormat = new Intl.DateTimeFormat("en-US", {
@@ -42,9 +27,7 @@ export function formatAdminTimestamp(value: string) {
 
 export function AdminRoleBadge({ role }: { role: AdminRole }) {
   return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] ${roleStyles(role)}`}
-    >
+    <span className={styles.tag} data-role={role}>
       {role}
     </span>
   );
@@ -57,15 +40,12 @@ export function AdminNotice({
   tone?: "info" | "success" | "error";
   children: ReactNode;
 }) {
-  const toneClass =
-    tone === "success"
-      ? "border-[var(--color-success)]/30 bg-[var(--color-success)]/10 text-[var(--color-success)]"
-      : tone === "error"
-        ? "border-[var(--color-danger)]/30 bg-[var(--color-danger)]/10 text-[var(--color-danger)]"
-        : "border-[var(--color-border)] bg-[var(--color-surface-strong)] text-[var(--color-muted-strong)]";
-
   return (
-    <div className={`rounded-2xl border px-4 py-3 text-sm ${toneClass}`}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={styles.notice}
+      data-tone={tone}
+    >
       {children}
     </div>
   );
@@ -81,13 +61,13 @@ export function AdminStatCard({
   sub?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4 shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-        {label}
-      </p>
-      <p className="mt-2 text-3xl font-bold text-[var(--color-ink)]">{value}</p>
-      {sub ? <p className="mt-1 text-sm text-[var(--color-muted)]">{sub}</p> : null}
-    </div>
+    <dl className={styles.stat}>
+      <dt>{label}</dt>
+      <dd>
+        {value}
+        {sub ? <small>{sub}</small> : null}
+      </dd>
+    </dl>
   );
 }
 
@@ -103,17 +83,15 @@ export function AdminSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5 shadow-[0_12px_30px_rgba(0,0,0,0.05)] sm:p-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <section className={styles.section}>
+      <div className={styles.sectionHeader}>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-ink)]">{title}</h2>
-          {description ? (
-            <p className="mt-1 text-sm text-[var(--color-muted)]">{description}</p>
-          ) : null}
+          <h2>{title}</h2>
+          {description ? <p>{description}</p> : null}
         </div>
-        {action ? <div>{action}</div> : null}
+        {action}
       </div>
-      <div className="mt-5">{children}</div>
+      {children}
     </section>
   );
 }
@@ -131,13 +109,13 @@ export function AdminAuditEventCard({
       : "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between";
 
   return (
-    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-4 py-3">
+    <div className={styles.rule}>
       <div className={contentClass}>
         <div>
           <Link
             prefetch={false}
             href={`/admin/audit/${event.id}`}
-            className="font-semibold text-[var(--color-ink)] underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-[var(--color-ink)] underline-offset-4 hover:underline"
           >
             {event.action}
           </Link>
@@ -166,12 +144,11 @@ export function AdminBarcodeProductRow({
   detail?: "compact" | "full";
   timestamp?: "created" | "updated";
 }) {
-  const timestampValue =
-    timestamp === "updated" ? product.updatedAt : product.createdAt;
+  const timestampValue = timestamp === "updated" ? product.updatedAt : product.createdAt;
 
   return (
     <tr>
-      <td className="py-3 pr-4">
+      <td>
         <Link
           prefetch={false}
           href={`/admin/barcodes/${product.id}`}
@@ -180,33 +157,31 @@ export function AdminBarcodeProductRow({
           {product.name}
         </Link>
         {detail === "full" && product.brand ? (
-          <p className="mt-1 text-xs text-[var(--color-muted)]">
-            {product.brand}
-          </p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">{product.brand}</p>
         ) : null}
       </td>
-      <td className="py-3 pr-4 font-mono text-xs text-[var(--color-muted)]">
+      <td data-label="Barcode" className="font-mono text-xs">
         {product.barcode}
       </td>
-      <td className="py-3 pr-4 text-[var(--color-muted)]">
-        <span>{product.sourceProvider ?? product.source}</span>
-        {detail === "full" && product.sourceConfidence != null ? (
-          <span className="ml-1 text-xs">
-            ({Math.round(product.sourceConfidence * 100)}%)
-          </span>
-        ) : null}
-        {detail === "full" && product.submittedByUserId ? (
-          <p className="mt-1 font-mono text-[10px]">
-            {product.submittedByUserId}
-          </p>
-        ) : null}
+      <td data-label="Source">
+        <div>
+          <span>{product.sourceProvider ?? product.source}</span>
+          {detail === "full" && product.sourceConfidence != null ? (
+            <span className="ml-1 text-xs">
+              ({Math.round(product.sourceConfidence * 100)}%)
+            </span>
+          ) : null}
+          {detail === "full" && product.submittedByUserId ? (
+            <p className="mt-1 font-mono text-[10px]">{product.submittedByUserId}</p>
+          ) : null}
+        </div>
       </td>
-      <td className="py-3 pr-4">
-        <span className="rounded-full bg-[var(--color-card-muted)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
+      <td data-label="Status">
+        <span className={styles.tag} data-status={product.deletedAt ? "deleted" : "active"}>
           {product.deletedAt ? "deleted" : "active"}
         </span>
       </td>
-      <td className="py-3 text-[var(--color-muted)]">
+      <td data-label={timestamp === "updated" ? "Updated" : "Created"}>
         {formatAdminTimestamp(timestampValue)}
       </td>
     </tr>
@@ -216,18 +191,16 @@ export function AdminBarcodeProductRow({
 export function AdminFilterInput({ className = "", ...props }: ComponentProps<"input">) {
   return (
     <input
+      aria-label={props.placeholder}
       {...props}
-      className={`${ADMIN_FILTER_CONTROL_CLASS}${className ? ` ${className}` : ""}`}
+      className={`${styles.control}${className ? ` ${className}` : ""}`}
     />
   );
 }
 
 export function AdminFilterSelect({ className = "", ...props }: ComponentProps<"select">) {
   return (
-    <select
-      {...props}
-      className={`${ADMIN_FILTER_CONTROL_CLASS}${className ? ` ${className}` : ""}`}
-    />
+    <select {...props} className={`${styles.control}${className ? ` ${className}` : ""}`} />
   );
 }
 
@@ -240,7 +213,7 @@ export function AdminFilterSubmitButton({
     <button
       {...props}
       type={props.type ?? "submit"}
-      className={`${ADMIN_FILTER_BUTTON_CLASS}${className ? ` ${className}` : ""}`}
+      className={`${styles.action}${className ? ` ${className}` : ""}`}
     >
       {children}
     </button>
@@ -274,32 +247,55 @@ export function AdminPaginationLinks({
   };
 
   return (
-    <div className="mt-5 flex items-center justify-between text-sm">
-      <Link
-        prefetch={false}
-        href={buildHref(Math.max(1, pagination.page - 1))}
-        className={`rounded-full border px-4 py-2 font-semibold ${
-          pagination.page <= 1
-            ? "pointer-events-none border-[var(--color-border)] text-[var(--color-muted)] opacity-50"
-            : "border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-        }`}
-      >
-        Previous
-      </Link>
-      <p className="text-[var(--color-muted)]">
+    <nav className={styles.pagination} aria-label="Pagination">
+      {pagination.page > 1 ? (
+        <Link
+          prefetch={false}
+          href={buildHref(pagination.page - 1)}
+          className={styles.secondary}
+        >
+          Previous
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={styles.secondary}>
+          Previous
+        </span>
+      )}
+      <p>
         Page {pagination.page} of {pagination.totalPages}
       </p>
-      <Link
-        prefetch={false}
-        href={buildHref(Math.min(pagination.totalPages, pagination.page + 1))}
-        className={`rounded-full border px-4 py-2 font-semibold ${
-          pagination.page >= pagination.totalPages
-            ? "pointer-events-none border-[var(--color-border)] text-[var(--color-muted)] opacity-50"
-            : "border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-card-muted)]"
-        }`}
-      >
-        Next
-      </Link>
+      {pagination.page < pagination.totalPages ? (
+        <Link
+          prefetch={false}
+          href={buildHref(pagination.page + 1)}
+          className={styles.secondary}
+        >
+          Next
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={styles.secondary}>
+          Next
+        </span>
+      )}
+    </nav>
+  );
+}
+
+export function AdminMeter({
+  value,
+  alternate = false,
+}: {
+  value: number;
+  alternate?: boolean;
+}) {
+  return (
+    <div className={styles.meter} aria-hidden="true">
+      <div
+        style={{
+          width: `${Math.min(1, Math.max(0, value)) * 100}%`,
+          background: alternate ? "var(--color-bar-protein)" : "var(--color-accent)",
+        }}
+      />
     </div>
   );
 }

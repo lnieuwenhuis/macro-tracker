@@ -26,6 +26,8 @@ import {
   ModalChunkFallback,
   OverlayBackdropFallback,
 } from "./modal-chunk-fallback";
+import { LibraryHeading } from "./library-hub-nav";
+import styles from "./planning.module.css";
 import { RecipeTotalsBar } from "./recipe-totals-bar";
 import { useTemplateMutations } from "./use-template-mutations";
 
@@ -386,112 +388,92 @@ export function RecipeBuilderShell({
     );
   }
 
+  const title = mode === "create" ? "New Recipe" : "Edit Recipe";
   const content = (
     <>
-      <div ref={formRef} className="space-y-5">
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
-          <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
-              Recipe Name
-            </span>
-            <input
-              type="text"
-              value={label}
-              disabled={isPending}
-              onChange={(e) => { setLabel(e.target.value); clearError(); }}
-              placeholder="Pasta bolognese, overnight oats..."
-              className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-              autoFocus={mode === "create"}
-            />
-          </label>
-          <label className="mt-3 block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
-              Portions
-            </span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min="1"
-              max="999"
-              step="1"
-              name="portions"
-              ref={portionsRef}
-              value={portions}
-              disabled={isPending}
-              onChange={(e) => { setPortions(e.target.value); clearError(); }}
-              className="w-28 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
-            />
-          </label>
-          <label className="mt-3 block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-strong)]">
-              Cooked weight
-            </span>
-            <div className="relative w-36">
+      <div ref={formRef} className={styles.page}>
+        <div className={styles.editor}>
+          <div className={styles.column}>
+            <label>
+              <span className={styles.fieldName}>Recipe Name</span>
               <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="1"
-                name="totalCookedWeightG"
-                ref={cookedWeightRef}
-                value={totalCookedWeightG}
+                type="text"
+                value={label}
                 disabled={isPending}
-                onChange={(e) => { setTotalCookedWeightG(e.target.value); clearError(); }}
-                placeholder="Optional"
-                className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2.5 pr-9 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                onChange={(e) => { setLabel(e.target.value); clearError(); }}
+                placeholder="Pasta bolognese, overnight oats..."
+                autoFocus={mode === "create"}
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-muted)]">g</span>
+            </label>
+            <div className={styles.fields}>
+              <label>
+                <span className={styles.fieldName}>Portions</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="999"
+                  step="1"
+                  name="portions"
+                  ref={portionsRef}
+                  value={portions}
+                  disabled={isPending}
+                  onChange={(e) => { setPortions(e.target.value); clearError(); }}
+                />
+              </label>
+              <label>
+                <span className={styles.fieldName}>Cooked weight (g)</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="1"
+                  name="totalCookedWeightG"
+                  ref={cookedWeightRef}
+                  value={totalCookedWeightG}
+                  disabled={isPending}
+                  onChange={(e) => { setTotalCookedWeightG(e.target.value); clearError(); }}
+                  placeholder="Optional"
+                />
+              </label>
             </div>
-          </label>
-        </section>
-
-        <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-              Ingredients
-            </h2>
-            <AddFoodButton
-              onCustom={addEmptyIngredient}
-              onPreset={() => {
-                setPresetError(null);
-                setShowPresetsModal(true);
-              }}
-              onScan={() => {
-                setScanResult(null);
-                setNotFoundBarcode(null);
-                setShowScanner(true);
-              }}
-            />
           </div>
-
-          {ingredients.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-shell-panel)] px-5 py-8 text-center">
-              <p className="text-sm text-[var(--color-muted)]">
-                No ingredients yet — add one to get started.
-              </p>
-              <div className="mt-3 flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPresetError(null);
-                    setShowPresetsModal(true);
-                  }}
-                  className="rounded-full border border-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5"
-                >
-                  From template
-                </button>
-                <button
-                  type="button"
-                  onClick={addEmptyIngredient}
-                  className="rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5"
-                >
-                  Add custom
-                </button>
-              </div>
+          <section className={styles.ingredients}>
+            <div className={styles.heading}>
+              <h2>Ingredients</h2>
+              <AddFoodButton
+                onCustom={addEmptyIngredient}
+                onPreset={() => {
+                  setPresetError(null);
+                  setShowPresetsModal(true);
+                }}
+                onScan={() => {
+                  setScanResult(null);
+                  setNotFoundBarcode(null);
+                  setShowScanner(true);
+                }}
+              />
             </div>
-          ) : null}
-
-          <div className="space-y-3">
+            {ingredients.length === 0 && (
+              <div>
+                <p className={styles.meta}>Add your first ingredient to calculate nutrition.</p>
+                <div className={`${styles.actions} mt-3`}>
+                  <button
+                    className={styles.secondary}
+                    type="button"
+                    onClick={() => {
+                      setPresetError(null);
+                      setShowPresetsModal(true);
+                    }}
+                  >
+                    From template
+                  </button>
+                  <button className={styles.secondary} type="button" onClick={addEmptyIngredient}>
+                    Add custom
+                  </button>
+                </div>
+              </div>
+            )}
             {ingredients.map((ing) => (
               <IngredientCard
                 key={ing.clientId}
@@ -502,46 +484,42 @@ export function RecipeBuilderShell({
                 onDuplicate={duplicateIngredient}
               />
             ))}
+            {ingredients.length > 0 && (
+              <button type="button" className={styles.secondary} onClick={addEmptyIngredient} disabled={isPending}>
+                <span aria-hidden="true">＋</span> Add custom
+              </button>
+            )}
+          </section>
+          <div className={styles.column}>
+            {ingredients.length > 0 && (
+              <RecipeTotalsBar
+                totalProteinG={recipeTotals.proteinG}
+                totalCarbsG={recipeTotals.carbsG}
+                totalFatG={recipeTotals.fatG}
+                totalCaloriesKcal={recipeTotals.caloriesKcal}
+                portions={parsedPortions}
+              />
+            )}
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <div className={styles.actions}>
+              <button type="button" className={styles.primary} disabled={isPending} onClick={handleSave}>
+                {isPending ? "Saving..." : mode === "edit" ? "Update Recipe" : "Save Recipe"}
+              </button>
+              <button
+                type="button"
+                className={styles.secondary}
+                disabled={isPending}
+                onClick={() => {
+                  const href = `/recipes?date=${selectedDate}`;
+                  prepareNavigationMotion(href, "screen");
+                  router.push(href);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
-        </section>
-
-        {ingredients.length > 0 && (
-          <RecipeTotalsBar
-            totalProteinG={recipeTotals.proteinG}
-            totalCarbsG={recipeTotals.carbsG}
-            totalFatG={recipeTotals.fatG}
-            totalCaloriesKcal={recipeTotals.caloriesKcal}
-            portions={parsedPortions}
-          />
-        )}
-
-        {error ? (
-          <p className="rounded-xl border border-[var(--color-danger)]/20 bg-[var(--color-danger)]/8 px-3 py-2 text-sm text-[var(--color-danger)]">
-            {error}
-          </p>
-        ) : null}
-
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={handleSave}
-          className="w-full rounded-xl bg-[var(--color-accent)] px-4 py-3 text-sm font-semibold text-white transition-transform duration-150 hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
-        >
-          {isPending ? "Saving..." : mode === "edit" ? "Update Recipe" : "Save Recipe"}
-        </button>
-
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={() => {
-            const href = `/recipes?date=${selectedDate}`;
-            prepareNavigationMotion(href, "screen");
-            router.push(href);
-          }}
-          className="w-full rounded-xl border border-[var(--color-border-strong)] px-4 py-2.5 text-sm font-semibold text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
-        >
-          Cancel
-        </button>
+        </div>
       </div>
 
       {showPresetsModal && (
@@ -598,7 +576,15 @@ export function RecipeBuilderShell({
       userEmail={userEmail}
       canAccessAdmin={canAccessAdmin}
       selectedDate={selectedDate}
-      title={mode === "create" ? "New Recipe" : "Edit Recipe"}
+      title={title}
+      topBar={({ openSettings }) => (
+        <LibraryHeading
+          title={title}
+          selectedDate={selectedDate}
+          openSettings={openSettings}
+          userEmail={userEmail}
+        />
+      )}
       activeTab="recipes"
       todayStr={todayStr}
     >

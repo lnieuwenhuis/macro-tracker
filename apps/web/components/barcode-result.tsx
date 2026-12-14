@@ -13,6 +13,7 @@ import {
   roundToTwoDecimals,
 } from "@/lib/numbers";
 
+import styles from "./capture.module.css";
 import { CloseButton } from "./close-button";
 import { ModalSurface } from "./modal-surface";
 import { OverlayPortal } from "./overlay-portal";
@@ -159,36 +160,37 @@ function NotFoundForm({
 
   if (!showForm) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50">
         <div
-          className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/40"
           onClick={onClose}
         />
         <ModalSurface
           ariaLabel="Product not found"
           onClose={onClose}
-          className="relative z-10 mx-4 w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-6 shadow-2xl outline-none"
+          className={styles.panel}
         >
-          <h3 className="text-lg font-bold text-[var(--color-ink)]">
-            Product not found
-          </h3>
+          <div className={styles.heading}>
+            <h3>Product not found</h3>
+            <CloseButton onClick={onClose} />
+          </div>
           <p className="mt-2 text-sm text-[var(--color-muted)]">
             Barcode <span className="font-mono">{barcode}</span> wasn&apos;t
             found in any of our databases. Add it yourself so everyone can
             benefit!
           </p>
-          <div className="mt-5 flex gap-2">
+          <div className="mt-5 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={onScanAnother}
-              className="flex-1 rounded-xl border border-[var(--color-accent)] py-2.5 text-sm font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5"
+              className={styles.secondary}
             >
               Try again
             </button>
             <button
               type="button"
               onClick={() => setShowForm(true)}
-              className="flex-1 rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5"
+              className={styles.primary}
             >
               Add product
             </button>
@@ -199,9 +201,9 @@ function NotFoundForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+    <div className="fixed inset-0 z-50">
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40"
         onClick={() => {
           if (!isSaving) {
             onClose();
@@ -212,11 +214,11 @@ function NotFoundForm({
         ariaLabel="Add a product"
         onClose={onClose}
         dismissable={!isSaving}
-        className="relative z-10 mx-4 mb-4 w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] shadow-2xl outline-none sm:mb-0"
+        className={styles.panel}
       >
-        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
+        <div className={styles.heading}>
           <div>
-            <h3 className="text-base font-bold text-[var(--color-ink)]">
+            <h3>
               Add product
             </h3>
             <p className="text-xs text-[var(--color-muted)]">
@@ -234,35 +236,37 @@ function NotFoundForm({
           />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3 p-5">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="text-xs font-medium text-[var(--color-muted)]">
+            <label htmlFor="product-name" className="text-xs font-medium text-[var(--color-muted)]">
               Product name <span className="text-[var(--color-danger)]">*</span>
             </label>
             <input
+              id="product-name"
               type="text"
               required
               placeholder="e.g. Pindakaas"
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+              className={`${styles.field} mt-1`}
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[var(--color-muted)]">
+            <label htmlFor="product-brand" className="text-xs font-medium text-[var(--color-muted)]">
               Brand
             </label>
             <input
+              id="product-brand"
               type="text"
               placeholder="e.g. Calvé"
               value={form.brands}
               onChange={(e) => update("brands", e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+              className={`${styles.field} mt-1`}
             />
           </div>
 
-          <p className="pt-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted)]">
+          <p className={styles.kicker}>
             Nutrition per 100 g
           </p>
 
@@ -293,12 +297,14 @@ function NotFoundForm({
             ).map(({ field, label, color }) => (
               <div key={field}>
                 <label
+                  htmlFor={`product-${field}`}
                   className="text-xs font-medium"
                   style={{ color }}
                 >
                   {label}
                 </label>
                 <input
+                  id={`product-${field}`}
                   type="number"
                   inputMode="decimal"
                   min="0"
@@ -306,17 +312,18 @@ function NotFoundForm({
                   placeholder="0"
                   value={form[field]}
                   onChange={(e) => update(field, e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                  className={`${styles.field} mt-1`}
                 />
               </div>
             ))}
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[var(--color-muted)]">
+            <label htmlFor="default-serving" className="text-xs font-medium text-[var(--color-muted)]">
               Default serving size (g) — optional
             </label>
             <input
+              id="default-serving"
               type="number"
               inputMode="decimal"
               min="1"
@@ -324,28 +331,28 @@ function NotFoundForm({
               placeholder="e.g. 30"
               value={form.servingSizeG}
               onChange={(e) => update("servingSizeG", e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+              className={`${styles.field} mt-1`}
             />
           </div>
 
           {saveError && (
-            <p className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
+            <p role="alert" className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
               {saveError}
             </p>
           )}
 
-          <div className="flex gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2 pt-1">
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="flex-1 rounded-xl border border-[var(--color-border)] py-2.5 text-sm font-semibold text-[var(--color-ink)] transition hover:-translate-y-0.5"
+              className={styles.secondary}
             >
               Back
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="flex-1 rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-60"
+              className={styles.primary}
             >
               {isSaving ? "Saving…" : "Save product"}
             </button>
@@ -519,19 +526,19 @@ export function BarcodeResult({
 
   return (
     <OverlayPortal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50">
         <div
-          className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/40"
           onClick={onClose}
         />
         <ModalSurface
           ariaLabel="Scanned product"
           onClose={onClose}
-          className="relative z-10 mx-4 w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-6 shadow-2xl outline-none"
+          className={styles.panel}
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className={`${styles.heading} ${styles.productHeading}`}>
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-lg font-bold text-[var(--color-ink)]">
+              <h3>
                 {displayProduct.name}
               </h3>
               {displayProduct.brands && (
@@ -543,7 +550,7 @@ export function BarcodeResult({
             <button
               type="button"
               onClick={isEditing ? cancelEditing : startEditing}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition ${
                 isEditing
                   ? "bg-[var(--color-accent)]/15 text-[var(--color-accent)]"
                   : "text-[var(--color-muted)] hover:text-[var(--color-accent)]"
@@ -564,42 +571,41 @@ export function BarcodeResult({
                 <path d="M9.5 2.5l2 2L4 12H2v-2L9.5 2.5z" />
               </svg>
             </button>
-            <CloseButton
-              onClick={onClose}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:text-[var(--color-ink)]"
-            />
+            <CloseButton onClick={onClose} />
           </div>
 
           {!isEditing && (
             <div className="mt-4">
-              <label className="text-xs text-[var(--color-muted)]">
+              <label htmlFor="serving-size" className="text-xs text-[var(--color-muted)]">
                 Serving size (g)
               </label>
               <input
+                id="serving-size"
                 type="number"
                 inputMode="decimal"
                 step="1"
                 min="1"
                 value={servingG}
                 onChange={(e) => setServingG(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                className={`${styles.field} mt-1`}
               />
             </div>
           )}
 
           {isEditing && (
             <div className="mt-4">
-              <label className="text-xs text-[var(--color-muted)]">Name</label>
+              <label htmlFor="scanned-name" className="text-xs text-[var(--color-muted)]">Name</label>
               <input
+                id="scanned-name"
                 type="text"
                 value={edited.name}
                 onChange={(e) => updateEdited("name", e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+                className={`${styles.field} mt-1`}
               />
             </div>
           )}
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className={styles.nutrients}>
             {(
               [
                 {
@@ -638,9 +644,9 @@ export function BarcodeResult({
             ).map(({ field, label, unit, color, step, scaledValue }) => (
               <div
                 key={label}
-                className="rounded-xl border border-[var(--color-border)] px-3 py-2"
+                style={{ color }}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
+                <span className={styles.kicker}>
                   {label}
                 </span>
                 {isEditing ? (
@@ -650,7 +656,7 @@ export function BarcodeResult({
                     step={step}
                     value={edited[field]}
                     onChange={(e) => updateEdited(field, e.target.value)}
-                    className="mt-0.5 w-full bg-transparent text-lg font-bold tabular-nums outline-none"
+                    className="mt-1 w-full font-bold"
                     style={{ color }}
                     aria-label={`${label} in ${unit}`}
                   />
@@ -667,11 +673,11 @@ export function BarcodeResult({
           </div>
 
           {isEditing ? (
-            <p className="mt-2 text-[10px] text-[var(--color-muted)]">
+            <p className="mt-2 text-xs text-[var(--color-muted)]">
               Editing values directly. Serving size scaling is paused.
             </p>
           ) : (
-            <p className="mt-2 text-[10px] text-[var(--color-muted)]">
+            <p className="mt-2 text-xs text-[var(--color-muted)]">
               Values per {serving}g
               {serving !== 100
                 ? ` (per 100g: ${displayProduct.caloriesKcal} kcal)`
@@ -688,28 +694,28 @@ export function BarcodeResult({
             <button
               type="button"
               onClick={() => onAddToLog(valuesToSubmit())}
-              className="w-full rounded-xl bg-[var(--color-accent)] py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5"
+              className={styles.primary}
             >
               Add to log
             </button>
             {presetError ? (
-              <p className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
+              <p role="alert" className="rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] px-3 py-2 text-xs text-[var(--color-danger)]">
                 {presetError}
               </p>
             ) : null}
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={savedPreset || isSavingPreset}
                 onClick={() => void handleSavePreset()}
-                className="flex-1 rounded-xl border border-[var(--color-accent)] py-2.5 text-sm font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5 disabled:opacity-50"
+                className={styles.secondary}
               >
                 {savedPreset ? "Saved!" : isSavingPreset ? "Saving…" : "Save as template"}
               </button>
               <button
                 type="button"
                 onClick={onScanAnother}
-                className="flex-1 rounded-xl border border-[var(--color-border)] py-2.5 text-sm font-semibold text-[var(--color-ink)] transition hover:-translate-y-0.5"
+                className={styles.secondary}
               >
                 Scan another
               </button>

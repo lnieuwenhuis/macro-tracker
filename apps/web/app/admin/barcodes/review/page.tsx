@@ -1,3 +1,4 @@
+import styles from "@/components/admin-pace.module.css";
 import Link from "next/link";
 
 import {
@@ -6,6 +7,7 @@ import {
 } from "@macro-tracker/db";
 
 import {
+  AdminMeter,
   AdminNotice,
   AdminPaginationLinks,
   AdminSection,
@@ -40,29 +42,26 @@ export default async function AdminBarcodeReviewPage({
   });
 
   return (
-    <div className="space-y-6">
-      <AdminSection
-        title="Barcode Review Queue"
-        description="Computed moderation signals for shared barcode records that may need a closer look."
-      >
+    <div className={styles.column}>
+      <AdminSection title={`${queue.pagination.totalItems} flagged records`}>
         {queue.items.length === 0 ? (
           <AdminNotice>No barcode records currently match review rules.</AdminNotice>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-[11px] uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
+          <div className="mt-4">
+            <table className={styles.table}>
+              <thead>
                 <tr>
-                  <th className="pb-3 pr-4">Product</th>
-                  <th className="pb-3 pr-4">Reasons</th>
-                  <th className="pb-3 pr-4">Confidence</th>
-                  <th className="pb-3 pr-4">Revisions</th>
-                  <th className="pb-3">Last signal</th>
+                  <th>Product</th>
+                  <th>Reasons</th>
+                  <th>Confidence</th>
+                  <th>Revisions</th>
+                  <th>Last signal</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--color-border)]">
+              <tbody>
                 {queue.items.map((item) => (
                   <tr key={item.id}>
-                    <td className="py-3 pr-4">
+                    <td>
                       <Link
                         prefetch={false}
                         href={`/admin/barcodes/${item.id}`}
@@ -79,27 +78,27 @@ export default async function AdminBarcodeReviewPage({
                         </p>
                       ) : null}
                     </td>
-                    <td className="py-3 pr-4">
+                    <td data-label="Reasons">
                       <div className="flex flex-wrap gap-1.5">
                         {item.reviewReasons.map((reason) => (
-                          <span
-                            key={reason}
-                            className="rounded-full bg-[var(--color-card-muted)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-muted-strong)]"
-                          >
+                          <span key={reason} className={styles.tag}>
                             {reasonLabels[reason]}
                           </span>
                         ))}
                       </div>
                     </td>
-                    <td className="py-3 pr-4 text-[var(--color-muted)]">
-                      {item.sourceConfidence != null
-                        ? `${Math.round(item.sourceConfidence * 100)}%`
-                        : "-"}
+                    <td data-label="Confidence">
+                      {item.sourceConfidence != null ? (
+                        <div>
+                          {Math.round(item.sourceConfidence * 100)}%
+                          <AdminMeter value={item.sourceConfidence} />
+                        </div>
+                      ) : (
+                        "Unknown"
+                      )}
                     </td>
-                    <td className="py-3 pr-4 text-[var(--color-muted)]">
-                      {item.revisionCount30Days} in 30 days
-                    </td>
-                    <td className="py-3 text-[var(--color-muted)]">
+                    <td data-label="Revisions">{item.revisionCount30Days} in 30 days</td>
+                    <td data-label="Last signal">
                       {item.latestAuditAt
                         ? `${item.latestAuditAction ?? "audit"} - ${formatAdminTimestamp(
                             item.latestAuditAt,

@@ -28,6 +28,8 @@ import {
   OverlayBackdropFallback,
 } from "./modal-chunk-fallback";
 import { GymOverlapList } from "./gym-overlap-list";
+import { PaceDial } from "./pace-dial";
+import styles from "./pace-dashboard.module.css";
 import { QuickAddRail } from "./quick-add-rail";
 import { TransitionLink } from "./transition-link";
 import { useTemplateMutations } from "./use-template-mutations";
@@ -66,7 +68,7 @@ function prefetchModalChunks() {
 }
 
 const GROUP_INPUT_CLASS =
-  "min-w-0 flex-1 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]";
+  "min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-card-muted)] px-3 py-2 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]";
 
 type DashboardShellProps = {
   userEmail: string;
@@ -421,7 +423,7 @@ function CollectionLoadStateModal({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-4 rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white"
+              className="mt-4 min-h-11 rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)]"
             >
               Retry
             </button>
@@ -468,6 +470,7 @@ export function DashboardShell({
       return false;
     }
     pendingRef.current.add(clientId);
+    clearDraftError(clientId);
     setPendingClientIds((prev) => new Set(prev).add(clientId));
     return true;
   }
@@ -504,6 +507,7 @@ export function DashboardShell({
     dailySummary.mealGroups,
   );
   const [showGroupManager, setShowGroupManager] = useState(false);
+  const [groupByMeal, setGroupByMeal] = useState(false);
   const [newGroupLabel, setNewGroupLabel] = useState("");
   const [groupError, setGroupError] = useState<string | null>(null);
   const [groupMutationId, setGroupMutationId] = useState<string | null>(null);
@@ -719,10 +723,10 @@ export function DashboardShell({
     })();
   }
 
-  function addCustomDraft() {
+  function addCustomDraft(mealGroupId: string | null = null) {
     setDrafts((currentDrafts) => [
       ...currentDrafts,
-      createEmptyDraft(getNextSortOrder(currentDrafts), defaultEntryStatus),
+      { ...createEmptyDraft(getNextSortOrder(currentDrafts), defaultEntryStatus), mealGroupId },
     ]);
   }
 
@@ -1208,6 +1212,8 @@ export function DashboardShell({
 
   const groupedDraftSections = useMemo(
     () => {
+      if (!groupByMeal) return [{ group: null, drafts }];
+
       const knownGroupIds = new Set(localMealGroups.map((group) => group.id));
       const draftsByGroupId = new Map<string, MealDraft[]>();
       const ungroupedDrafts: MealDraft[] = [];
@@ -1234,7 +1240,7 @@ export function DashboardShell({
         { group: null, drafts: ungroupedDrafts },
       ];
     },
-    [drafts, localMealGroups],
+    [drafts, localMealGroups, groupByMeal],
   );
 
   function handleDuplicate(clientId: string) {
@@ -1380,261 +1386,261 @@ export function DashboardShell({
   }, [initialComposeAction, initialPresetTemplateKind, router, selectedDate]);
 
   const content = (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface-strong)] shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
-        <div className="border-b border-[var(--color-border)] p-5 pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-                Daily Report
-              </h2>
-              <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-                Your logged intake for {isViewingToday ? "today" : "this selected day"}.
-              </p>
-            </div>
-            <span className="text-2xl font-bold tabular-nums text-[var(--color-ink)]">
-              {liveTotals.caloriesKcal}
-              <span className="ml-1 text-xs font-semibold text-[var(--color-muted)]">kcal</span>
-            </span>
+    <div className={styles.dashboard}>
+      <div className={styles.overview}>
+        <section className={styles.report}>
+          <h1 className="sr-only">Daily Report</h1>
+          <div className={styles.dial}>
+            <PaceDial eaten={liveTotals.caloriesKcal} goal={goals.caloriesKcal ?? 0} />
+            <span className="sr-only">{liveTotals.caloriesKcal} kcal eaten</span>
           </div>
-        </div>
-
-        <div className="p-5 pt-4">
-          <MacroBarGroup
-            proteinG={liveTotals.proteinG}
-            carbsG={liveTotals.carbsG}
-            fatG={liveTotals.fatG}
-            caloriesKcal={liveTotals.caloriesKcal}
-            plannedTotals={livePlannedTotals}
-            goals={goals}
-          />
-          {livePlannedTotals.caloriesKcal > 0 || liveSkippedTotals.caloriesKcal > 0 ? (
-            <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl bg-[var(--color-card-muted)] px-3 py-2">
-                <span className="font-semibold text-[var(--color-muted-strong)]">Planned</span>
-                <span className="ml-2 tabular-nums text-[var(--color-ink)]">{livePlannedTotals.caloriesKcal} kcal</span>
+          <div className={styles.readout}>
+            <MacroBarGroup dashboard {...liveTotals} plannedTotals={livePlannedTotals} goals={goals} />
+            {livePlannedTotals.caloriesKcal > 0 || liveSkippedTotals.caloriesKcal > 0 ? (
+              <div className={styles.statusTotals}>
+                <span>Planned <strong>{livePlannedTotals.caloriesKcal} kcal</strong></span>
+                <span>Skipped <strong>{liveSkippedTotals.caloriesKcal} kcal</strong></span>
               </div>
-              <div className="rounded-xl bg-[var(--color-card-muted)] px-3 py-2">
-                <span className="font-semibold text-[var(--color-muted-strong)]">Skipped</span>
-                <span className="ml-2 tabular-nums text-[var(--color-ink)]">{liveSkippedTotals.caloriesKcal} kcal</span>
-              </div>
+            ) : null}
+            <div className={styles.actions}>
+              <button type="button" disabled={!clientReady} onClick={() => handleComposeAction("scan")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9v6m3-6v6m4-6v6m3-6v6" />
+                </svg>
+                Scan
+              </button>
+              <button type="button" disabled={!clientReady} aria-label="Add custom" onClick={() => addCustomDraft()}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m4 15 11-11a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20H4zM14 5l5 5" />
+                </svg>
+                Custom
+              </button>
+              <button type="button" disabled={!clientReady} onClick={() => handleComposeAction("photo")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 7h5l2-3h4l2 3h5a1 1 0 0 1 1 1v11H2V8a1 1 0 0 1 1-1Z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                Photo
+              </button>
             </div>
-          ) : null}
-        </div>
-      </section>
-
-      {gymSummary && gymSummary.overlaps.length > 0 ? (
-        <section>
-          <h2 className="mb-2.5 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-            Gym Buddies
-          </h2>
-          <TransitionLink
-            href={`/gym?date=${selectedDate}`}
-            motion="screen"
-            className="block"
-            aria-label="Open gym schedule"
-          >
-            <GymOverlapList overlaps={gymSummary.overlaps} />
-          </TransitionLink>
+          </div>
         </section>
-      ) : null}
 
-      <section>
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="mb-2.5 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-              Quick Add
-            </h2>
-            <p className="mb-2 text-sm text-[var(--color-muted)]">
-              Repeat foods that already fit your routine.
-            </p>
-          </div>
-        </div>
-        <QuickAddRail
-          items={quickAddItems}
-          onAdd={addDraftFromCandidate}
-          emptyState={
-            <p className="text-sm text-[var(--color-muted)]">
-              Log some foods or add templates to see suggestions here.
-            </p>
-          }
-        />
-      </section>
+        {gymSummary && gymSummary.overlaps.length > 0 ? (
+          <section className={styles.buddies}>
+            <h2>Gym Buddies</h2>
+            <TransitionLink
+              href={`/gym?date=${selectedDate}`}
+              motion="screen"
+              className="block"
+              aria-label="Open gym schedule"
+            >
+              <GymOverlapList overlaps={gymSummary.overlaps} />
+            </TransitionLink>
+          </section>
+        ) : null}
+      </div>
 
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-              Food Items
-            </h2>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">
-              The main log for the day. Use the center + button to add more.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
+      <div className={styles.journal}>
+        <section>
+          <div className={styles.heading}>
+            <h2>Food log</h2>
             <button
               type="button"
               disabled={!clientReady}
               onClick={() => setShowSearchModal(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--color-muted)] transition hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)] disabled:opacity-60"
               aria-label="Search food history"
+              title="Search food history"
             >
-              <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="7.5" cy="7.5" r="5" />
-                <line x1="11.5" y1="11.5" x2="15" y2="15" />
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
               </svg>
             </button>
             <button
               type="button"
               disabled={!clientReady}
               onClick={() => {
-                setGroupError(null);
-                setShowGroupManager((open) => !open);
+                setShowGroupManager(false);
+                setGroupByMeal((grouped) => !grouped);
               }}
-              className="flex h-9 items-center rounded-xl px-3 text-xs font-semibold text-[var(--color-muted)] transition hover:bg-[var(--color-card-muted)] hover:text-[var(--color-ink)] disabled:opacity-60"
+              aria-pressed={groupByMeal}
+              aria-label="Group by meal"
+              title="Group by meal"
             >
-              Groups
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z" />
+              </svg>
             </button>
           </div>
-        </div>
 
-        {drafts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-shell-panel)] px-5 py-8 text-center">
-            <p className="text-sm text-[var(--color-muted)]">No food items logged yet.</p>
-            <div className="mt-3 flex justify-center gap-2">
+          {groupByMeal && !showGroupManager && (
+            <div className={styles.groupHeader}>
+              <span>Meal groups</span>
               <button
                 type="button"
-                disabled={!clientReady}
-                onClick={() => openPresetModal()}
-                className="rounded-full border border-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-accent)] transition hover:-translate-y-0.5 disabled:opacity-60"
-              >
-                From template
-              </button>
-              <button
-                type="button"
-                disabled={!clientReady}
-                onClick={addCustomDraft}
-                className="rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-60"
-              >
-                Add custom
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {showGroupManager ? (
-          <div className="mb-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-                Meal Groups
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowGroupManager(false)}
-                className="text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-              >
-                Done
-              </button>
-            </div>
-            <div className="space-y-2">
-              {localMealGroups.map((group) => (
-                <div key={group.id} className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    defaultValue={group.label}
-                    disabled={groupMutationId === group.id}
-                    onBlur={(event) => {
-                      if (event.target.value.trim() !== group.label) {
-                        void handleRenameMealGroup(group.id, event.target.value);
-                      }
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.currentTarget.blur();
-                      }
-                    }}
-                    className={`${GROUP_INPUT_CLASS} disabled:opacity-60`}
-                  />
-                  <button
-                    type="button"
-                    disabled={groupMutationId === group.id}
-                    onClick={() => void handleDeleteMealGroup(group.id)}
-                    className="rounded-xl px-3 py-2 text-xs font-semibold text-[var(--color-danger)] transition hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] disabled:opacity-50"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div className="mt-3 flex gap-2">
-              <input
-                type="text"
-                value={newGroupLabel}
-                onChange={(event) => setNewGroupLabel(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    void handleCreateMealGroup();
-                  }
+                onClick={() => {
+                  setGroupError(null);
+                  setShowGroupManager(true);
                 }}
-                placeholder="New group"
-                className={GROUP_INPUT_CLASS}
-              />
-              <button
-                type="button"
-                disabled={!newGroupLabel.trim() || groupMutationId === "new"}
-                onClick={() => void handleCreateMealGroup()}
-                className="rounded-xl bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
-                Add
+                Manage groups
               </button>
             </div>
-            {groupError ? (
-              <p className="mt-3 text-sm text-[var(--color-danger)]">{groupError}</p>
-            ) : null}
-          </div>
-        ) : null}
+          )}
 
-        <div className="space-y-5">
+          {drafts.length === 0 ? (
+            <div className={styles.empty}>
+              <h3>No food items logged yet.</h3>
+              <p>Scan a barcode, add a photo or start with a saved meal.</p>
+              <div>
+                <button type="button" disabled={!clientReady} onClick={() => openPresetModal()}>
+                  From template
+                </button>
+                <button type="button" disabled={!clientReady} onClick={openRecipePickerModal}>
+                  From recipe
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {showGroupManager ? (
+            <div className={styles.groups}>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
+                  Meal Groups
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowGroupManager(false)}
+                  className="text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                >
+                  Done
+                </button>
+              </div>
+              <div className="space-y-2">
+                {localMealGroups.map((group) => (
+                  <div key={group.id} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      aria-label={`Group name for ${group.label}`}
+                      defaultValue={group.label}
+                      disabled={groupMutationId === group.id}
+                      onBlur={(event) => {
+                        if (event.target.value.trim() !== group.label) {
+                          void handleRenameMealGroup(group.id, event.target.value);
+                        }
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.currentTarget.blur();
+                        }
+                      }}
+                      className={`${GROUP_INPUT_CLASS} disabled:opacity-60`}
+                    />
+                    <button
+                      type="button"
+                      disabled={groupMutationId === group.id}
+                      onClick={() => void handleDeleteMealGroup(group.id)}
+                      className="rounded-xl px-3 py-2 text-xs font-semibold text-[var(--color-danger)] transition hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] disabled:opacity-50"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex gap-2">
+                <input
+                  type="text"
+                  value={newGroupLabel}
+                  onChange={(event) => setNewGroupLabel(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      void handleCreateMealGroup();
+                    }
+                  }}
+                  aria-label="New group"
+                  placeholder="New group"
+                  className={GROUP_INPUT_CLASS}
+                />
+                <button
+                  type="button"
+                  disabled={!newGroupLabel.trim() || groupMutationId === "new"}
+                  onClick={() => void handleCreateMealGroup()}
+                  className="rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] disabled:opacity-50"
+                >
+                  Add
+                </button>
+              </div>
+              {groupError ? (
+                <p className="mt-3 text-sm text-[var(--color-danger)]">{groupError}</p>
+              ) : null}
+            </div>
+          ) : null}
+
           {groupedDraftSections.map(({ group, drafts: groupDrafts }) => {
             if (groupDrafts.length === 0) return null;
             return (
-              <div key={group?.id ?? "ungrouped"} className="space-y-2">
-                <h3 className="px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--color-muted-strong)]">
-                  {group?.label ?? "Ungrouped"}
-                </h3>
-                <div className="space-y-3">
-                  {groupDrafts.map((draft) => {
-                    // UI-25: per-card pending state; one card's mutation never
-                    // enables, admits edits on, or releases another card.
-                    const busy = pendingClientIds.has(draft.clientId);
+              <div key={group?.id ?? "ungrouped"}>
+                {groupByMeal && (
+                  <div className={styles.groupHeader}>
+                    <h3>{group?.label ?? "Ungrouped"}</h3>
+                    <button
+                      type="button"
+                      aria-label={`Add to ${group?.label ?? "Ungrouped"}`}
+                      onClick={() => addCustomDraft(group?.id)}
+                    >
+                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+                        <path d="M9 2v14M2 9h14" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+                {groupDrafts.map((draft) => {
+                  // UI-25: per-card pending state; one card's mutation never
+                  // enables, admits edits on, or releases another card.
+                  const busy = pendingClientIds.has(draft.clientId);
 
-                    return (
-                      <MealCard
-                        key={draft.clientId}
-                        draft={draft}
-                        busy={busy}
-                        error={errors[draft.clientId]}
-                        isCopied={copiedCardIds.has(draft.clientId)}
-                        mealGroups={localMealGroups}
-                        onChange={mealCardHandlers.onChange}
-                        onSave={mealCardHandlers.onSave}
-                        onDelete={mealCardHandlers.onDelete}
-                        onDuplicate={mealCardHandlers.onDuplicate}
-                        onGroupChange={mealCardHandlers.onGroupChange}
-                        onStatusChange={mealCardHandlers.onStatusChange}
-                        onCopyToToday={
-                          isViewingToday ? undefined : mealCardHandlers.onCopyToToday
-                        }
-                        onDiscardChanges={mealCardHandlers.onDiscardChanges}
-                      />
-                    );
-                  })}
-                </div>
+                  return (
+                    <MealCard
+                      key={`${draft.clientId}:${draft.mealGroupId ?? ""}`}
+                      draft={draft}
+                      busy={busy}
+                      error={errors[draft.clientId]}
+                      isCopied={copiedCardIds.has(draft.clientId)}
+                      mealGroups={localMealGroups}
+                      onChange={mealCardHandlers.onChange}
+                      onSave={mealCardHandlers.onSave}
+                      onDelete={mealCardHandlers.onDelete}
+                      onDuplicate={mealCardHandlers.onDuplicate}
+                      onGroupChange={mealCardHandlers.onGroupChange}
+                      onStatusChange={mealCardHandlers.onStatusChange}
+                      onCopyToToday={
+                        isViewingToday ? undefined : mealCardHandlers.onCopyToToday
+                      }
+                      onDiscardChanges={mealCardHandlers.onDiscardChanges}
+                    />
+                  );
+                })}
               </div>
             );
           })}
-        </div>
-      </section>
+        </section>
+        <section>
+          <div className={styles.heading}>
+            <h2>Quick Add</h2>
+          </div>
+          <QuickAddRail
+            items={quickAddItems}
+            onAdd={addDraftFromCandidate}
+            emptyState={
+              <p className="text-sm text-[var(--color-muted)]">
+                Log some foods or add templates to see suggestions here.
+              </p>
+            }
+          />
+        </section>
+      </div>
     </div>
   );
 

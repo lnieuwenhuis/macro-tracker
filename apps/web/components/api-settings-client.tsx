@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import Link from "next/link";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   createApiTokenAction,
@@ -11,7 +12,9 @@ import type { ApiScope, ApiTokenRecord } from "@macro-tracker/db";
 
 import { useHydrated } from "@/lib/use-hydrated";
 
+import styles from "./account.module.css";
 import { ConfirmSubmitButton } from "./confirm-delete-button";
+import { PaceBrand } from "./pace-brand";
 
 type ApiSettingsClientProps = {
   tokens: ApiTokenRecord[];
@@ -161,6 +164,12 @@ export function ApiSettingsClient({ tokens, scopes }: ApiSettingsClientProps) {
   );
   const availableScopes = useMemo(() => new Set(scopes), [scopes]);
 
+  const revealRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (state.token) revealRef.current?.focus();
+  }, [state.token]);
+
   function applyPreset(preset: (typeof API_TOKEN_PRESETS)[number]) {
     setTokenName(preset.name);
     setExpires(preset.expires);
@@ -178,63 +187,59 @@ export function ApiSettingsClient({ tokens, scopes }: ApiSettingsClientProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-8 sm:px-8">
-      <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
-          Settings
-        </p>
-        <h1 className="font-serif text-3xl font-semibold text-[var(--color-ink)]">
-          API access
-        </h1>
-        <p className="max-w-2xl text-sm text-[var(--color-muted)]">
-          Create personal access tokens for apps that need Macro Tracker data.
-        </p>
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center">
+          <PaceBrand />
+        </Link>
+        <Link href="/docs/api" prefetch={false} className={styles.link}>
+          API docs <span aria-hidden="true">→</span>
+        </Link>
       </header>
+      <div className={styles.title}>
+        <span className={styles.caption}>Settings</span>
+        <h1>API access</h1>
+        <p>Give each app its own token and choose which data it can read or change.</p>
+        {visibleTokens.length > 0 ? (
+          <div className="min-[900px]:hidden">
+            <a href="#tokens" className={styles.link}>
+              Manage tokens <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        ) : null}
+      </div>
 
       {state.token ? (
-        <section className="rounded-lg border border-[var(--color-success)] bg-[var(--color-surface-strong)] p-4">
-          <p className="text-sm font-semibold text-[var(--color-ink)]">
-            New token
-          </p>
-          <p className="mt-2 break-all rounded-md bg-[var(--color-surface-strong)] p-3 font-mono text-sm text-[var(--color-ink)]">
-            {state.token}
-          </p>
-          <p className="mt-2 text-xs text-[var(--color-muted)]">
+        <section className={styles.reveal}>
+          <h2 className={styles.sectionTitle} ref={revealRef} tabIndex={-1}>New token</h2>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
             Copy this now. It will not be shown again.
           </p>
+          <p className="mt-3 select-all break-all font-mono">{state.token}</p>
         </section>
       ) : null}
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <form
-          action={formAction}
-          className="space-y-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5"
-        >
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-              Presets
-            </p>
-            <div className="grid gap-2 sm:grid-cols-3">
+      <div className={styles.columns}>
+        <form action={formAction} className="space-y-5">
+          <h2 className={styles.sectionTitle}>Create a token</h2>
+          <fieldset>
+            <legend className={styles.caption}>Presets</legend>
+            <div className="mt-2 grid gap-2 min-[450px]:grid-cols-3">
               {API_TOKEN_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => applyPreset(preset)}
-                  className="rounded-md border border-[var(--color-border)] px-3 py-2 text-left text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-card-muted)]"
+                  className={styles.choice}
                 >
                   {preset.label}
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           <div className="space-y-2">
-            <label
-              htmlFor="token-name"
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]"
-            >
-              Token name
-            </label>
+            <label htmlFor="token-name" className={styles.caption}>Token name</label>
             <input
               id="token-name"
               name="name"
@@ -243,16 +248,14 @@ export function ApiSettingsClient({ tokens, scopes }: ApiSettingsClientProps) {
               value={tokenName}
               onChange={(event) => setTokenName(event.target.value)}
               placeholder="iPhone shortcut"
-              className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
+              className={styles.field}
             />
           </div>
 
-          <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-              Expiry
-            </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <label className="flex items-center gap-2 rounded-md border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-ink)]">
+          <fieldset>
+            <legend className={styles.caption}>Expiry</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <label className={styles.choice}>
                 <input
                   type="radio"
                   name="expires"
@@ -262,7 +265,7 @@ export function ApiSettingsClient({ tokens, scopes }: ApiSettingsClientProps) {
                 />
                 90 days
               </label>
-              <label className="flex items-center gap-2 rounded-md border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-ink)]">
+              <label className={styles.choice}>
                 <input
                   type="radio"
                   name="expires"
@@ -275,16 +278,13 @@ export function ApiSettingsClient({ tokens, scopes }: ApiSettingsClientProps) {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-              Full user API access
+          <fieldset>
+            <legend className={`${styles.caption} mb-2`}>
+              Permissions · {selectedScopes.length}/{scopes.length}
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className={styles.permissions}>
               {scopes.map((scope) => (
-                <label
-                  key={scope}
-                  className="flex items-center gap-2 rounded-md border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-ink)]"
-                >
+                <label key={scope} className={styles.choice}>
                   <input
                     name="scopes"
                     type="checkbox"
@@ -299,88 +299,63 @@ export function ApiSettingsClient({ tokens, scopes }: ApiSettingsClientProps) {
           </fieldset>
 
           {state.ok === false ? (
-            <p className="rounded-md border border-[var(--color-danger)] px-3 py-2 text-sm text-[var(--color-danger)]">
-              {state.error}
-            </p>
+            <p className={styles.error} role="alert">{state.error}</p>
           ) : null}
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
-          >
+          <button type="submit" disabled={pending} className={styles.primary}>
             {pending ? "Creating..." : "Create token"}
           </button>
         </form>
 
-        <aside className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-strong)]">
-            Token format
-          </p>
-          <p className="break-all font-mono text-sm text-[var(--color-ink)]">
-            mtk_v1_...
-          </p>
-          <p className="text-sm text-[var(--color-muted)]">
-            Send it as an Authorization bearer token.
-          </p>
-        </aside>
-      </section>
-
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold text-[var(--color-ink)]">
-            Tokens
-          </h2>
-        </div>
-
-        <div className="grid gap-3">
+        <section className="space-y-5 scroll-mt-[calc(20px+env(safe-area-inset-top))]" id="tokens">
+          <h2 className={styles.sectionTitle}>Tokens</h2>
           {visibleTokens.length === 0 ? (
-            <p className="rounded-lg border border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]">
-              No API tokens yet.
-            </p>
+            <p className="text-sm text-[var(--color-muted)]">No API tokens yet.</p>
           ) : (
             visibleTokens.map((token) => (
-              <article
-                key={token.id}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4"
-              >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="truncate text-sm font-semibold text-[var(--color-ink)]">
-                      {token.name}
-                    </h3>
-                    <p className="font-mono text-xs text-[var(--color-muted)]">
+              <article key={token.id} className="space-y-3 border-t border-[var(--color-border)] pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold">{token.name}</h3>
+                    <p className="font-mono text-sm text-[var(--color-muted)]">
                       {token.tokenPrefix}...
-                    </p>
-                    <p className="text-xs text-[var(--color-muted)]">
-                      Created {formatDate(token.createdAt)} | Last used {formatDate(token.lastUsedAt)} | Expires {formatDate(token.expiresAt)}
-                    </p>
-                    <p className="text-xs text-[var(--color-muted)]">
-                      {token.scopes.join(", ")}
                     </p>
                   </div>
                   {token.revokedAt ? (
-                    <span className="rounded-md border border-[var(--color-border)] px-3 py-1 text-xs font-semibold text-[var(--color-muted)]">
-                      Revoked
-                    </span>
+                    <span className={styles.caption}>Revoked</span>
                   ) : (
                     <form action={revokeApiTokenAction}>
                       <input type="hidden" name="tokenId" value={token.id} />
                       <ConfirmSubmitButton
                         confirmLabel="Tap again to revoke"
-                        className="rounded-md border border-[var(--color-danger)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-danger)] transition hover:bg-[var(--color-danger)] hover:text-white"
-                        armedClassName="rounded-md border border-[var(--color-danger)] bg-[var(--color-danger)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition"
+                        className={styles.dangerAction}
+                        armedClassName={styles.dangerAction}
                       >
                         Revoke
                       </ConfirmSubmitButton>
                     </form>
                   )}
                 </div>
+                <div className="space-y-1 text-sm tabular-nums text-[var(--color-muted)]">
+                  <p>Created {formatDate(token.createdAt)}</p>
+                  <p>Last used {formatDate(token.lastUsedAt)}</p>
+                  <p>Expires {formatDate(token.expiresAt)}</p>
+                </div>
+                <div className={styles.scopes}>
+                  {token.scopes.map((scope) => <code key={scope}>{scope}</code>)}
+                </div>
               </article>
             ))
           )}
-        </div>
-      </section>
-    </div>
+          <aside className="space-y-2 border-t border-[var(--color-border)] pt-4">
+            <p className={styles.caption}>Token format</p>
+            <code className="text-sm">Authorization: Bearer mtk_v1_...</code>
+            <p className="text-sm text-[var(--color-muted)]">
+              Send this header with each request. Keep the token private.
+            </p>
+          </aside>
+        </section>
+      </div>
+    </main>
   );
 }

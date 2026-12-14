@@ -108,19 +108,20 @@ async function applyDayTemplate(page: Page, input: { date: string; label: string
   await expect(modal).toBeVisible();
   await modal.getByRole("button", { name: /Days/ }).click();
   await expect(modal.getByText(input.label)).toBeVisible();
-  const templateRow = modal
-    .getByText(input.label)
-    .locator("xpath=ancestor::div[contains(@class,'flex items-center gap-2')][1]");
+  const templateRow = modal.getByRole("group", { name: input.label, exact: true });
   await templateRow.getByRole("button", { name: "Add" }).click();
   await expect(modal).toBeHidden();
 }
 
-test("redirects unauthenticated users to login", async ({ page }) => {
+test("visitors can try the sample day before signing in and private pages require login", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Log salmon & greens" }).click();
+  await expect(page.getByRole("button", { name: "Undo dinner" })).toBeVisible();
+  await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(
-    page.getByText("Daily macros, built for your phone."),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Macro Tracker" })).toBeVisible();
+  await page.goto("/summary");
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("allows an allowlisted user to track food items across days", async ({

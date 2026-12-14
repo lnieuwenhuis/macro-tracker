@@ -1,6 +1,8 @@
 import { getDailySummary, getDashboardQuickAddCandidates, getGymHomeSummary, getUserGoals } from "@macro-tracker/db";
 
 import { DashboardShell } from "@/components/dashboard-shell";
+import { PaceLanding } from "@/components/pace-landing";
+import { getRequestSession } from "@/lib/auth";
 import { normalizeComposeAction } from "@/lib/compose";
 import { loadOnboardedPageContext } from "@/lib/page-context";
 import { normalizePresetTemplateKind } from "@/lib/preset-modal-state";
@@ -14,6 +16,10 @@ type HomePageProps = {
 };
 
 export default async function HomePage({ searchParams }: HomePageProps) {
+  if (!(await getRequestSession())) {
+    return <PaceLanding />;
+  }
+
   const { params, sessionUser, selectedDate, userEmail, canAccessAdmin, today} =
     await loadOnboardedPageContext(searchParams);
   const initialComposeAction = normalizeComposeAction(params.compose);

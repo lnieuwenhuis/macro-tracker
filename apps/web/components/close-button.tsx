@@ -9,9 +9,8 @@ type CloseButtonProps = {
 export function CloseButton({
   label = "Close",
   disabled,
-  // 44px: WCAG 2.5.8 minimum for a phone-first app.
   className = "flex h-11 w-11 items-center justify-center rounded-lg text-[var(--color-muted)] transition hover:text-[var(--color-ink)]",
-  iconSize = 16,
+  iconSize = 18,
   onClick,
 }: CloseButtonProps) {
   return (
@@ -19,7 +18,7 @@ export function CloseButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={className}
+      className={`min-h-11 min-w-11 shrink-0 ${className}`}
       aria-label={label}
     >
       <svg

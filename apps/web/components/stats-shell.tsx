@@ -2,6 +2,7 @@
 
 import type { MacroGoals, StatsPageData } from "@macro-tracker/db";
 import { useState } from "react";
+import styles from "./pace-progress.module.css";
 
 import { formatShortDate } from "@/lib/formatting";
 import { useTabsKeyboard } from "./accessible-tabs";
@@ -45,28 +46,12 @@ const MACRO_META: Record<MacroField, MacroMeta> = {
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-4">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-        {label}
-      </span>
-      <span className="mt-1.5 text-2xl font-bold tabular-nums text-[var(--color-ink)]">
-        {value}
-      </span>
-      {sub && (
-        <span className="mt-0.5 text-[11px] text-[var(--color-muted)]">{sub}</span>
-      )}
+    <div>
+      <span className={styles.caption}>{label}</span>
+      <strong>{value}</strong>
+      {sub && <small>{sub}</small>}
     </div>
   );
-}
-
-function insightToneClass(tone: WeeklyInsightTone) {
-  if (tone === "good") {
-    return "border-[var(--color-success)]/30 bg-[var(--color-success)]/10";
-  }
-  if (tone === "warning") {
-    return "border-[var(--color-danger)]/30 bg-[var(--color-danger)]/10";
-  }
-  return "border-[var(--color-border)] bg-[var(--color-surface-strong)]";
 }
 
 function insightValueClass(tone: WeeklyInsightTone) {
@@ -111,27 +96,18 @@ function MacroTrendChart({
 
   return (
     <div>
-      <div className="overflow-x-auto">
+      <div className="min-w-0">
         <svg
           width="100%"
           height={chartH + 4}
           viewBox={`0 0 ${totalW} ${chartH + 4}`}
           preserveAspectRatio="none"
-          className="block h-[76px] w-full"
-          style={{ minWidth: totalW }}
+          className="block h-32 w-full"
+          role="img"
+          aria-label={last30.map((day) =>
+            `${formatShortDate(day.date)}: ${formatMacroValue(day[field])} ${unit} eaten, ${formatMacroValue(day.plannedTotals[field])} ${unit} planned`
+          ).join(". ")}
         >
-          {goal && goal > 0 && (
-            <line
-              x1={0}
-              y1={chartH - (goal / maxVal) * chartH}
-              x2={totalW}
-              y2={chartH - (goal / maxVal) * chartH}
-              stroke="var(--color-accent)"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
-              opacity="0.7"
-            />
-          )}
           {last30.map((d, i) => {
             const value = d[field];
             const plannedValue = d.plannedTotals[field];
@@ -141,8 +117,7 @@ function MacroTrendChart({
             const x = i * (barW + gap);
             const projectedY = chartH - projectedBarH;
             const eatenY = chartH - eatenBarH;
-            const hitGoal = goal && goal > 0 && value >= goal * 0.9;
-            const barColor = hitGoal ? "var(--color-success)" : color;
+            const hitGoal = goal != null && goal > 0 && value >= goal * 0.9;
             const title = `${formatShortDate(d.date)}: ${formatMacroValue(value)} ${unit} eaten${
               plannedValue > 0
                 ? `, ${formatMacroValue(projectedValue)} ${unit} after planned meals`
@@ -156,8 +131,7 @@ function MacroTrendChart({
                     y={projectedY}
                     width={barW}
                     height={projectedBarH}
-                    fill={barColor}
-                    rx="2"
+                    fill={color}
                     opacity="0.28"
                   >
                     <title>{title}</title>
@@ -169,23 +143,37 @@ function MacroTrendChart({
                     y={eatenY}
                     width={barW}
                     height={eatenBarH}
-                    fill={barColor}
-                    rx="2"
+                    fill={color}
                     opacity="0.85"
                   >
                     <title>{title}</title>
                   </rect>
                 ) : null}
+                {hitGoal && (
+                  <rect x={x} y={chartH + 1} width={barW} height={2} fill="var(--color-ink)" />
+                )}
               </g>
             );
           })}
+          {goal != null && goal > 0 && (
+            <line
+              x1={0}
+              y1={chartH - (goal / maxVal) * chartH}
+              x2={totalW}
+              y2={chartH - (goal / maxVal) * chartH}
+              stroke="var(--color-ink)"
+              strokeWidth="1.5"
+              strokeDasharray="4 3"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
         </svg>
-        <div className="mt-1 flex justify-between text-[10px] text-[var(--color-muted)]">
+        <div className="mt-1 flex justify-between text-xs text-[var(--color-muted)]">
           <span>{last30[0] ? formatShortDate(last30[0].date) : ""}</span>
           <span>{last30[last30.length - 1] ? formatShortDate(last30[last30.length - 1].date) : ""}</span>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[var(--color-muted)]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--color-muted)]">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2 w-2 rounded-sm" style={{ backgroundColor: color, opacity: 0.85 }} />
           Eaten
@@ -194,10 +182,12 @@ function MacroTrendChart({
           <span className="inline-block h-2 w-2 rounded-sm" style={{ backgroundColor: color, opacity: 0.28 }} />
           Planned
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-sm bg-[var(--color-success)] opacity-85" />
-          At/over goal
-        </span>
+        {goal != null && goal > 0 && (
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-0.5 w-3 bg-[var(--color-ink)]" />
+            ≥90% of goal
+          </span>
+        )}
         {goal && goal > 0 ? (
           <span className="ml-auto">
             Goal: {goal} {unit}
@@ -205,7 +195,7 @@ function MacroTrendChart({
         ) : null}
       </div>
       {plannedReferenceDay ? (
-        <p className="mt-2 text-[11px] text-[var(--color-muted)]">
+        <p className="mt-2 text-xs text-[var(--color-muted)]">
           Projected {formatShortDate(plannedReferenceDay.date)}:{" "}
           <span className="font-semibold text-[var(--color-ink)]">
             {formatMacroValue(plannedReferenceDay[field] + plannedReferenceDay.plannedTotals[field])} {unit}
@@ -287,12 +277,12 @@ function MacroSplitBar({
 
   return (
     <div className="space-y-3">
-      <div className="flex h-4 w-full overflow-hidden rounded-full">
+      <div className="flex h-3 w-full overflow-hidden gap-0.5">
         {segments.map(({ pct, colorVar }) => (
           <div key={colorVar} style={{ width: `${pct}%`, backgroundColor: colorVar }} />
         ))}
       </div>
-      <div className="flex gap-4 text-xs font-semibold">
+      <div className="flex flex-wrap gap-3 text-xs font-semibold">
         {segments.map(({ pct, colorVar, label }) => (
           <span key={label} style={{ color: colorVar }}>{label} {pct}%</span>
         ))}
@@ -328,21 +318,12 @@ export function StatsPanels({
 
   if (totalDaysTracked === 0 && allDailyTotals.length === 0) {
     return (
-      <section className="flex min-h-[60vh] items-center justify-center">
-          <div className="w-full rounded-[2rem] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-strong)] px-6 py-10 text-center shadow-[0_18px_44px_rgba(0,0,0,0.06)]">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-card-muted)] text-[var(--color-accent)]">
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 22V14" />
-                <path d="M14 22V8" />
-                <path d="M22 22v-5" />
-              </svg>
-            </div>
-            <h2 className="mt-5 text-xl font-bold text-[var(--color-ink)]">No stats yet</h2>
-            <p className="mt-2 text-sm text-[var(--color-muted)]">
-              Start logging meals to see your stats!
-            </p>
-          </div>
-        </section>
+      <section className={styles.panel}>
+        <h3 className={styles.heading}>No stats yet</h3>
+        <p className={`mt-2 ${styles.note}`}>
+          Log a meal to start tracking calories, macros and streaks.
+        </p>
+      </section>
     );
   }
 
@@ -354,16 +335,14 @@ export function StatsPanels({
     ? Math.round(totalProteinG / totalDaysTracked)
     : 0;
 
-  const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
-
   return (
-    <div className="space-y-5">
-
+    <div className={styles.columns}>
+      <div className={styles.flow}>
         <section>
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+          <h3 className={styles.heading}>
             Overview
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
+          </h3>
+          <div className={`mt-4 ${styles.metrics}`}>
             <StatCard
               label="Days Tracked"
               value={String(totalDaysTracked)}
@@ -371,7 +350,7 @@ export function StatsPanels({
             />
             <StatCard
               label="Current Streak"
-              value={`${currentStreak}🔥`}
+              value={`${currentStreak} d`}
               sub={`Best: ${longestStreak} days`}
             />
             <StatCard
@@ -389,41 +368,32 @@ export function StatsPanels({
 
         <section>
           <div className="mb-3">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+            <h3 className={styles.heading}>
               This Week
-            </h2>
-            <p className="mt-1 text-[11px] text-[var(--color-muted)]">
-              Rule-based signals from your recent logs
+            </h3>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">
+              Patterns in your recent logs
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div>
             {weeklyInsights.map((insight) => (
-              <article
-                key={insight.id}
-                className={`rounded-2xl border p-4 ${insightToneClass(insight.tone)}`}
-              >
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-strong)]">
-                  {insight.title}
-                </p>
-                <p className={`mt-1.5 text-xl font-bold ${insightValueClass(insight.tone)}`}>
-                  {insight.value}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
-                  {insight.body}
-                </p>
+              <article key={insight.id} className={styles.insight}>
+                <p className={styles.caption}>{insight.title}</p>
+                <strong className={insightValueClass(insight.tone)}>{insight.value}</strong>
+                <p className={styles.note}>{insight.body}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
+        <section>
           <div className="mb-4">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+            <h3 className={styles.heading}>
               Goal Adherence
-            </h2>
-            <p className="mt-1 text-[11px] text-[var(--color-muted)]">Eaten entries only</p>
+            </h3>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">Eaten entries only</p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`mt-4 ${styles.metrics}`}>
             <StatCard
               label="Calorie Hit Rate"
               value={
@@ -467,40 +437,40 @@ export function StatsPanels({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+        <section>
+          <h3 className={styles.heading}>
             Planning
-          </h2>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-[var(--color-card-muted)] px-2 py-3">
-              <p className="text-lg font-bold text-[var(--color-ink)]">{statsData.plannedAdherence.plannedCount}</p>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-[var(--color-muted)]">Planned</p>
-            </div>
-            <div className="rounded-xl bg-[var(--color-card-muted)] px-2 py-3">
-              <p className="text-lg font-bold text-[var(--color-ink)]">{statsData.plannedAdherence.eatenCount}</p>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-[var(--color-muted)]">Eaten</p>
-            </div>
-            <div className="rounded-xl bg-[var(--color-card-muted)] px-2 py-3">
-              <p className="text-lg font-bold text-[var(--color-ink)]">{statsData.plannedAdherence.skippedCount}</p>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-[var(--color-muted)]">Skipped</p>
-            </div>
+          </h3>
+          <div className={styles.line}>
+            <span>Planned</span>
+            <strong>{statsData.plannedAdherence.plannedCount}</strong>
+          </div>
+          <div className={styles.line}>
+            <span>Eaten</span>
+            <strong>{statsData.plannedAdherence.eatenCount}</strong>
+          </div>
+          <div className={styles.line}>
+            <span>Skipped</span>
+            <strong>{statsData.plannedAdherence.skippedCount}</strong>
           </div>
         </section>
+      </div>
+      <div className={styles.flow}>
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
+        <section>
           <div className="mb-4">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+            <h3 className={styles.heading}>
               {macroMeta.label} Trend
-            </h2>
-            <p className="mt-1 text-[11px] text-[var(--color-muted)]">Last 30 days with eaten or planned entries</p>
+            </h3>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">Last 30 days with eaten or planned entries</p>
           </div>
 
           <div
             role="tablist"
             aria-label="Macro"
-            className="mb-4 flex flex-wrap gap-1.5"
+            className={styles.tabs}
           >
-            {(Object.keys(MACRO_META) as MacroField[]).map((macro, index) => {
+            {macroTabIds.map((macro, index) => {
               const meta = MACRO_META[macro];
               const isActive = macro === selectedMacro;
               return (
@@ -510,15 +480,7 @@ export function StatsPanels({
                   role="tab"
                   onClick={() => setSelectedMacro(macro)}
                   {...macroTabProps(macro, index, "stats-macro")}
-                  className="rounded-full px-3 py-1 text-xs font-semibold transition"
-                  style={
-                    isActive
-                      ? { backgroundColor: meta.color, color: "white" }
-                      : {
-                          backgroundColor: "var(--color-card-muted)",
-                          color: "var(--color-muted)",
-                        }
-                  }
+                  style={isActive ? { color: meta.color } : undefined}
                 >
                   {meta.label}
                 </button>
@@ -527,22 +489,22 @@ export function StatsPanels({
           </div>
 
           <div {...macroPanelProps(selectedMacro, "stats-macro")}>
-          <MacroTrendChart
-            data={allDailyTotals}
-            goal={goalForMacro}
-            field={selectedMacro}
-            unit={macroMeta.unit}
-            color={macroMeta.color}
-          />
+            <MacroTrendChart
+              data={allDailyTotals}
+              goal={goalForMacro}
+              field={selectedMacro}
+              unit={macroMeta.unit}
+              color={macroMeta.color}
+            />
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
+        <section>
           <div className="mb-4">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+            <h3 className={styles.heading}>
               Average Macro Split
-            </h2>
-            <p className="mt-1 text-[11px] text-[var(--color-muted)]">Based on all tracked days</p>
+            </h3>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">Based on all tracked days</p>
           </div>
           <MacroSplitBar
             proteinG={totalDaysTracked > 0 ? totalProteinG / totalDaysTracked : 0}
@@ -551,18 +513,18 @@ export function StatsPanels({
           />
         </section>
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+        <section>
+          <h3 className={styles.heading}>
             All-Time Totals
-          </h2>
-          <div className="space-y-3">
+          </h3>
+          <div>
             {[
               { label: "Calories", value: formatNumber(totalCaloriesKcal), unit: "kcal", color: "var(--color-bar-calories)" },
               { label: "Protein", value: formatNumber(totalProteinG), unit: "g", color: "var(--color-bar-protein)" },
               { label: "Carbs", value: formatNumber(totalCarbsG), unit: "g", color: "var(--color-bar-carbs)" },
               { label: "Fat", value: formatNumber(totalFatG), unit: "g", color: "var(--color-bar-fat)" },
             ].map(({ label, value, unit, color }) => (
-              <div key={label} className="flex items-baseline justify-between">
+              <div key={label} className={styles.line}>
                 <span className="text-sm font-semibold text-[var(--color-ink)]">{label}</span>
                 <span className="tabular-nums text-sm font-bold" style={{ color }}>
                   {value}
@@ -572,7 +534,7 @@ export function StatsPanels({
             ))}
           </div>
           {bestCalorieDay && (
-            <div className="mt-4 rounded-xl bg-[var(--color-card-muted)] px-3 py-2.5">
+            <div className="mt-4">
               <p className="text-xs text-[var(--color-muted)]">
                 Best calorie day:{" "}
                 <span className="font-semibold text-[var(--color-ink)]">
@@ -584,16 +546,16 @@ export function StatsPanels({
         </section>
 
         {topLabels.length > 0 && (
-          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5">
-            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted-strong)]">
+          <section>
+            <h3 className={styles.heading}>
               Most Logged Foods
-            </h2>
-            <div className="space-y-2.5">
+            </h3>
+            <div className="mt-2">
               {topLabels.map((item, index) => (
-                <div key={item.label} className="flex items-center justify-between gap-3">
+                <div key={item.label} className={styles.line}>
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-sm shrink-0">{medals[index]}</span>
-                    <span className="truncate text-sm font-semibold text-[var(--color-ink)]">
+                    <span className={styles.caption}>{String(index + 1).padStart(2, "0")}</span>
+                    <span className="text-sm font-semibold text-[var(--color-ink)]">
                       {item.label}
                     </span>
                   </div>
@@ -606,5 +568,6 @@ export function StatsPanels({
           </section>
         )}
       </div>
+    </div>
   );
 }
